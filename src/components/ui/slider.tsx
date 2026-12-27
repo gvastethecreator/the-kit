@@ -15,11 +15,11 @@ export {
   SliderThumb,
   SliderValue,
 } from "@ui-sdk/react/slider";
-export function Slider({
+export function Slider<Value extends number | number[] = number | number[]>({
   children,
   labels,
   ...p
-}: React.ComponentProps<typeof Root> & { labels?: string[] }) {
+}: React.ComponentProps<typeof Root<Value>> & { labels?: string[] }) {
   const value = p.value ?? p.defaultValue;
   return (
     <Root {...p}>

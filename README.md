@@ -48,6 +48,10 @@ export function Brand() {
 
 Call resetAccent() to return to the neutral palette. Use --on-accent for text on --accent.
 
+## Remove a component or roll back
+
+Save a clean snapshot of your app before installing. To remove one component, remove its uses and check the remaining registry items for dependencies on it. Remove only files that belong exclusively to the removed item and match the installed version. Keep shared styles, helpers and license files. Run your app's checks. To undo a removal, add the same item again and restore your edits. To undo an install, restore your snapshot, including the manifest and lockfile, and reinstall from that lockfile.
+
 ## Use in a product
 
-Read [the license](LICENSE.md) and [third-party notices](THIRD_PARTY_NOTICES.md). Commercial end products are allowed with credit. Keep the notices and credit the original repository. Selling the components or source themselves is prohibited.
+Read [the license](LICENSE.md) and [third-party notices](THIRD_PARTY_NOTICES.md). Commercial end products are allowed with credit. The theme installs the notices in src/licenses/the-kit/ for this layout. Keep them and credit the original repository. Selling the components or source themselves is prohibited.
