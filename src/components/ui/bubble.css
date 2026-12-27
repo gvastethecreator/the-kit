@@ -1,0 +1,35 @@
+[data-slot="bubble-group"] {
+  display: grid;
+  gap: 4px;
+}
+[data-slot="bubble"] {
+  padding: 11px 15px;
+  width: fit-content;
+  max-width: 90%;
+  overflow-wrap: anywhere;
+  border-radius: 16px 16px 16px 5px;
+  background: var(--well);
+}
+[data-slot="bubble"][data-side="end"] {
+  margin-inline-start: auto;
+  border-radius: 16px 16px 5px 16px;
+}
+[data-slot="bubble"][data-variant="solid"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+[data-slot="bubble"][data-variant="outline"] {
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+[data-slot="bubble-reaction"] {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+[data-slot="bubble-reaction"][aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--signal);
+}

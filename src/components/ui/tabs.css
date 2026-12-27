@@ -1,0 +1,43 @@
+[data-slot="tabs-list"] {
+  display: flex;
+  position: relative;
+  max-width: 100%;
+  isolation: isolate;
+  align-items: center;
+  gap: 6px;
+}
+[data-slot="tabs-list"][aria-orientation="horizontal"] {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+[data-slot="tabs-tab"] {
+  display: flex;
+  position: relative;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--muted);
+  font-weight: 550;
+  white-space: nowrap;
+  padding: 8px 14px;
+  border-radius: 7px;
+}
+[data-slot="tabs-tab"]:focus-visible {
+  outline-offset: -3px;
+}
+[data-slot="tabs-tab"][aria-selected="true"] {
+  color: var(--ink);
+  font-weight: 620;
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+[data-slot="tabs-plate"] {
+  background: var(--tint);
+  border-radius: 7px;
+}
+[data-slot="tabs-panel"] {
+  padding-top: 16px;
+}
+[data-slot="tabs-dirty"] {
+  background: var(--signal);
+}

@@ -1,0 +1,8 @@
+[data-slot="separator"]:not(:has([data-slot="separator-label"])),
+[data-slot="separator-line"] {
+  background-color: var(--line);
+}
+[data-slot="separator"][aria-orientation="vertical"] {
+  height: 100%;
+  width: 1px;
+}

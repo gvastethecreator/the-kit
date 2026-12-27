@@ -1,0 +1,20 @@
+[data-slot="spinner"] {
+  display: inline-block;
+  vertical-align: middle;
+  flex: none;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: tk-spinner 0.75s linear infinite;
+}
+@keyframes tk-spinner {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="spinner"] {
+    animation: none;
+    border-style: dotted;
+  }
+}

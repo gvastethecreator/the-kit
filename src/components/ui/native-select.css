@@ -1,0 +1,19 @@
+[data-slot="native-select"] {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-control);
+  padding: 8px 12px;
+  color: var(--ink);
+  background: var(--panel);
+  font-size: 1rem;
+  box-shadow: var(--control-shadow);
+  text-overflow: ellipsis;
+}
+[data-slot="native-select"][aria-invalid="true"] {
+  border-color: var(--destructive);
+}
+[data-slot="native-select"]:disabled {
+  color: var(--muted);
+  background: var(--well);
+}

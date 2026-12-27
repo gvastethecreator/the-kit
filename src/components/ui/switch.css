@@ -1,0 +1,81 @@
+.tk-switch {
+  --tw: 44px;
+  --th: 24px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: none;
+  width: var(--tw);
+  height: var(--th);
+  background: var(--well);
+  border: 1px solid var(--edge);
+  padding: 2px;
+  border-radius: 99px;
+  transition: background-color var(--motion-fast);
+}
+.tk-switch:before {
+  content: "";
+  position: absolute;
+  inset: -10px 0;
+}
+.tk-switch.tk-sm {
+  --tw: 36px;
+  --th: 20px;
+}
+.tk-switch.tk-lg {
+  --tw: 56px;
+  --th: 32px;
+}
+.tk-switch[aria-checked="true"] {
+  background: var(--accent);
+  border-color: transparent;
+}
+.tk-thumb {
+  width: calc(var(--th) - 6px);
+  height: calc(var(--th) - 6px);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--panel);
+  transition: transform var(--motion-duration) var(--motion-ease);
+}
+.tk-switch[aria-checked="true"] .tk-thumb {
+  background: var(--on-accent);
+  transform: translateX(calc(var(--tw) - var(--th)));
+}
+.tk-switch:dir(rtl)[aria-checked="true"] .tk-thumb {
+  transform: translateX(calc(var(--th) - var(--tw)));
+}
+.tk-switch.tk-outline {
+  background: transparent;
+  border-color: var(--edge);
+}
+.tk-switch.tk-soft[aria-checked="true"] {
+  background: var(--tint);
+}
+.tk-switch:is(.tk-soft, .tk-outline)[aria-checked="true"] .tk-thumb {
+  background: var(--signal);
+}
+.tk-switch:is(:disabled, [data-pending]) {
+  opacity: 0.6;
+}
+
+.tk-switch {
+  touch-action: pan-y;
+}
+.tk-switch[style*="--drag:"] .tk-thumb {
+  transform: translateX(var(--drag)) !important;
+  transition: none;
+}
+@media (forced-colors: active) {
+  .tk-switch .tk-thumb {
+    forced-color-adjust: none;
+    background: ButtonText !important;
+    color: ButtonFace !important;
+  }
+  .tk-switch:disabled .tk-thumb {
+    background: GrayText !important;
+  }
+}

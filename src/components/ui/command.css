@@ -1,0 +1,43 @@
+[data-slot="command"] {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  padding: 6px;
+}
+[data-slot="command-input"] {
+  min-height: 44px;
+  padding: 8px 10px;
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+}
+[data-slot="command-list"] {
+  overflow: auto;
+  max-height: 22rem;
+  padding: 5px;
+}
+[data-slot="command-item"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 10px;
+  min-height: 42px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+[data-slot="command-item"]:is(:hover, [data-highlighted], [aria-selected="true"]) {
+  background: var(--tint);
+  color: var(--signal);
+}
+[data-slot="command-item"][aria-disabled="true"] {
+  opacity: 0.55;
+}
+[data-slot="command-empty"],
+[data-slot="command-group-label"] {
+  padding: 10px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+[data-slot="command-empty"]:empty {
+  display: none;
+}

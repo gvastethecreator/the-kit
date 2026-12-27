@@ -1,0 +1,5 @@
+[data-slot="direction"] {
+  text-align: start;
+  unicode-bidi: isolate;
+  min-width: 0;
+}

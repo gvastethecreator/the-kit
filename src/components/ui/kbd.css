@@ -1,0 +1,11 @@
+[data-slot="kbd"] {
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  color: var(--ink);
+  border-radius: 5px;
+  padding: 3px 7px;
+  font:
+    0.8rem "Commit Mono",
+    monospace;
+}

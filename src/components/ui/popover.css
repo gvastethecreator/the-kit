@@ -1,0 +1,24 @@
+[data-slot="popover-content"],
+[data-slot="popover-popup"] {
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-overlay);
+  max-width: calc(100vw - 24px);
+  max-height: var(--available-height, 85vh);
+  overflow: auto;
+}
+[data-slot="popover-content"],
+[data-slot="popover-popup"] {
+  width: min(308px, calc(100vw - 32px));
+  padding: 20px;
+}
+[data-slot="popover-title"] {
+  font-size: 1.125rem;
+  font-weight: 620;
+}
+[data-slot="popover-description"] {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}

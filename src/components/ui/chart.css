@@ -1,0 +1,30 @@
+[data-slot="chart"] {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+[data-slot="chart"] figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  font-weight: 650;
+}
+[data-slot="chart"] svg {
+  width: 100%;
+  overflow: visible;
+  margin-block: 12px;
+}
+[data-slot="chart"] g:focus-visible {
+  outline: 2px solid var(--signal);
+}
+[data-slot="chart"] dl {
+  display: flex;
+  gap: 8px;
+  justify-content: space-around;
+  overflow: auto;
+  font-size: 0.82rem;
+  text-align: center;
+}
+[data-slot="chart"] dt {
+  color: var(--muted);
+}

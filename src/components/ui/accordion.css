@@ -1,0 +1,36 @@
+[data-slot="accordion"] {
+  border-block: 1px solid var(--line);
+}
+[data-slot="accordion-item"] + [data-slot="accordion-item"] {
+  border-top: 1px solid var(--line);
+}
+[data-slot="accordion-trigger"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 16px;
+  min-height: 54px;
+  text-align: start;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  padding-block: 12px;
+}
+[data-slot="accordion-trigger-content"] {
+  flex: 1;
+}
+[data-slot="accordion-content-body"] {
+  font:
+    400 1rem/1.55 "Funnel Sans Variable",
+    sans-serif;
+  color: var(--muted);
+  padding: 0 24px 20px 0;
+}
+[data-slot="accordion-chevron"] {
+  width: 16px;
+  transition: transform var(--motion-duration) var(--motion-ease);
+}
+[aria-expanded="true"] [data-slot="accordion-chevron"] {
+  transform: rotate(180deg);
+}

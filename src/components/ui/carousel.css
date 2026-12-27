@@ -1,0 +1,55 @@
+[data-slot="carousel"] {
+  position: relative;
+  max-width: 100%;
+  min-width: 0;
+}
+[data-slot="carousel-viewport"] {
+  overflow: hidden;
+  border-radius: 12px;
+}
+[data-slot="carousel-content"] {
+  display: flex;
+}
+[data-slot="carousel-item"] {
+  flex-shrink: 0;
+  min-width: 0;
+  width: 100%;
+}
+[data-slot="carousel"]
+  :is(
+    [data-slot="carousel-previous"],
+    [data-slot="carousel-next"],
+    [data-slot="carousel-play-toggle"]
+  ) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  font-weight: 560;
+  background: var(--panel);
+  color: var(--ink);
+  margin: 10px 6px 0 0;
+}
+[data-slot="carousel"] button:disabled {
+  color: var(--muted);
+  opacity: 0.65;
+  cursor: default;
+}
+[data-slot="carousel-indicator-group"] {
+  display: flex;
+  gap: 5px;
+}
+[data-slot="carousel-indicator"] {
+  width: 24px;
+  height: 6px;
+  border-radius: 6px;
+  background: var(--line);
+}
+[data-slot="carousel-indicator"][aria-selected="true"] {
+  background: var(--signal);
+}

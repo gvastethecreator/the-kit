@@ -1,0 +1,20 @@
+[data-slot="date-picker"] {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+[data-slot="date-picker"] > input {
+  position: absolute;
+  inset: 0;
+  width: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+[data-name="date-panel"] {
+  width: min(330px, calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
+  padding: 6px;
+}
+[data-name="date-panel"] [data-slot="calendar"] {
+  border: 0;
+}

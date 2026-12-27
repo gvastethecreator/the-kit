@@ -1,0 +1,19 @@
+[data-slot="hover-card-content"] {
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: var(--radius-surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-overlay);
+  overflow-wrap: anywhere;
+  width: min(19rem, calc(100vw - 24px));
+  padding: 16px;
+  z-index: var(--layer-popup);
+  margin: 0;
+  font-size: 0.95rem;
+}
+[data-slot="hover-card-trigger"] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--signal);
+  font-weight: 540;
+}

@@ -1,0 +1,28 @@
+textarea[data-slot="textarea"] {
+  display: block;
+  resize: vertical;
+  min-height: 76px;
+  padding: 10px 14px;
+}
+[data-slot="textarea-count"] {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+[data-slot="textarea-well"] {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+}
+[data-slot="textarea-well"] > span {
+  padding: 0 12px 8px;
+}
+[data-slot="textarea-well"] textarea {
+  min-height: 72px;
+  width: 100%;
+  padding: 10px 12px;
+}
+[data-slot="textarea-count"][data-state="near-limit"] {
+  color: var(--warning);
+}

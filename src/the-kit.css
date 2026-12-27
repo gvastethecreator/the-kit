@@ -1,0 +1,318 @@
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
+@import "@fontsource-variable/funnel-display/index.css";
+@import "@fontsource-variable/funnel-sans/index.css";
+@import "@fontsource/commit-mono/400.css";
+
+@custom-variant dark (&:where(.dark,.dark *));
+@theme inline {
+  --font-sans: "Funnel Sans Variable", system-ui, sans-serif;
+  --font-mono: "Commit Mono", monospace;
+  --color-foreground: var(--ink);
+  --color-background: var(--paper);
+  --color-muted-foreground: var(--muted);
+  --color-muted: var(--soft);
+  --color-card: var(--panel);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--panel);
+  --color-popover-foreground: var(--ink);
+  --color-border: var(--line);
+  --color-input: var(--edge);
+  --color-ring: var(--signal);
+  --color-primary: var(--accent);
+  --color-primary-text: var(--signal);
+  --color-primary-foreground: var(--on-accent);
+  --color-secondary: var(--well);
+  --color-secondary-foreground: var(--ink);
+  --color-accent: var(--tint);
+  --color-accent-foreground: var(--ink);
+  --color-signal: var(--signal);
+  --color-accent-tint: var(--tint);
+  --color-control-edge: var(--edge);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--panel);
+  --radius-surface: 14px;
+  --radius-control: 8px;
+  --radius-control-sm: 6px;
+  --text-2xs: 0.8125rem;
+}
+@layer base {
+  :root {
+    --paper: #f6f6f6;
+    --panel: #fff;
+    --muted: #626262;
+    --ink: #181818;
+    --line: #dcdcdc;
+    --edge: #838383;
+    --tint: #ececec;
+    --accent: #202020;
+    --on-accent: #fff;
+    --signal: #292929;
+    --soft: #ebebeb;
+    --shade: #16161612;
+    --well: #e8e8e8;
+    --bright: #fff;
+    --lift: #191919;
+    --thumb: #fff;
+  }
+  .dark {
+    color-scheme: dark;
+    --paper: #101010;
+    --panel: #1b1b1b;
+    --muted: #b1b1b1;
+    --ink: #f6f6f6;
+    --line: #393939;
+    --edge: #858585;
+    --tint: #303030;
+    --accent: #e3e3e3;
+    --on-accent: #111;
+    --signal: #efefef;
+    --soft: #2b2b2b;
+    --shade: #0003;
+    --well: #282828;
+    --bright: #383838;
+    --lift: #aaa;
+    --thumb: #151515;
+  }
+
+  :root {
+    --destructive: #a41f29;
+    --success: #465919;
+    --warning: #80490a;
+  }
+  .dark {
+    --destructive: #ff9899;
+    --success: #cadb96;
+    --warning: #ffd093;
+  }
+  :root[data-kit-accent] {
+    --accent: hsl(var(--kit-hue) 68% 31%);
+    --signal: hsl(var(--kit-hue) 70% 29%);
+    --print: hsl(var(--kit-hue) 86% 72%);
+    --tint: hsl(var(--kit-hue) 58% 93%);
+    --lift: var(--signal);
+  }
+  :root.dark[data-kit-accent] {
+    --accent: hsl(var(--kit-hue) 83% 75%);
+    --signal: hsl(var(--kit-hue) 86% 78%);
+    --tint: hsl(var(--kit-hue) 22% 19%);
+  }
+  :root,
+  .dark,
+  .light {
+    --background: var(--paper);
+    --foreground: var(--ink);
+    --card: var(--panel);
+    --card-foreground: var(--ink);
+    --popover: var(--panel);
+    --popover-foreground: var(--ink);
+    --muted-foreground: var(--muted);
+    --primary: var(--accent);
+    --primary-foreground: var(--on-accent);
+    --primary-text: var(--signal);
+    --ring: var(--signal);
+    --border: var(--line);
+    --control-edge: var(--edge);
+    --accent-tint: var(--tint);
+    --signal-soft: var(--tint);
+    --input: var(--edge);
+    --info: var(--signal);
+    --surface-space: 24px;
+    --layer-popup: 72;
+    --focus-ring-width: 2px;
+    --focus-ring-offset: 3px;
+    --layer-overlay: 50;
+    --layer-popover: 70;
+    --layer-raised: 10;
+    --layer-toast: 90;
+    --layer-tooltip: 80;
+    --layer-modal: 60;
+    --surface-alpha: 100%;
+    --control-height-sm: 36px;
+    --control-height: 44px;
+    --control-height-lg: 52px;
+    --border-size: 1px;
+    --border-strength: 1;
+    --disabled-opacity: 0.6;
+    --field-gap: 6px;
+    --field-inset: 14px;
+    --card-padding: 20px;
+    --card-flow: 16px;
+    --radius-surface: 14px;
+    --radius-control: 8px;
+    --radius-control-sm: 6px;
+    --shadow-raised: 0 2px 4px var(--shade);
+    --shadow-overlay: 0 8px 36px #0002;
+    --floating-border: var(--line);
+    --surface-border-strong: var(--line);
+    --motion-fast: 120ms;
+    --motion-duration: 200ms;
+    --motion-press-duration: 60ms;
+    --motion-exit: 180ms;
+    --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --motion-spring: var(--motion-ease);
+    --motion-spring-duration: 200ms;
+    --control-shadow: 0 2px 0 var(--shade);
+    --puck-inset: 4px;
+    --track: var(--well);
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font:
+      1rem/1.4 "Funnel Sans Variable",
+      system-ui,
+      sans-serif;
+    letter-spacing: -0.012em;
+  }
+  h1,
+  h2,
+  h3,
+  .type-heading {
+    font-family: "Funnel Display Variable", system-ui, sans-serif;
+    letter-spacing: -0.045em;
+    line-height: 1.12;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+  h1 {
+    font-size: clamp(2.25rem, 5vw, 3.375rem);
+  }
+  h2 {
+    font-size: 2rem;
+  }
+  h3 {
+    font-size: 1.25rem;
+  }
+  *,
+  ::before,
+  ::after {
+    border-color: var(--line);
+  }
+  button:not(:disabled),
+  [role="button"],
+  select {
+    cursor: pointer;
+  }
+  svg {
+    flex-shrink: 0;
+  }
+  [data-slot] {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  :where(:disabled, [data-disabled], [aria-disabled="true"]) {
+    cursor: not-allowed;
+  }
+}
+:where(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+:where([data-slot], [data-name]):is([aria-invalid="true"], [data-invalid]) {
+  border-color: var(--destructive);
+}
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+  }
+  :is(button, [role="radio"], [role="switch"], [role="checkbox"]) {
+    border: 1px solid ButtonText !important;
+  }
+  [aria-checked="true"],
+  [aria-selected="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is([data-slot], [data-name]),
+  :is([data-slot], [data-name]) *,
+  [data-slot]::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@layer base {
+  :root,
+  .dark {
+    --overlay-color: #10101066;
+    --overlay-blur: 0px;
+    --motion-duration-fast: var(--motion-fast);
+    --motion-ease-out: var(--motion-ease);
+    --motion-enter-scale: 0.98;
+    --motion-enter-distance: 8px;
+    --radius-popup: 12px;
+    --control-padding-x: 14px;
+    --space-1: 4px;
+    --density: 1;
+    --track-strength: 1;
+    --field-group-gap: 16px;
+    --field-edge-hover: var(--ink);
+    --field-edge-focus: var(--signal);
+    --field-autofill-tint: 8%;
+    --field-invalid-tint: 6%;
+    --field-sill-rest: transparent;
+    --field-sill: transparent;
+    --field-well-lift: 0%;
+    --field-outline-edge: var(--edge);
+    --field-ghost-edge: transparent;
+    --field-outline-wash: transparent;
+    --field-ghost-wash: transparent;
+    --control-top: var(--panel);
+    --control-bottom: var(--panel);
+    --card-header-background: var(--panel);
+    --card-header-gradient: none;
+    --surface-button-shadow: var(--control-shadow);
+    --floating-opacity: 1;
+    --shadow-elevated: var(--shadow-overlay);
+    --backdrop-blur: 0px;
+    --floating-blur: 0px;
+    --surface-blur: 0px;
+    --backdrop-frost: 1;
+    --signal-glow: transparent;
+    --destructive-glow: transparent;
+    --destructive-text: var(--destructive);
+    --edge-highlight: 0 0 transparent;
+    --edge-shade: 0 0 transparent;
+    --highlight-color: var(--panel);
+    --well-shadow: inset 0 1px 2px var(--shade);
+    --custom-popup-inset: 8px;
+  }
+}
+:where([data-slot])[style*="--motion-duration: 0ms"],
+:where([data-slot])[style*="--motion-duration: 0ms"] *,
+:where([data-slot])[style*="--motion-duration: 0ms"]::before {
+  transition: none !important;
+  animation: none !important;
+}
+@media (pointer: coarse) {
+  [data-slot="menu-item"],
+  [data-slot="select-item"],
+  [data-slot="input-clear"],
+  [data-slot="input-reveal"] {
+    min-height: 44px;
+  }
+}
+
+@layer base {
+  :root,
+  .dark {
+    --layer-sticky: 2;
+    --table-surface: var(--panel);
+    --field-ghost-edge: 30%;
+    --field-outline-edge: 20%;
+    --field-ghost-wash: 12%;
+    --field-outline-wash: 6%;
+    --radius-popup: 12px;
+    --overlay-color: #10101066;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="skeleton-shimmer"],
+  [data-slot="progress-sweep"] {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,34 @@
+[data-slot="item"] {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-surface);
+}
+[data-slot="item-group"] {
+  display: grid;
+  gap: 10px;
+}
+[data-slot="item-content"] {
+  min-width: min(12ch, 100%);
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+[data-slot="item-title"] {
+  font-weight: 620;
+}
+[data-slot="item-description"] {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+:is([data-slot="item-header"], [data-slot="item-footer"]) {
+  flex-basis: 100%;
+}
+[data-slot="item-actions"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

@@ -1,0 +1,57 @@
+[data-slot="sidebar-layout"] {
+  display: flex;
+  min-width: 0;
+  align-items: stretch;
+  gap: 12px;
+}
+[data-slot="sidebar-trigger"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  font-weight: 560;
+  background: var(--panel);
+  color: var(--ink);
+}
+[data-slot="sidebar"] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 0 0 min(16rem, 58%);
+  padding: 12px;
+  min-width: 0;
+  border-radius: 12px;
+  background: var(--well);
+  overflow-wrap: anywhere;
+}
+[data-slot="sidebar-header"] {
+  font-weight: 650;
+}
+[data-slot="sidebar-content"] {
+  flex: 1;
+  overflow: auto;
+}
+[data-slot="sidebar-content"] a {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 5px 10px;
+  border-radius: 7px;
+}
+[data-slot="sidebar-content"] a:is([aria-current="page"], :hover) {
+  background: var(--panel);
+  color: var(--signal);
+}
+[data-slot="sidebar-inset"] {
+  flex: 1;
+  min-width: 0;
+}
+[data-slot="sidebar-footer"] {
+  font-size: 0.9rem;
+  color: var(--muted);
+}

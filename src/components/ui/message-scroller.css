@@ -1,0 +1,30 @@
+[data-slot="message-scroller"] {
+  position: relative;
+  min-width: 0;
+  height: 22rem;
+}
+[data-slot="message-scroller"] > [role="log"] {
+  height: 100%;
+  overflow: auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  padding: 4px;
+}
+[data-slot="message-scroller"] > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  font-weight: 560;
+  background: var(--panel);
+  color: var(--ink);
+  position: absolute;
+  bottom: 10px;
+  inset-inline-end: 18px;
+  box-shadow: var(--shadow-overlay);
+}

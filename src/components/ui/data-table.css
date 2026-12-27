@@ -1,0 +1,35 @@
+[data-slot="data-table"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+[data-slot="data-table"] th button {
+  min-height: 40px;
+  cursor: pointer;
+}
+[data-slot="data-pages"] {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: flex-end;
+}
+[data-slot="data-pages"] button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  font-weight: 560;
+  background: var(--panel);
+  color: var(--ink);
+  width: 42px;
+  font-size: 1.3rem;
+}
+[data-slot="data-pages"] button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

@@ -1,0 +1,3 @@
+[data-slot="menu-trigger"][aria-expanded="true"] {
+  border-color: var(--signal);
+}

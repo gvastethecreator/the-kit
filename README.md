@@ -1,0 +1,53 @@
+# the-kit
+
+A light and dark set of 67 React components. Install the pieces you use and edit the source in your app.
+
+## Add a button
+
+Start with a React 19 app with React DOM 19, TypeScript, Tailwind CSS 4 and shadcn configured. Use a src directory with @/* pointing to src/*. Use a CSS entry processed by Tailwind v4.
+
+```sh
+npx shadcn@latest add https://ui.gvaste.dev/r/v1/button.json
+```
+
+Use src/the-kit.css as your Tailwind entry, or import it once from the app entry and keep your own overrides after it. It includes the UI SDK layer before Tailwind and the three typefaces. Avoid importing Tailwind twice. Keep the relative stylesheet import in each component.
+
+```tsx
+import "./the-kit.css";
+import { mountAnnouncers } from "@/lib/announce";
+import { Button } from "@/components/ui/button";
+
+mountAnnouncers();
+
+export function Save({ saving }: { saving: boolean }) {
+  return (
+    <Button type="submit" status={saving ? "pending" : "idle"} pendingLabel="Saving">
+      Save
+    </Button>
+  );
+}
+```
+
+Use the same URL with a [different component name](COMPONENTS.md). Read the CLI diff before replacing files you have edited. Set the dark class on the document element for dark mode. Remove it for light mode. Override --accent, --signal and --radius-control on :root and .dark. Keep the action text and focus ring readable in both modes.
+
+## Change the accent
+
+The default pair is graphite and platinum. Keep the theme class on the document element. To change the accent on every activation, use a native button around your logo. The helper changes CSS variables for the current document, including portaled controls. It stores nothing between visits.
+
+```tsx
+import { cycleAccent } from "@/lib/accent";
+
+export function Brand() {
+  return (
+    <button type="button" aria-label="Change accent" onClick={() => cycleAccent()}>
+      the-kit
+    </button>
+  );
+}
+```
+
+Call resetAccent() to return to the neutral palette. Use --on-accent for text on --accent.
+
+## Use in a product
+
+Read [the license](LICENSE.md) and [third-party notices](THIRD_PARTY_NOTICES.md). Commercial end products are allowed with credit. Keep the notices and credit the original repository. Selling the components or source themselves is prohibited.

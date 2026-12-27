@@ -1,0 +1,52 @@
+[data-slot="code-block"] {
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  min-width: 0;
+}
+[data-slot="code-block"] figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 16px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+[data-slot="code-block"] button {
+  cursor: pointer;
+  color: var(--signal);
+  min-height: 44px;
+  font-weight: 620;
+}
+[data-slot="code-block"] pre {
+  padding: 14px 0;
+  overflow: auto;
+  line-height: 1.7;
+  font-size: 0.85rem;
+  font-family: "Commit Mono", monospace;
+}
+[data-slot="code-block"] code > span {
+  display: block;
+  min-width: 100%;
+  width: fit-content;
+  padding-inline: 16px;
+}
+[data-slot="code-block"] i {
+  display: inline-block;
+  min-width: 3ch;
+  margin-inline-end: 8px;
+  color: var(--muted);
+  user-select: none;
+  font-style: normal;
+}
+[data-slot="code-block"] [data-change="+"] {
+  background: var(--tint);
+  color: var(--signal);
+}
+[data-slot="code-block"] [data-change="-"] {
+  color: var(--destructive);
+}

@@ -1,0 +1,32 @@
+[data-slot="menu-content"],
+[data-slot="menu-popup"] {
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-overlay);
+  max-width: calc(100vw - 24px);
+  max-height: var(--available-height, 85vh);
+  overflow: auto;
+}
+[data-slot="menu-content"],
+[data-slot="menu-sub-content"],
+[data-slot="menu-popup"] {
+  min-width: min(190px, 90vw);
+  padding: 6px;
+}
+[data-slot="menu-content"] [role^="menuitem"],
+[data-slot="menu-popup"] [role^="menuitem"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  min-height: 40px;
+  font-size: 0.9375rem;
+}
+[role^="menuitem"][data-highlighted] {
+  background: var(--tint);
+  color: var(--signal);
+}

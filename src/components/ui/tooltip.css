@@ -1,0 +1,10 @@
+[data-slot="tooltip-popup"],
+[data-slot="tooltip-content"] {
+  color: var(--panel);
+  background: var(--ink);
+  padding: 8px 12px;
+  font-size: 0.875rem;
+  border-radius: 8px;
+  max-width: min(300px, 90vw);
+  box-shadow: var(--shadow-overlay);
+}

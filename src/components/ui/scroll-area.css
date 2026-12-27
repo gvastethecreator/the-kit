@@ -1,0 +1,34 @@
+[data-slot="scroll-area"] {
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+}
+[data-slot="scroll-area-viewport"] {
+  width: 100%;
+  height: 100%;
+  overscroll-behavior: contain;
+  border-radius: inherit;
+}
+[data-slot="scroll-area-viewport"]:focus-visible {
+  outline-offset: -2px;
+}
+[data-slot="scroll-area-content"] {
+  padding-inline-end: 12px;
+  min-width: 100%;
+}
+[data-slot="scroll-area-scrollbar"] {
+  background: transparent;
+  padding: 2px;
+  width: 10px;
+}
+[data-slot="scroll-area-scrollbar"][data-orientation="horizontal"] {
+  width: auto;
+  height: 10px;
+}
+[data-slot="scroll-area-thumb"] {
+  background: var(--edge);
+  border-radius: 5px;
+}
+[data-slot="scroll-area-thumb"]:hover {
+  background: var(--signal);
+}

@@ -1,0 +1,18 @@
+[data-name="menu-bar"] {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--panel);
+}
+[data-name="menu-bar"] [data-slot="menu-trigger"] {
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+[data-name="menu-bar"] [data-slot="menu-trigger"]:is(:hover, [aria-expanded="true"]) {
+  background: var(--tint);
+}

@@ -1,0 +1,53 @@
+[data-name="alert-scrim"] {
+  position: fixed;
+  inset: 0;
+  background: #0007;
+  z-index: 50;
+}
+[data-name="alert-confirm"] {
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: var(--radius-surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-overlay);
+  overflow-wrap: anywhere;
+  padding: 24px;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-height: 90dvh;
+  width: min(460px, 92vw);
+  height: fit-content;
+  overflow: auto;
+  z-index: 52;
+}
+[data-name="alert-confirm"] :is(h1, h2, h3, [data-slot="alert-dialog-title"]) {
+  font-size: 1.32rem;
+  line-height: 1.25;
+  font-weight: 650;
+}
+[data-slot="alert-dialog-header"] {
+  display: grid;
+  gap: 10px;
+}
+[data-slot="alert-dialog-footer"] {
+  display: flex;
+  justify-content: end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+[data-slot="alert-dialog-footer"] > button:not(.tk-button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  font-weight: 560;
+  background: var(--panel);
+  color: var(--ink);
+}

@@ -1,0 +1,22 @@
+[data-slot="collapsible-trigger"]:not(.tk-button) {
+  font-weight: 590;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  cursor: pointer;
+  text-align: start;
+}
+[data-slot="collapsible-trigger"]:not(.tk-button):after {
+  content: "+";
+}
+[data-slot="collapsible-trigger"][aria-expanded="true"]:not(.tk-button):after {
+  content: "−";
+}
+[data-slot="collapsible-panel"] {
+  padding-block: 8px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}

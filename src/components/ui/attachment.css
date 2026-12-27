@@ -1,0 +1,52 @@
+[data-slot="attachment"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 12px;
+}
+[data-slot="attachment"] > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+[data-slot="attachment"] small {
+  display: block;
+  color: var(--muted);
+}
+[data-slot="attachment"] [role="alert"] {
+  color: var(--destructive);
+}
+[data-slot="attachment"] progress {
+  display: block;
+  margin-top: 4px;
+  width: 100%;
+  height: 8px;
+  accent-color: var(--signal);
+}
+[data-slot="attachment"] img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+[data-slot="attachment"] progress {
+  appearance: none;
+  border: 0;
+  border-radius: 6px;
+  background: var(--soft);
+  overflow: hidden;
+}
+[data-slot="attachment"] progress::-webkit-progress-bar {
+  background: var(--soft);
+}
+[data-slot="attachment"] progress::-webkit-progress-value {
+  background: var(--signal);
+  border-radius: 6px;
+}
+[data-slot="attachment"] progress::-moz-progress-bar {
+  background: var(--signal);
+  border-radius: 6px;
+}

@@ -1,0 +1,100 @@
+[data-slot="calendar"] {
+  color: var(--ink);
+  background: var(--panel);
+  max-width: 100%;
+  width: min(100%, 308px);
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 6px;
+}
+[data-slot="calendar"] :is([data-slot="calendar-heading"], h2) {
+  text-align: center;
+  text-transform: none;
+  font-weight: 600;
+  min-width: 0;
+}
+[data-slot="calendar"] :is([role="grid"], table, [data-slot="calendar-grid"]) {
+  grid-column: 1/-1;
+  width: 100%;
+  border-spacing: 1px;
+  font-size: 0.9rem;
+}
+[data-slot="calendar"] :is([role="columnheader"], th) {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 500;
+  text-align: center;
+}
+[data-slot="calendar"] button {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(28px, 9vw, 38px);
+  min-height: 36px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+[data-slot="calendar"] :is(td, [role="gridcell"]) {
+  text-align: center;
+}
+[data-slot="calendar"] button:hover {
+  background: var(--well);
+}
+[data-slot="calendar"] [aria-current="date"] {
+  outline: 1px solid var(--edge);
+  outline-offset: -2px;
+}
+[data-slot="calendar"] :is([data-outside], :disabled, [aria-disabled="true"]) {
+  opacity: 0.55;
+}
+[data-slot="calendar"]
+  :is([aria-selected="true"], button[data-selected], button[aria-pressed="true"]) {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+[data-slot="calendar"] > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  grid-column: 1/-1;
+}
+[data-slot="calendar-day"] {
+  height: 38px;
+  vertical-align: middle;
+  border-radius: 7px;
+  font-variant-numeric: tabular-nums;
+}
+[data-slot="calendar-day"][tabindex]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+[data-slot="calendar-day"][tabindex]:not([aria-disabled="true"], [aria-selected="true"]):hover {
+  background: var(--well);
+}
+[data-slot="calendar-day"]:focus-visible {
+  outline-offset: -3px;
+  outline: 2px solid var(--signal);
+}
+[data-slot="calendar-day"][aria-selected="true"]:focus-visible {
+  outline-color: var(--on-accent);
+}
+@media (pointer: coarse) {
+  [data-slot="calendar-day"] {
+    height: 44px;
+  }
+}
+[data-slot="calendar"] [data-slot="calendar-heading"] {
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+[data-slot="calendar-grid"] {
+  table-layout: fixed;
+}
+[data-slot="calendar-heading"]::first-letter {
+  text-transform: uppercase;
+}

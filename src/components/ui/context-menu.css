@@ -1,0 +1,5 @@
+[data-slot="menu-context-trigger"] {
+  touch-action: manipulation;
+  cursor: context-menu;
+  user-select: none;
+}

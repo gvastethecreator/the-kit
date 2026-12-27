@@ -1,0 +1,14 @@
+[data-slot="label"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.94rem;
+  line-height: 1.4;
+  font-weight: 570;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+[data-slot="label"]:has(:disabled) {
+  color: var(--muted);
+  cursor: not-allowed;
+}

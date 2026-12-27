@@ -1,0 +1,28 @@
+[data-slot="message"] {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 100%;
+  padding: 8px 0;
+}
+[data-slot="message"][data-side="end"] {
+  flex-direction: row-reverse;
+}
+[data-slot="message-content"] {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:is([data-slot="message-header"], [data-slot="message-footer"], [data-slot="message-actions"]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+[data-slot="message-header"] {
+  font-weight: 620;
+  color: var(--ink);
+}

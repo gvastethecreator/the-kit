@@ -1,0 +1,40 @@
+[data-slot="trace"] {
+  list-style: none;
+  margin-inline-start: 6px;
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid var(--line);
+  font-size: 0.925rem;
+  overflow-wrap: anywhere;
+}
+[data-slot="trace-line"] {
+  position: relative;
+  padding: 8px 0;
+  line-height: 1.5;
+}
+[data-slot="trace-line"]:before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -21px;
+  top: 1.02em;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--signal);
+  outline: 3px solid var(--panel);
+}
+[data-slot="trace-line"][data-state="pending"]:before {
+  background: var(--panel);
+  border: 2px solid var(--edge);
+}
+[data-slot="trace-line"][data-state="error"]:before {
+  background: var(--destructive);
+}
+[data-slot="trace-trigger"] {
+  list-style: none;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+[data-slot="trace"] details[open] {
+  padding-bottom: 8px;
+}

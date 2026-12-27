@@ -1,0 +1,22 @@
+[data-slot="breadcrumb-list"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--muted);
+  gap: 10px;
+  font-size: 0.9375rem;
+}
+[data-slot="breadcrumb-link"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+[data-slot="breadcrumb-page"] {
+  color: var(--ink);
+  font-weight: 550;
+}
+[data-slot="breadcrumb-link"]:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

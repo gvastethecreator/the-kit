@@ -1,0 +1,29 @@
+[data-slot="empty"] {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+  padding: 28px 16px;
+  border: 1px dashed var(--edge);
+  border-radius: var(--radius-surface);
+  overflow-wrap: anywhere;
+}
+[data-slot="empty-header"] {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 38ch;
+}
+[data-slot="empty-title"] {
+  font-size: 1.16rem;
+  font-weight: 620;
+}
+[data-slot="empty-description"] {
+  font-size: 0.94rem;
+  color: var(--muted);
+}
+[data-slot="empty-media"] {
+  padding: 10px;
+  background: var(--well);
+  border-radius: 12px;
+}

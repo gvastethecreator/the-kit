@@ -1,0 +1,44 @@
+[data-slot="button-group"] {
+  display: inline-flex;
+  max-width: 100%;
+  isolation: isolate;
+  vertical-align: middle;
+  align-items: stretch;
+}
+[data-slot="button-group"] > * {
+  border-radius: 0;
+  min-width: 0;
+  box-shadow: none;
+}
+[data-slot="button-group"][data-orientation="horizontal"] > :first-child {
+  border-start-start-radius: var(--radius-control);
+  border-end-start-radius: var(--radius-control);
+}
+[data-slot="button-group"][data-orientation="horizontal"] > :last-child {
+  border-start-end-radius: var(--radius-control);
+  border-end-end-radius: var(--radius-control);
+}
+[data-slot="button-group"][data-orientation="vertical"] {
+  flex-direction: column;
+}
+[data-slot="button-group"][data-orientation="vertical"] > :first-child {
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+}
+[data-slot="button-group"][data-orientation="vertical"] > :last-child {
+  border-radius: 0 0 var(--radius-control) var(--radius-control);
+}
+[data-slot="button-group"] > :focus-visible {
+  position: relative;
+  z-index: 1;
+}
+[data-slot="button-group-text"] {
+  display: grid;
+  place-content: center;
+  padding-inline: 12px;
+  background: var(--well);
+}
+[data-slot="button-group-separator"] {
+  background: var(--edge);
+  min-width: 1px;
+  min-height: 1px;
+}

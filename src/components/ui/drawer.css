@@ -1,0 +1,9 @@
+[data-name="drawer-content"] {
+  max-height: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+[data-name="drawer-content"][data-side="bottom"] {
+  border-start-start-radius: 20px;
+  border-start-end-radius: 20px;
+}

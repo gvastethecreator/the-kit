@@ -1,0 +1,39 @@
+.ui-skeleton {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 8px;
+}
+.ui-skeleton[data-shape="circle"] {
+  border-radius: 50%;
+}
+.ui-skeleton[data-shape="text"] {
+  height: 1em;
+  border-radius: 5px;
+}
+.ui-skeleton-solid {
+  position: absolute;
+  inset: 0;
+  background: var(--skeleton-base, var(--well));
+  overflow: hidden;
+}
+[data-slot="skeleton-shimmer"] {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 18%,
+    color-mix(in srgb, var(--panel) 65%, transparent),
+    transparent 82%
+  );
+  animation: tk-read 1.6s ease-in-out infinite;
+}
+@keyframes tk-read {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}

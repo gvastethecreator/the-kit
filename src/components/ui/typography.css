@@ -1,0 +1,44 @@
+[data-slot="typography"] {
+  max-width: 66ch;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+[data-slot="typography"] > * + * {
+  margin-block-start: 1em;
+}
+:is([data-slot="typography"] :is(h1, h2, h3, h4), [data-slot^="typography-h"]) {
+  line-height: 1.12;
+  font-family: "Funnel Display Variable", sans-serif;
+  font-weight: 650;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+:is([data-slot="typography"] h1, [data-slot="typography-h1"]) {
+  font-size: clamp(2.15rem, 5vw, 3.45rem);
+}
+:is([data-slot="typography"] h2, [data-slot="typography-h2"]) {
+  font-size: 1.8rem;
+}
+:is([data-slot="typography"] h3, [data-slot="typography-h3"]) {
+  font-size: 1.3rem;
+}
+[data-slot="typography-lead"] {
+  font-size: 1.15rem;
+  color: var(--muted);
+}
+:is([data-slot="typography-quote"], [data-slot="typography"] blockquote) {
+  padding-inline-start: 1em;
+  border-inline-start: 3px solid var(--accent);
+}
+:is([data-slot="typography-code"], [data-slot="typography"] code) {
+  background: var(--well);
+  font-family: "Commit Mono", monospace;
+  font-size: 0.9em;
+  padding: 2px 5px;
+  border-radius: 5px;
+}
+:is([data-slot="typography-list"], [data-slot="typography"] ul) {
+  list-style: disc;
+  padding-inline-start: 1.2em;
+}

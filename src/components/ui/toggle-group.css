@@ -1,0 +1,16 @@
+[data-slot="toggle-group"] {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  background: var(--soft);
+  padding: 4px;
+  border-radius: 12px;
+}
+[data-slot="toggle-group"] [data-slot="toggle"] {
+  border-color: transparent;
+}
+[data-slot="toggle-group"][data-orientation="vertical"] {
+  flex-direction: column;
+  align-items: stretch;
+}

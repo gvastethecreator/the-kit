@@ -1,0 +1,38 @@
+[data-slot="pagination-list"],
+[data-slot="pagination"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  max-width: 100%;
+}
+[data-slot="pagination-page"],
+[data-slot="pagination-next"],
+[data-slot="pagination-previous"] {
+  min-width: 38px;
+  height: 42px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+[data-slot="pagination-page"][aria-current="page"] {
+  background: var(--tint);
+  color: var(--signal);
+  font-weight: 620;
+}
+[data-slot="pagination-indicator"] {
+  background: var(--tint);
+  border-radius: 8px;
+}
+@media (pointer: coarse) {
+  [data-slot="pagination-page"],
+  [data-slot="pagination-next"],
+  [data-slot="pagination-previous"] {
+    min-width: 44px;
+    height: 44px;
+  }
+}

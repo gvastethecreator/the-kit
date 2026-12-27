@@ -1,0 +1,26 @@
+[data-slot="marker"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  padding-block: 10px;
+}
+[data-slot="marker"][data-variant="line"]:before,
+[data-slot="marker"][data-variant="line"]:after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+[data-slot="marker"][data-variant="border"] {
+  border-block: 1px solid var(--line);
+}
+[data-slot="marker"][data-variant="status"]:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--signal);
+  border-radius: 50%;
+}
