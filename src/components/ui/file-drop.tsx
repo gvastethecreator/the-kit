@@ -93,8 +93,10 @@ export function usePageDrop(options: FileDropOptions) {
     });
     listen("drop", (event) => {
       if (!hasFiles(event)) return;
-      event.preventDefault();
       count(0);
+      // A FileDrop of its own already took them.
+      if (event.defaultPrevented) return;
+      event.preventDefault();
       sort(event.dataTransfer?.files ?? [], latest.current);
     });
     listen("paste", (event) => {
