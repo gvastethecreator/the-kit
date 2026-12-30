@@ -11,11 +11,11 @@ const theme = "the-kit-theme";
 const ui = "src/components/ui/";
 
 const versions = {
-  "@ui-sdk/core": "0.1.0-beta.24",
-  "@ui-sdk/react": "0.1.0-beta.24",
+  "@ui-sdk/core": "0.1.0-beta.26",
+  "@ui-sdk/react": "0.1.0-beta.26",
   "class-variance-authority": "0.7.1",
   clsx: "2.1.1",
-  "lucide-react": "1.96.0",
+  "lucide-react": "1.97.0",
   "tailwind-merge": "3.7.3",
 };
 
@@ -96,9 +96,9 @@ const items = new Map([
       "registry:style",
       theme,
       [
-        "@fontsource-variable/funnel-display@6.0.0",
-        "@fontsource-variable/funnel-sans@6.0.0",
-        "@fontsource/commit-mono@6.0.0",
+        "@fontsource-variable/funnel-display@6.0.1",
+        "@fontsource-variable/funnel-sans@6.0.1",
+        "@fontsource/commit-mono@6.0.2",
         `@ui-sdk/core@${versions["@ui-sdk/core"]}`,
       ],
       [],

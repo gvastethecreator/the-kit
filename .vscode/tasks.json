@@ -1,0 +1,27 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "🏗️ Write registry",
+      "type": "shell",
+      "command": "node",
+      "args": ["scripts/registry.mjs"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "🧪 Check registry",
+      "type": "shell",
+      "command": "node",
+      "args": ["scripts/registry.mjs", "--check"],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}
