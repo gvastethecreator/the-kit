@@ -101,8 +101,8 @@ export function NumberField({
           }}
           onPointerUp={release}
           onLostPointerCapture={release}
-          onClick={(event) => {
-            // The click at the end of a drag does not go on to the field.
+          // Only stops the label from passing on the click at the end of a drag. A plain click still focuses the field.
+          onClickCapture={(event) => {
             if (event.detail > 0 && dragged.current) event.preventDefault();
           }}
         >
