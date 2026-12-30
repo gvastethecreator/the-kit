@@ -3,6 +3,7 @@ import "./xy-pad.css";
 import * as React from "react";
 import { NumberField } from "@/components/ui/number-field";
 import { useGesture, type GestureProps } from "@/hooks/use-gesture";
+import { useHand } from "@/hooks/use-hand";
 import { clamp, snap } from "@/lib/number";
 
 export interface Point {
@@ -46,6 +47,7 @@ export function XYPad({
   ...props
 }: XYPadProps) {
   const gesture = useGesture({ value, onValueChange, onValueCommit }, same);
+  const hand = useHand();
   const held = React.useRef(false);
   const { x, y } = gesture.value;
   const part = (each: number) => clamp((each - min) / (max - min || 1), 0, 1);
@@ -62,6 +64,7 @@ export function XYPad({
   };
   const release = () => {
     held.current = false;
+    hand.release();
     gesture.end();
   };
   const press = (event: React.KeyboardEvent) => {
@@ -70,6 +73,8 @@ export function XYPad({
       if (!gesture.cancel()) return;
       event.stopPropagation();
       held.current = false;
+      hand.release();
+      hand.glide();
       return;
     }
     const by = step * (event.shiftKey ? 10 : 1);
@@ -107,6 +112,7 @@ export function XYPad({
     >
       <span data-slot="xy-pad-label">{label}</span>
       <div
+        {...hand.marks}
         data-slot="xy-pad-surface"
         role="slider"
         aria-label={label}
@@ -121,6 +127,7 @@ export function XYPad({
         onPointerDown={(event) => {
           if (disabled || event.button !== 0) return;
           held.current = true;
+          hand.press();
           event.currentTarget.setPointerCapture(event.pointerId);
           follow(event);
         }}
@@ -135,7 +142,7 @@ export function XYPad({
         }}
         onBlur={release}
       >
-        {children}
+        <div data-slot="xy-pad-picture">{children}</div>
         <span data-slot="xy-pad-handle" />
       </div>
       <div data-slot="xy-pad-numbers">

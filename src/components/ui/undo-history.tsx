@@ -81,6 +81,20 @@ export interface UndoActions {
   redoLabel?: string;
 }
 
+/** The arrow turns the way it goes, from the button or from the keyboard. */
+function turn(button: HTMLButtonElement | null, degrees: number) {
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  button
+    ?.querySelector("svg")
+    ?.animate?.(
+      [{ rotate: "0deg" }, { rotate: `${degrees}deg`, offset: 0.35 }, { rotate: "0deg" }],
+      {
+        duration: 260,
+        easing: "ease-out",
+      },
+    );
+}
+
 /** Ctrl Z, and Ctrl Shift Z or Ctrl Y. Text fields keep their own. */
 export function useUndoShortcuts(history: UndoActions, enabled = true) {
   const latest = useLatest(history);
@@ -123,31 +137,43 @@ export function UndoHistory({
   className,
   ...props
 }: UndoHistoryProps) {
-  useUndoShortcuts(history, shortcuts);
+  const back = React.useRef<HTMLButtonElement>(null);
+  const forth = React.useRef<HTMLButtonElement>(null);
+  const goBack = () => {
+    turn(back.current, -32);
+    history.undo();
+  };
+  const goForth = () => {
+    turn(forth.current, 32);
+    history.redo();
+  };
+  useUndoShortcuts({ ...history, undo: goBack, redo: goForth }, shortcuts);
   const name = (text: string, label?: string) => (label ? `${text}: ${label}` : text);
   const undo = name(undoText, history.canUndo ? history.undoLabel : undefined);
   const redo = name(redoText, history.canRedo ? history.redoLabel : undefined);
   return (
     <div role="group" {...props} data-slot="undo-history" className={className}>
       <Button
+        ref={back}
         variant="ghost"
         size="icon-sm"
         aria-label={undo}
         title={undo}
         aria-keyshortcuts="Control+Z"
         aria-disabled={!history.canUndo}
-        onClick={history.undo}
+        onClick={goBack}
       >
         <Undo2 aria-hidden="true" />
       </Button>
       <Button
+        ref={forth}
         variant="ghost"
         size="icon-sm"
         aria-label={redo}
         title={redo}
         aria-keyshortcuts="Control+Shift+Z"
         aria-disabled={!history.canRedo}
-        onClick={history.redo}
+        onClick={goForth}
       >
         <Redo2 aria-hidden="true" />
       </Button>

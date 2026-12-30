@@ -37,20 +37,31 @@ const SIGNS: Record<string, string> = {
 const MAC: Record<string, string> = { Mod: "⌘", Ctrl: "⌃", Alt: "⌥", Shift: "⇧" };
 const WRITING = 'input:not([type="range"], [type="checkbox"], [type="radio"]), textarea, select';
 
+/** The keys that are down while the sheet is open, as they are written in a shortcut. */
+const Pressed = React.createContext<ReadonlySet<string>>(new Set());
+const NAMES: Record<string, string> = { Control: "Ctrl", Meta: "Cmd", " ": "Space", Escape: "Esc" };
+const nameOf = (key: string) => NAMES[key] ?? (key.length === 1 ? key.toUpperCase() : key);
+const isDown = (pressed: ReadonlySet<string>, key: string, mac: boolean) =>
+  pressed.has(nameOf(key === "Mod" ? (mac ? "Meta" : "Control") : key));
+/** The plus key, on its own or at the end, is not a separator. */
+const split = (keys: string) => keys.split(/\+(?!$)/);
+
 /** The keys of a shortcut, each one on its own. */
 export function Shortcut({ keys }: { keys: string }) {
   const mac = React.useSyncExternalStore(never, isMac, () => false);
+  const pressed = React.useContext(Pressed);
   return (
     <span data-slot="shortcut">
-      {/* The plus key, on its own or at the end, is not a separator. */}
-      {keys.split(/\+(?!$)/).map((key, at) => (
-        <kbd key={at}>{SIGNS[key] ?? (mac ? MAC[key] : key === "Mod" ? "Ctrl" : null) ?? key}</kbd>
+      {split(keys).map((key, at) => (
+        <kbd key={at} data-pressed={isDown(pressed, key, mac) || undefined}>
+          {SIGNS[key] ?? (mac ? MAC[key] : key === "Mod" ? "Ctrl" : null) ?? key}
+        </kbd>
       ))}
     </span>
   );
 }
 
-/** Every shortcut of the app at a glance. */
+/** Every shortcut of the app at a glance. Press one while it is open and its keys go down, without doing it. */
 export function ShortcutSheet({
   title,
   groups,
@@ -64,6 +75,13 @@ export function ShortcutSheet({
   const id = React.useId();
   const dialog = React.useRef<HTMLDialogElement>(null);
   const latest = useLatest({ open, onOpenChange });
+  const [pressed, setPressed] = React.useState<ReadonlySet<string>>(() => new Set());
+  /** By the key itself: what it writes is another thing when Shift goes up first. */
+  const down = React.useRef(new Map<string, string>());
+  const letGo = () => {
+    down.current.clear();
+    setPressed((now) => (now.size ? new Set() : now));
+  };
 
   React.useEffect(() => {
     const node = dialog.current;
@@ -93,7 +111,11 @@ export function ShortcutSheet({
       aria-labelledby={id}
       data-slot="shortcut-sheet"
       className={className}
+      onBlur={(event) => {
+        if (!event.relatedTarget) letGo();
+      }}
       onClose={() => {
+        letGo();
         if (latest.current.open) onOpenChange(false);
       }}
       onClick={(event) => {
@@ -101,8 +123,27 @@ export function ShortcutSheet({
         if (event.target === event.currentTarget) onOpenChange(false);
       }}
       onKeyDown={(event) => {
-        // The browser closes it. The app must not take the same key.
-        if (event.key === "Escape") event.stopPropagation();
+        // The key that closes it is for the page.
+        if (event.key === hotkey) return;
+        // To look at them, not to use them: the app must not take these. The browser closes it with Escape.
+        event.stopPropagation();
+        down.current.set(event.code, nameOf(event.key));
+        const all = new Set(down.current.values());
+        // One of the list must not reach the browser either. The others, such as copy, still work.
+        const listed = groups
+          .flatMap((group) => group.shortcuts.flatMap(({ keys }) => keys))
+          .map(split)
+          .some(
+            (keys) => keys.length === all.size && keys.every((key) => isDown(all, key, isMac())),
+          );
+        if (listed && (event.ctrlKey || event.metaKey || event.altKey)) event.preventDefault();
+        if (!event.repeat) setPressed(all);
+      }}
+      onKeyUp={(event) => {
+        // A Mac says nothing of a key that goes up while Cmd is down.
+        if (event.key === "Meta") return letGo();
+        down.current.delete(event.code);
+        setPressed(new Set(down.current.values()));
       }}
     >
       <div data-slot="shortcut-sheet-body">
@@ -112,25 +153,27 @@ export function ShortcutSheet({
             <X aria-hidden="true" />
           </button>
         </header>
-        <div data-slot="shortcut-sheet-groups">
-          {groups.map((group) => (
-            <section key={group.title}>
-              <h3>{group.title}</h3>
-              <dl>
-                {group.shortcuts.map(({ label, keys }, at) => (
-                  <div key={at}>
-                    <dt>{label}</dt>
-                    <dd>
-                      {(typeof keys === "string" ? [keys] : keys).map((each) => (
-                        <Shortcut key={each} keys={each} />
-                      ))}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ))}
-        </div>
+        <Pressed value={pressed}>
+          <div data-slot="shortcut-sheet-groups">
+            {groups.map((group) => (
+              <section key={group.title}>
+                <h3>{group.title}</h3>
+                <dl>
+                  {group.shortcuts.map(({ label, keys }, at) => (
+                    <div key={at}>
+                      <dt>{label}</dt>
+                      <dd>
+                        {(typeof keys === "string" ? [keys] : keys).map((each) => (
+                          <Shortcut key={each} keys={each} />
+                        ))}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ))}
+          </div>
+        </Pressed>
       </div>
     </dialog>
   );

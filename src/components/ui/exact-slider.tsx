@@ -2,6 +2,7 @@
 import "./exact-slider.css";
 import * as React from "react";
 import { useGesture, type GestureProps } from "@/hooks/use-gesture";
+import { useHand } from "@/hooks/use-hand";
 import { clamp, isBipolar, plain, pull, readNumber, snap } from "@/lib/number";
 
 export type ExactSliderProps = GestureProps<number> &
@@ -23,7 +24,10 @@ export type ExactSliderProps = GestureProps<number> &
     resetLabel?: string;
   };
 
-/** A slider whose number can also be typed: click it, or press Enter. The fill starts at zero when there are two sides. */
+/**
+ * A slider whose number can also be typed: click it, or press Enter. The fill starts at zero when there are two sides,
+ * and a mark shows where it started.
+ */
 export function ExactSlider({
   label,
   value,
@@ -49,6 +53,7 @@ export function ExactSlider({
   const own = React.useId();
   const inputId = id ?? own;
   const gesture = useGesture({ value, onValueChange, onValueCommit });
+  const hand = useHand();
   const input = React.useRef<HTMLInputElement>(null);
   const pointer = React.useRef<"down" | "canceled" | null>(null);
   const [typing, setTyping] = React.useState(false);
@@ -60,8 +65,11 @@ export function ExactSlider({
   const bipolar = isBipolar(min, max, step);
   const at = place(now);
   const zero = bipolar ? place(0) : 0;
+  const mark = initial ?? (bipolar ? 0 : undefined);
+  const changed = initial !== undefined && initial !== now && !disabled;
 
   const commit = (next: number) => {
+    hand.glide();
     gesture.move(next);
     gesture.end();
   };
@@ -79,9 +87,16 @@ export function ExactSlider({
     if (refocus) input.current?.focus();
   };
 
+  const letGo = () => {
+    pointer.current = null;
+    hand.release();
+    gesture.end();
+  };
+
   return (
     <div
       {...props}
+      {...hand.marks}
       data-slot="exact-slider"
       data-inline={inline || undefined}
       data-bipolar={bipolar || undefined}
@@ -90,9 +105,9 @@ export function ExactSlider({
       style={
         {
           ...style,
+          "--at": at,
           "--from": Math.min(at, zero),
           "--to": Math.max(at, zero),
-          "--zero": zero,
         } as React.CSSProperties
       }
     >
@@ -100,10 +115,11 @@ export function ExactSlider({
         {label}
       </label>
       <span data-slot="exact-slider-value">
-        {initial !== undefined && initial !== now && !disabled && (
+        {initial !== undefined && (
           <button
             type="button"
             data-slot="exact-slider-reset"
+            hidden={!changed}
             aria-label={resetLabel}
             title={resetLabel}
             aria-controls={inputId}
@@ -151,49 +167,60 @@ export function ExactSlider({
           </button>
         )}
       </span>
-      <input
-        ref={input}
-        id={inputId}
-        type="range"
-        name={name}
-        min={min}
-        max={max}
-        step={step}
-        value={now}
-        disabled={disabled}
-        aria-describedby={describedBy}
-        aria-valuetext={text}
-        onChange={(event) => {
-          if (pointer.current === "canceled") return;
-          const next = event.currentTarget.valueAsNumber;
-          gesture.move(pointer.current ? pull(next, min, max, step) : next);
-        }}
-        onPointerDown={() => {
-          pointer.current = "down";
-        }}
-        onPointerUp={() => {
-          pointer.current = null;
-          gesture.end();
-        }}
-        onPointerCancel={() => {
-          pointer.current = null;
-          gesture.end();
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") {
-            event.preventDefault();
-            startTyping();
-          } else if (event.key === "Escape" && gesture.cancel()) {
-            event.stopPropagation();
-            // The browser keeps following the pointer until it goes up.
-            if (pointer.current) pointer.current = "canceled";
-          }
-        }}
-        onKeyUp={() => {
-          if (!pointer.current) gesture.end();
-        }}
-        onBlur={gesture.end}
-      />
+      <span data-slot="exact-slider-rail">
+        <span data-slot="exact-slider-drawing" aria-hidden="true">
+          <span data-slot="exact-slider-track">
+            <span data-slot="exact-slider-fill" />
+          </span>
+          {mark !== undefined && (
+            <span
+              data-slot="exact-slider-mark"
+              style={{ "--at": place(mark) } as React.CSSProperties}
+            />
+          )}
+          <span data-slot="exact-slider-knob" />
+        </span>
+        <input
+          ref={input}
+          id={inputId}
+          type="range"
+          name={name}
+          min={min}
+          max={max}
+          step={step}
+          value={now}
+          disabled={disabled}
+          aria-describedby={describedBy}
+          aria-valuetext={text}
+          onChange={(event) => {
+            if (pointer.current === "canceled") return;
+            const next = event.currentTarget.valueAsNumber;
+            gesture.move(pointer.current ? pull(next, min, max, step) : next);
+          }}
+          onPointerDown={(event) => {
+            if (event.button !== 0) return;
+            pointer.current = "down";
+            hand.press();
+          }}
+          onPointerUp={letGo}
+          onPointerCancel={letGo}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              startTyping();
+            } else if (event.key === "Escape" && gesture.cancel()) {
+              event.stopPropagation();
+              // The browser keeps following the pointer until it goes up.
+              if (pointer.current) pointer.current = "canceled";
+              hand.glide();
+            }
+          }}
+          onKeyUp={() => {
+            if (!pointer.current) gesture.end();
+          }}
+          onBlur={gesture.end}
+        />
+      </span>
     </div>
   );
 }

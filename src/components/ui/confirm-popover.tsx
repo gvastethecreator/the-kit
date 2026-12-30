@@ -1,6 +1,7 @@
 "use client";
 import "./confirm-popover.css";
 import * as React from "react";
+import { Button } from "@/components/ui/button";
 
 export type ConfirmPopoverProps = Omit<
   React.ComponentProps<"div">,
@@ -119,23 +120,24 @@ export function ConfirmPopover({
           </p>
         )}
         <div data-slot="confirm-popover-actions">
-          <button
+          <Button
             ref={cancel}
-            type="button"
+            size="sm"
+            variant="ghost"
             disabled={pending}
             onClick={() => popup.current?.hidePopover()}
           >
             {cancelLabel}
-          </button>
-          <button
+          </Button>
+          <Button
             ref={confirm}
-            type="button"
-            data-confirm={destructive ? "destructive" : ""}
-            disabled={pending}
+            size="sm"
+            variant={destructive ? "destructive" : "default"}
+            status={pending ? "pending" : "idle"}
             onClick={accept}
           >
             {confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </>

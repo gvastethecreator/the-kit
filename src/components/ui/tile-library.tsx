@@ -1,6 +1,7 @@
 "use client";
 import "./tile-library.css";
 import * as React from "react";
+import { Check } from "lucide-react";
 
 /** Pictures to choose from. Tab goes in once, then the arrows, Home and End go from one to another as they are seen. */
 export function TileLibrary({
@@ -84,9 +85,12 @@ export function Tile({
 }: TileProps) {
   return (
     <button type="button" {...props} data-slot="tile" aria-pressed={selected} className={className}>
-      <span data-slot="tile-image">
-        {image}
+      <span data-slot="tile-frame">
+        <span data-slot="tile-image">{image}</span>
         {badge && <span data-slot="tile-badge">{badge}</span>}
+        <span data-slot="tile-check" aria-hidden="true">
+          <Check />
+        </span>
       </span>
       <span data-slot="tile-name">{name}</span>
       {detail && <span data-slot="tile-detail">{detail}</span>}

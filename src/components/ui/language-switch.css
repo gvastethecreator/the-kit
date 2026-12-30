@@ -1,46 +1,50 @@
 [data-slot="language-switch"] {
   position: relative;
   display: inline-grid;
-  grid-template-columns: repeat(var(--count), minmax(36px, 1fr));
+  grid-template-columns: repeat(var(--count), minmax(38px, 1fr));
   padding: 3px;
   border-radius: calc(var(--radius-control) + 3px);
   background: var(--well);
+  box-shadow: var(--sunk-shadow);
   font-size: 0.8125rem;
-  font-weight: 550;
+  font-weight: 620;
+  letter-spacing: 0.01em;
 }
 [data-slot="language-switch"]::before {
   content: "";
   position: absolute;
-  inset-block: 3px;
-  inset-inline-start: 3px;
+  inset-block: 3px 4px;
+  inset-inline-start: calc(3px + (100% - 6px) / var(--count) * var(--index));
   width: calc((100% - 6px) / var(--count));
   border-radius: var(--radius-control);
   background: var(--accent);
-  translate: calc(var(--index) * 100%);
-  transition: translate var(--motion-duration) var(--motion-ease);
-}
-[data-slot="language-switch"]:dir(rtl)::before {
-  translate: calc(var(--index) * -100%);
+  box-shadow: var(--key-shadow);
+  transition: inset-inline-start 260ms var(--motion-ease);
 }
 [data-slot="language-switch"] > * {
   position: relative;
   display: grid;
   place-items: center;
   min-height: 30px;
-  padding: 0 8px;
+  padding: 0 8px 1px;
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
   color: var(--muted);
   font: inherit;
+  letter-spacing: inherit;
   text-decoration: none;
-  transition: color var(--motion-fast);
-}
-[data-slot="language-switch"] > :hover {
-  color: var(--ink);
 }
 [data-slot="language-switch"] > :is([aria-current], [aria-pressed="true"]) {
   color: var(--on-accent);
+  /* Its letters turn when the plate is under them. The ones it leaves turn at once. */
+  transition: color 60ms 40ms;
+}
+@media (hover: hover) {
+  [data-slot="language-switch"] > :not([aria-current], [aria-pressed="true"]):hover {
+    color: var(--ink);
+    transition: color var(--motion-fast);
+  }
 }
 @media (forced-colors: active) {
   [data-slot="language-switch"] > :is([aria-current], [aria-pressed="true"]) {

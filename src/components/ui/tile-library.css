@@ -1,13 +1,13 @@
 [data-slot="tile-library"] {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(var(--tile-size, 88px), 100%), 1fr));
-  gap: 12px 8px;
+  gap: 14px 12px;
 }
 [data-slot="tile"] {
   display: grid;
   grid-template-rows: auto auto;
   align-content: start;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
   padding: 4px;
   border: 0;
@@ -15,62 +15,127 @@
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
   text-align: start;
-  transition:
-    background-color var(--motion-fast),
-    color var(--motion-fast);
+  transition: color var(--motion-fast);
+}
+[data-slot="tile-frame"] {
+  position: relative;
+  aspect-ratio: var(--tile-ratio, 1);
+  margin-bottom: 7px;
+  border-radius: var(--radius-control);
+  transition: transform var(--motion-duration) var(--motion-ease);
 }
 [data-slot="tile-image"] {
-  position: relative;
+  position: absolute;
+  inset: 0;
   display: grid;
   place-items: center;
   overflow: hidden;
-  aspect-ratio: var(--tile-ratio, 1);
-  margin-bottom: 4px;
-  border-radius: var(--radius-control);
+  border-radius: inherit;
   background: var(--well);
+}
+[data-slot="tile-image"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #ffffff14;
 }
 [data-slot="tile-image"] > :is(img, canvas, svg, video) {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: scale 420ms var(--motion-ease);
+}
+/* The frame of the chosen one opens from its picture. */
+[data-slot="tile-frame"]::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--signal);
+  border-radius: calc(var(--radius-control) + 4px);
+  opacity: 0;
+  scale: 0.96;
+  transition:
+    opacity var(--motion-fast),
+    scale var(--motion-duration) var(--motion-ease);
+}
+[data-slot="tile"][aria-pressed="true"] [data-slot="tile-frame"]::before {
+  opacity: 1;
+  scale: 1;
+}
+[data-slot="tile-check"] {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 1px 4px #0006;
+  color: var(--on-accent);
+  opacity: 0;
+  scale: 0.5;
+  transition:
+    opacity var(--motion-fast),
+    scale var(--motion-duration) var(--motion-ease);
+}
+[data-slot="tile-check"] svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+[data-slot="tile"][aria-pressed="true"] [data-slot="tile-check"] {
+  opacity: 1;
+  scale: 1;
 }
 [data-slot="tile-badge"] {
   position: absolute;
-  inset: auto 4px 4px auto;
-  padding: 1px 6px;
+  inset: auto 6px 6px auto;
+  padding: 2px 7px;
   border-radius: 6px;
-  background: #000b;
+  background: #000000a8;
   color: #fff;
   font-size: 0.6875rem;
+  font-weight: 550;
 }
 [data-slot="tile-name"],
 [data-slot="tile-detail"] {
   overflow: hidden;
-  padding-inline: 2px;
+  padding-inline: 1px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-[data-slot="tile-detail"] {
-  opacity: 0.75;
-}
-[data-slot="tile"]:hover:not(:disabled) {
-  background: var(--well);
+[data-slot="tile-name"] {
   color: var(--ink);
+  font-weight: 550;
 }
-[data-slot="tile"][aria-pressed="true"],
-[data-slot="tile"][aria-pressed="true"]:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--paper);
+[data-slot="tile-detail"] {
+  font-size: 0.75rem;
+}
+[data-slot="tile"]:active:not(:disabled) [data-slot="tile-frame"] {
+  transform: scale(0.97);
 }
 [data-slot="tile"]:focus-visible {
   outline: 2px solid var(--signal);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 [data-slot="tile"]:disabled {
   opacity: var(--disabled-opacity);
+}
+@media (hover: hover) {
+  [data-slot="tile"]:hover:not(:disabled) [data-slot="tile-image"] > :is(img, canvas, svg, video) {
+    scale: 1.05;
+  }
+  [data-slot="tile"]:hover:not(:disabled, [aria-pressed="true"]) [data-slot="tile-frame"]::before {
+    opacity: 0.35;
+    scale: 1;
+  }
 }
 @media (forced-colors: active) {
   [data-slot="tile"][aria-pressed="true"] {

@@ -2,6 +2,7 @@
 import "./canvas-viewport.css";
 import * as React from "react";
 import { Maximize, Minus, Plus } from "lucide-react";
+import { focusByHand } from "@/hooks/use-hand";
 import { useLatest } from "@/hooks/use-latest";
 import { useWheel } from "@/hooks/use-wheel";
 import { clamp } from "@/lib/number";
@@ -49,6 +50,11 @@ const STEP = 1.25;
 const NUDGE = 48;
 /** How much of the content always stays in view. */
 const KEEP = 40;
+/** How far a throw goes: the speed of the hand for this long. It is what its curve needs to start as fast as the hand. */
+const THROW = 96;
+/** Slower than this, in pixels for each millisecond, it was put down. */
+const STILL = 0.25;
+type Glide = "step" | "throw";
 
 /** A place to look at something closely: pan, zoom and fit, for an image, a canvas or any other content. */
 export function CanvasViewport({
@@ -71,12 +77,14 @@ export function CanvasViewport({
   const text = { ...VIEWPORT_LABELS, ...labels };
   const box = React.useRef<HTMLDivElement>(null);
   const [view, setView] = React.useState<CanvasView | null>(null);
-  const [glide, setGlide] = React.useState(false);
+  const content = React.useRef<HTMLDivElement>(null);
+  const [glide, setGlide] = React.useState<Glide | null>(null);
   const [grab, setGrab] = React.useState<"ready" | "moving" | null>(null);
   const now = React.useRef<CanvasView>({ zoom: 1, x: 0, y: 0 });
   const fitted = React.useRef(true);
   const space = React.useRef(false);
   const fingers = React.useRef(new Map<number, { x: number; y: number }>());
+  const trail = React.useRef<{ x: number; y: number; time: number }[]>([]);
   const latest = useLatest({
     contentWidth,
     contentHeight,
@@ -87,7 +95,15 @@ export function CanvasViewport({
   });
 
   const [act] = React.useState(() => {
-    const show = (next: CanvasView, smooth: boolean) => {
+    let traveling = false;
+    /** From where it is seen, if it was still on its way. */
+    const stop = () => {
+      if (!traveling || !content.current) return;
+      traveling = false;
+      const { a, e, f } = new DOMMatrixReadOnly(getComputedStyle(content.current).transform);
+      now.current = { zoom: a, x: e, y: f };
+    };
+    const show = (next: CanvasView, how: Glide | null) => {
       const { contentWidth: w, contentHeight: h, onViewChange: tell } = latest.current;
       const { clientWidth, clientHeight } = box.current!;
       const hold = (at: number, size: number, room: number) =>
@@ -97,7 +113,8 @@ export function CanvasViewport({
         x: hold(next.x, w * next.zoom, clientWidth),
         y: hold(next.y, h * next.zoom, clientHeight),
       };
-      setGlide(smooth);
+      traveling = how !== null;
+      setGlide(how);
       setView(now.current);
       tell?.(now.current);
     };
@@ -118,13 +135,18 @@ export function CanvasViewport({
         most,
       );
       fitted.current = true;
-      show({ zoom, x: (clientWidth - w * zoom) / 2, y: (clientHeight - h * zoom) / 2 }, smooth);
+      show(
+        { zoom, x: (clientWidth - w * zoom) / 2, y: (clientHeight - h * zoom) / 2 },
+        smooth ? "step" : null,
+      );
     };
-    const pan = (x: number, y: number, smooth = false) => {
+    const pan = (x: number, y: number, how: Glide | null = null) => {
+      if (!how) stop();
       fitted.current = false;
-      show({ zoom: now.current.zoom, x: now.current.x + x, y: now.current.y + y }, smooth);
+      show({ zoom: now.current.zoom, x: now.current.x + x, y: now.current.y + y }, how);
     };
     const zoomTo = (wanted: number, clientX?: number, clientY?: number, smooth = true) => {
+      if (!smooth) stop();
       const rect = box.current!.getBoundingClientRect();
       const x = clientX === undefined ? rect.width / 2 : clientX - rect.left;
       const y = clientY === undefined ? rect.height / 2 : clientY - rect.top;
@@ -132,7 +154,10 @@ export function CanvasViewport({
       const zoom = clamp(wanted, least, most);
       const by = zoom / now.current.zoom;
       fitted.current = false;
-      show({ zoom, x: x - (x - now.current.x) * by, y: y - (y - now.current.y) * by }, smooth);
+      show(
+        { zoom, x: x - (x - now.current.x) * by, y: y - (y - now.current.y) * by },
+        smooth ? "step" : null,
+      );
     };
     const toContent = (clientX: number, clientY: number) => {
       const rect = box.current!.getBoundingClientRect();
@@ -168,10 +193,10 @@ export function CanvasViewport({
       return;
     const far = event.shiftKey ? 4 : 1;
     const move: Record<string, () => void> = {
-      ArrowLeft: () => act.pan(NUDGE * far, 0, true),
-      ArrowRight: () => act.pan(-NUDGE * far, 0, true),
-      ArrowUp: () => act.pan(0, NUDGE * far, true),
-      ArrowDown: () => act.pan(0, -NUDGE * far, true),
+      ArrowLeft: () => act.pan(NUDGE * far, 0, "step"),
+      ArrowRight: () => act.pan(-NUDGE * far, 0, "step"),
+      ArrowUp: () => act.pan(0, NUDGE * far, "step"),
+      ArrowDown: () => act.pan(0, -NUDGE * far, "step"),
       "+": () => act.zoomTo(now.current.zoom * STEP),
       "=": () => act.zoomTo(now.current.zoom * STEP),
       "-": () => act.zoomTo(now.current.zoom / STEP),
@@ -189,6 +214,20 @@ export function CanvasViewport({
     go();
   };
   const letGo = (event: React.PointerEvent) => {
+    const [first] = trail.current;
+    const last = trail.current.at(-1);
+    if (first && last && fingers.current.size === 1 && event.type === "pointerup") {
+      const long = last.time - first.time;
+      const across = long > 0 ? (last.x - first.x) / long : 0;
+      const down = long > 0 ? (last.y - first.y) / long : 0;
+      if (
+        event.timeStamp - last.time < 60 &&
+        Math.hypot(across, down) > STILL &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches
+      )
+        act.pan(across * THROW, down * THROW, "throw");
+    }
+    trail.current = [];
     fingers.current.delete(event.pointerId);
     if (!fingers.current.size) setGrab(space.current ? "ready" : null);
   };
@@ -225,12 +264,12 @@ export function CanvasViewport({
           if (event.button > 1) return;
           event.preventDefault();
           event.stopPropagation();
-          // Its outline is for the keyboard.
-          const focus = { preventScroll: true, focusVisible: false };
-          event.currentTarget.focus(focus);
+          focusByHand(event.currentTarget);
           for (const id of new Set([...fingers.current.keys(), event.pointerId]))
             event.currentTarget.setPointerCapture(id);
           fingers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+          trail.current = [];
+          act.pan(0, 0);
           setGrab("moving");
         }}
         onPointerMoveCapture={(event) => {
@@ -244,7 +283,15 @@ export function CanvasViewport({
           event.stopPropagation();
           const other = [...fingers.current].find(([id]) => id !== event.pointerId)?.[1];
           fingers.current.set(event.pointerId, at);
-          if (!other) return act.pan(at.x - was.x, at.y - was.y);
+          if (!other) {
+            const time = event.timeStamp;
+            trail.current = [
+              ...trail.current.filter((each) => time - each.time < 80),
+              { ...at, time },
+            ];
+            return act.pan(at.x - was.x, at.y - was.y);
+          }
+          trail.current = [];
           const apart = (from: typeof at) => Math.hypot(from.x - other.x, from.y - other.y) || 1;
           act.pan((at.x - was.x) / 2, (at.y - was.y) / 2);
           act.zoomTo(
@@ -258,15 +305,21 @@ export function CanvasViewport({
         onPointerCancelCapture={letGo}
       >
         <div
+          ref={content}
           data-slot="canvas-viewport-content"
-          data-glide={glide || undefined}
+          data-glide={glide ?? undefined}
           data-pixelated={(pixelated && zoom >= 2) || undefined}
-          style={{
-            width: contentWidth,
-            height: contentHeight,
-            transform: view ? `translate(${view.x}px, ${view.y}px) scale(${view.zoom})` : undefined,
-            visibility: view ? undefined : "hidden",
-          }}
+          style={
+            {
+              width: contentWidth,
+              height: contentHeight,
+              transform: view
+                ? `translate(${view.x}px, ${view.y}px) scale(${view.zoom})`
+                : undefined,
+              visibility: view ? undefined : "hidden",
+              "--zoom": zoom,
+            } as React.CSSProperties
+          }
         >
           {children}
         </div>

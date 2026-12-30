@@ -2,6 +2,7 @@
 import "./image-compare.css";
 import * as React from "react";
 import { useGesture, type GestureProps } from "@/hooks/use-gesture";
+import { focusByHand, useHand } from "@/hooks/use-hand";
 import { clamp } from "@/lib/number";
 
 export type ImageCompareProps = Partial<GestureProps<number>> &
@@ -44,8 +45,8 @@ export function ImageCompare({
     },
     onValueCommit,
   });
+  const hand = useHand();
   const held = React.useRef(false);
-  const [dragging, setDragging] = React.useState(false);
   const at = clamp(gesture.value, 0, 1);
 
   const follow = (event: React.PointerEvent) => {
@@ -55,7 +56,7 @@ export function ImageCompare({
   const release = () => {
     if (!held.current) return;
     held.current = false;
-    setDragging(false);
+    hand.release();
     gesture.end();
   };
   const press = (event: React.KeyboardEvent) => {
@@ -63,7 +64,8 @@ export function ImageCompare({
       if (!gesture.cancel()) return;
       event.stopPropagation();
       held.current = false;
-      return setDragging(false);
+      hand.glide();
+      return hand.release();
     }
     const step = event.shiftKey ? 0.1 : 0.01;
     const next = {
@@ -88,20 +90,20 @@ export function ImageCompare({
   return (
     <div
       {...props}
+      {...hand.marks}
       data-slot="image-compare"
       data-side={side || undefined}
-      data-dragging={dragging || undefined}
       className={className}
       style={{ ...style, "--at": at } as React.CSSProperties}
       onPointerDown={(event) => {
         if (side || event.button !== 0) return;
         event.preventDefault();
         event.currentTarget.setPointerCapture(event.pointerId);
-        event.currentTarget
-          .querySelector<HTMLElement>('[data-slot="image-compare-line"]')
-          ?.focus({ preventScroll: true });
+        focusByHand(
+          event.currentTarget.querySelector<HTMLElement>('[data-slot="image-compare-line"]'),
+        );
         held.current = true;
-        setDragging(true);
+        hand.press();
         follow(event);
       }}
       onPointerMove={(event) => {

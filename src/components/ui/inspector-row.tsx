@@ -94,26 +94,25 @@ export function InspectorRow({
         {label}
       </Name>
       <div data-slot="inspector-row-control">{children}</div>
-      {onReset && (
-        <button
-          type="button"
-          data-slot="inspector-row-reset"
-          aria-label={resetLabel}
-          aria-describedby={id}
-          title={resetLabel}
-          onClick={() => {
-            onReset();
-            // It goes away: the focus stays in the row.
-            row.current
-              ?.querySelector<HTMLElement>(
-                '[data-slot="inspector-row-control"] :is(input, button, select, textarea, [tabindex])',
-              )
-              ?.focus();
-          }}
-        >
-          <RotateCcw aria-hidden="true" />
-        </button>
-      )}
+      <button
+        type="button"
+        data-slot="inspector-row-reset"
+        hidden={!onReset}
+        aria-label={resetLabel}
+        aria-describedby={id}
+        title={resetLabel}
+        onClick={() => {
+          onReset?.();
+          // It goes away: the focus stays in the row.
+          row.current
+            ?.querySelector<HTMLElement>(
+              '[data-slot="inspector-row-control"] :is(input, button, select, textarea, [tabindex])',
+            )
+            ?.focus();
+        }}
+      >
+        <RotateCcw aria-hidden="true" />
+      </button>
       {note && <div data-slot="inspector-row-note">{note}</div>}
     </div>
   );

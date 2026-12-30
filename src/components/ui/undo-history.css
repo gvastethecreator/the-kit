@@ -2,3 +2,6 @@
   display: inline-flex;
   gap: 2px;
 }
+[data-slot="undo-history"] button[aria-disabled="true"][aria-disabled="true"]:not([aria-busy]) {
+  opacity: 0.35;
+}

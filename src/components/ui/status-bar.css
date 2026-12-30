@@ -3,18 +3,17 @@
   align-items: center;
   gap: 16px;
   min-width: 0;
-  min-height: 32px;
-  padding: 4px 12px;
+  min-height: 36px;
+  padding: 4px 6px 4px 12px;
   background: var(--panel);
   color: var(--muted);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
 }
 [data-slot="status-bar-facts"] {
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 4px 16px;
+  gap: 4px 20px;
   min-width: 0;
   /* What does not fit goes to a second line that is not seen, whole. */
   flex-wrap: wrap;
@@ -31,53 +30,85 @@
 [data-slot="status-note"] {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   min-height: 1.5rem;
   max-width: 100%;
   white-space: nowrap;
 }
+[data-slot="status-fact"] {
+  align-items: baseline;
+  line-height: 1.5rem;
+}
 [data-slot="status-fact"] svg {
   flex: none;
+  align-self: center;
   width: 14px;
   height: 14px;
 }
 [data-slot="status-fact-value"] {
   overflow: hidden;
   color: var(--ink);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.9231em;
+  font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
 }
+[data-slot="status-note"] {
+  color: var(--ink);
+  font-weight: 550;
+}
+[data-slot="status-note-text"] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition:
+    opacity var(--motion-duration),
+    translate var(--motion-duration) var(--motion-ease);
+}
+@starting-style {
+  [data-slot="status-note-text"] {
+    opacity: 0;
+    translate: 0 5px;
+  }
+}
+/* A dot that opens into a ring while something is going on. */
 [data-slot="status-note"]::before {
   content: "";
   flex: none;
-  width: 7px;
-  height: 7px;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--panel);
   border-radius: 50%;
-  background: var(--muted);
-  transition: background-color var(--motion-fast);
+  background: var(--success);
+  scale: 0.8;
+  transition:
+    background-color var(--motion-duration),
+    border-color var(--motion-duration),
+    scale var(--motion-duration) var(--motion-ease);
 }
 [data-slot="status-note"][data-kind="busy"]::before {
-  background: var(--accent);
-  animation: status-note-busy 1.2s ease-in-out infinite alternate;
+  border-color: var(--signal) color-mix(in oklab, var(--signal) 22%, transparent)
+    color-mix(in oklab, var(--signal) 22%, transparent);
+  background: transparent;
+  scale: 1;
+  animation: status-note-busy 800ms linear infinite;
 }
 [data-slot="status-note"][data-kind="error"] {
   color: var(--destructive);
 }
 [data-slot="status-note"][data-kind="error"]::before {
+  border-radius: 4px;
   background: var(--destructive);
+  rotate: 45deg;
 }
 @keyframes status-note-busy {
   to {
-    opacity: 0.25;
+    rotate: 360deg;
   }
 }
 @media (forced-colors: active) {
   [data-slot="status-note"]::before {
     forced-color-adjust: none;
     background: CanvasText;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-slot="status-note"][data-kind="busy"]::before {
-    animation: none;
   }
 }

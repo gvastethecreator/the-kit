@@ -1,21 +1,26 @@
 /* The text and its field share place, size and letter: nothing moves when it opens. */
 [data-slot="inline-edit"] {
+  position: relative;
   display: inline-grid;
   /* Its margins take from a parent that is as wide as the text. */
   max-width: calc(100% + 12px);
   margin-inline: -6px;
   border-radius: 6px;
   color: inherit;
-  transition: background-color var(--motion-fast);
+  /* It goes away slowly: what was written stays marked for a moment. */
+  transition:
+    background-color 420ms,
+    box-shadow 420ms;
 }
 [data-slot="inline-edit"][data-multiline] {
   display: grid;
 }
-[data-slot="inline-edit"]:hover:not(:has(:disabled)),
 [data-slot="inline-edit"][data-editing] {
   background: var(--well);
+  box-shadow: var(--sunk-shadow);
+  transition-duration: 0ms;
 }
-[data-slot="inline-edit"] > * {
+[data-slot="inline-edit"] > :not(svg) {
   grid-area: 1 / 1;
   box-sizing: border-box;
   min-width: 0;
@@ -30,12 +35,12 @@
   letter-spacing: inherit;
   text-align: inherit;
 }
-[data-slot="inline-edit"]:not([data-multiline]) > * {
+[data-slot="inline-edit"]:not([data-multiline]) > :not(svg) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: pre;
 }
-[data-slot="inline-edit"][data-multiline] > * {
+[data-slot="inline-edit"][data-multiline] > :not(svg) {
   width: 100%;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -49,6 +54,29 @@
 }
 [data-slot="inline-edit-text"]:disabled {
   cursor: default;
+}
+/* Beside the text, in no space of its own. */
+[data-slot="inline-edit-mark"] {
+  position: absolute;
+  inset-inline-start: calc(100% + 4px);
+  top: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  opacity: 0;
+  translate: -4px 0;
+  pointer-events: none;
+  transition:
+    opacity var(--motion-fast),
+    translate var(--motion-duration) var(--motion-ease);
+}
+[data-slot="inline-edit"][data-multiline] > [data-slot="inline-edit-mark"] {
+  inset-inline: auto 6px;
+  top: 6px;
+}
+[data-slot="inline-edit-text"]:focus-visible + [data-slot="inline-edit-mark"] {
+  opacity: 1;
+  translate: 0 0;
 }
 [data-slot="inline-edit-size"] {
   min-width: 4ch !important;
@@ -65,11 +93,27 @@ textarea[data-slot="inline-edit-field"] {
   outline: 2px solid var(--signal);
   outline-offset: 0;
 }
+@media (hover: hover) {
+  [data-slot="inline-edit"]:hover:not(:has(:disabled)) {
+    background: var(--well);
+    transition-duration: var(--motion-fast);
+  }
+  [data-slot="inline-edit"]:hover > [data-slot="inline-edit-mark"] {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (hover: none) {
+  [data-slot="inline-edit-mark"] {
+    opacity: 0.7;
+    translate: 0 0;
+  }
+}
 @media (pointer: coarse) {
-  [data-slot="inline-edit"] > * {
+  [data-slot="inline-edit"] > :not(svg) {
     min-height: 44px;
   }
-  [data-slot="inline-edit"]:not([data-multiline]) > * {
+  [data-slot="inline-edit"]:not([data-multiline]) > :not(svg) {
     align-content: center;
   }
 }

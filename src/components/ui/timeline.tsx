@@ -2,6 +2,7 @@
 import "./timeline.css";
 import * as React from "react";
 import { useGesture, type GestureProps } from "@/hooks/use-gesture";
+import { focusByHand, useHand } from "@/hooks/use-hand";
 import { useWheel } from "@/hooks/use-wheel";
 import { clamp } from "@/lib/number";
 import { ticks, timecode } from "@/lib/timeline";
@@ -64,6 +65,7 @@ export function Timeline({
   const gesture = useGesture({ value, onValueChange, onValueCommit });
   const scroller = React.useRef<HTMLDivElement>(null);
   const corner = React.useRef<HTMLSpanElement>(null);
+  const hand = useHand();
   const held = React.useRef(false);
   const [width, setWidth] = React.useState(0);
   /** Null: all of it. */
@@ -127,12 +129,15 @@ export function Timeline({
   const release = () => {
     if (!held.current) return;
     held.current = false;
+    hand.release();
     gesture.end();
   };
   const press = (event: React.KeyboardEvent) => {
     if (event.key === "Escape") {
       if (!gesture.cancel()) return;
       held.current = false;
+      hand.release();
+      hand.glide();
       return event.stopPropagation();
     }
     const next = moved(event, at, step, 0, duration);
@@ -161,6 +166,7 @@ export function Timeline({
         }}
       >
         <div
+          {...hand.marks}
           data-slot="timeline-body"
           style={{ "--timeline-length": `${duration * scale}px` } as React.CSSProperties}
         >
@@ -174,10 +180,9 @@ export function Timeline({
                 if (event.button !== 0) return;
                 event.preventDefault();
                 event.currentTarget.setPointerCapture(event.pointerId);
-                event.currentTarget
-                  .querySelector<HTMLElement>('[role="slider"]')!
-                  .focus({ preventScroll: true });
+                focusByHand(event.currentTarget.querySelector<HTMLElement>('[role="slider"]'));
                 held.current = true;
+                hand.press();
                 follow(event);
               }}
               onPointerMove={(event) => {
@@ -206,7 +211,7 @@ export function Timeline({
                 aria-valuemax={duration}
                 aria-valuenow={at}
                 aria-valuetext={ruler.read(at)}
-                style={{ left: at * scale }}
+                style={{ "--at": at } as React.CSSProperties}
                 onKeyDown={press}
                 onKeyUp={() => {
                   if (!held.current) gesture.end();
@@ -314,7 +319,7 @@ export function TimelineClip({
         if (disabled || event.button !== 0) return;
         event.preventDefault();
         event.stopPropagation();
-        event.currentTarget.focus({ preventScroll: true });
+        focusByHand(event.currentTarget);
         event.currentTarget.setPointerCapture(event.pointerId);
         drag.current = { x: event.clientX, from: gesture.value };
       },

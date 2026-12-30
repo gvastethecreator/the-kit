@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ColorPicker, type ColorPickerLabels } from "@/components/ui/color-picker";
 import { NumberField } from "@/components/ui/number-field";
 import { useGesture, type GestureProps } from "@/hooks/use-gesture";
+import { useHand } from "@/hooks/use-hand";
 import { colorAt, sortStops, type GradientStop, type GradientStops } from "@/lib/gradient";
 import { clamp } from "@/lib/number";
 
@@ -32,18 +33,18 @@ export type GradientEditorProps = GestureProps<GradientStops> &
   };
 
 const tidy = (at: number) => Number(clamp(at, 0, 1).toFixed(4));
-const percent = (at: number) => `${Number((at * 100).toFixed(1))}%`;
-/** The ends of the rail are half a stop inside the ramp, so the ones at 0 and 1 fit. */
+const part = (at: number) => String(Number((at * 100).toFixed(1)));
+/** The ends of the rail are inside the ramp, so the stops at 0 and 1 fit with their ring. */
 const ramp = (stops: GradientStops) =>
   `linear-gradient(in oklab 90deg, ${sortStops(stops)
-    .map(({ at, color }) => `${color} calc(8px + (100% - 16px) * ${at})`)
+    .map(({ at, color }) => `${color} calc(12px + (100% - 24px) * ${at})`)
     .join(", ")})`;
 const same = (left: GradientStops, right: GradientStops) =>
   left.length === right.length &&
   left.every((stop, i) => stop.at === right[i]?.at && stop.color === right[i]?.color);
 
 /**
- * Two or more colors on a rail. A click on it adds one. A stop can go past the others. The arrows move it (Shift: ten
+ * Two or more colors on a rail. A click on it adds one, which shows first under the pointer. A stop can go past the others. The arrows move it (Shift: ten
  * times more), Home and End take it to the ends and Delete removes it.
  */
 export function GradientEditor({
@@ -91,6 +92,9 @@ export function GradientEditor({
   const selected = Math.min(chosen, stops.length - 1);
   const current = stops[selected] ?? { at: 0, color: "#000000" };
   const grab = React.useRef<number | null>(null);
+  const hand = useHand();
+  const [ghost, setGhost] = React.useState<number | null>(null);
+  const full = disabled || value.length >= max;
   const from = React.useRef(value);
 
   const move = (i: number, change: Partial<GradientStop>) => {
@@ -107,7 +111,8 @@ export function GradientEditor({
     onValueCommit?.(sorted);
   };
   const add = (at: number) => {
-    if (disabled || value.length >= max) return;
+    if (full) return;
+    setGhost(null);
     const stop = { at: tidy(at), color: colorAt(value, at) };
     replace([...value, stop], [...ids, fresh], value.length);
   };
@@ -133,6 +138,7 @@ export function GradientEditor({
   const release = () => {
     if (grab.current === null) return;
     grab.current = null;
+    hand.release();
     gesture.end();
   };
   const press = (event: React.KeyboardEvent, i: number) => {
@@ -150,6 +156,7 @@ export function GradientEditor({
     else if (event.key === "Delete" || event.key === "Backspace") remove(i);
     else if (event.key === "Escape" && gesture.active) {
       grab.current = null;
+      hand.release();
       gesture.cancel();
     } else return;
     event.preventDefault();
@@ -207,8 +214,23 @@ export function GradientEditor({
         data-slot="gradient-editor-rail"
         style={{ "--gradient": ramp(stops) } as React.CSSProperties}
       >
-        <div data-slot="gradient-editor-ramp" onClick={(event) => add(under(event))} />
+        <div
+          data-slot="gradient-editor-ramp"
+          data-full={full || undefined}
+          onClick={(event) => add(under(event))}
+          onPointerMove={(event) => {
+            if (event.pointerType === "mouse" && !full) setGhost(clamp(under(event), 0, 1));
+          }}
+          onPointerLeave={() => setGhost(null)}
+        />
         <div ref={rail} data-slot="gradient-editor-stops">
+          {ghost !== null && (
+            <span
+              aria-hidden="true"
+              data-slot="gradient-editor-ghost"
+              style={{ "--at": ghost, "--color": colorAt(stops, ghost) } as React.CSSProperties}
+            />
+          )}
           {stops.map((stop, i) => (
             <button
               key={ids[i] ?? `new-${i}`}
@@ -216,11 +238,12 @@ export function GradientEditor({
               role="slider"
               data-slot="gradient-editor-stop"
               data-selected={i === selected || undefined}
+              data-held={(hand.marks["data-held"] && i === selected) || undefined}
               aria-label={`${labels.stop} ${i + 1}`}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(stop.at * 100)}
-              aria-valuetext={`${percent(stop.at)}, ${stop.color}`}
+              aria-valuetext={`${part(stop.at)}%, ${stop.color}`}
               disabled={disabled}
               style={{ "--at": stop.at, "--color": stop.color } as React.CSSProperties}
               onFocus={() => setChosen(i)}
@@ -228,6 +251,7 @@ export function GradientEditor({
                 if (event.button !== 0) return;
                 event.currentTarget.setPointerCapture(event.pointerId);
                 grab.current = under(event) - stop.at;
+                hand.press();
                 setChosen(i);
               }}
               onPointerMove={(event) => {
@@ -262,6 +286,7 @@ export function GradientEditor({
           max={100}
           step={0.1}
           unit="%"
+          formatValue={(at) => part(at / 100)}
           disabled={disabled}
           onValueChange={(at) => move(selected, { at: tidy(at / 100) })}
           onValueCommit={gesture.end}

@@ -41,7 +41,10 @@ export function StatusNote({
 }: React.ComponentProps<"span"> & { kind?: "ready" | "busy" | "error" }) {
   return (
     <span role="status" {...props} data-slot="status-note" data-kind={kind} className={className}>
-      {children}
+      {/* The words come in again when there is something else to say. */}
+      <span key={kind} data-slot="status-note-text">
+        {children}
+      </span>
     </span>
   );
 }

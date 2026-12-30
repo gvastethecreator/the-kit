@@ -47,53 +47,93 @@
   width: 2px;
   translate: -50% 0;
   background: #fff;
-  box-shadow: 0 0 0 1px #0004;
+  box-shadow: 0 0 6px #0006;
 }
 /* At an end it stays whole. */
 [data-slot="image-compare-grip"] {
   position: absolute;
   top: 50%;
-  left: clamp(20px, var(--at) * 100%, 100% - 20px);
-  width: 28px;
-  height: 28px;
+  left: clamp(24px, var(--at) * 100%, 100% - 24px);
+  width: 36px;
+  height: 36px;
   translate: -50% -50%;
   border-radius: 50%;
-  background:
-    linear-gradient(#222, #222) 10px 50% / 2px 10px no-repeat,
-    linear-gradient(#222, #222) 16px 50% / 2px 10px no-repeat,
-    #fff;
-  box-shadow: 0 1px 4px #0006;
-  transition: scale var(--motion-fast) var(--motion-ease);
+  background: #fff;
+  box-shadow:
+    inset 0 -2px 0 #0000001a,
+    0 1px 3px #0005,
+    0 6px 16px #0004;
 }
-[data-slot="image-compare"][data-dragging] [data-slot="image-compare-grip"] {
-  scale: 1.12;
+/* It goes both ways, and says it: its arrows open while it is held. */
+[data-slot="image-compare-grip"]::before,
+[data-slot="image-compare-grip"]::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 5px);
+  width: 6px;
+  height: 10px;
+  background: #1c1c1c;
+  transition: translate var(--motion-duration) var(--motion-ease);
+}
+[data-slot="image-compare-grip"]::before {
+  left: 9px;
+  clip-path: polygon(100% 0, 100% 100%, 0 50%);
+}
+[data-slot="image-compare-grip"]::after {
+  right: 9px;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+[data-slot="image-compare"][data-held] [data-slot="image-compare-grip"]::before {
+  translate: -3px 0;
+}
+[data-slot="image-compare"][data-held] [data-slot="image-compare-grip"]::after {
+  translate: 3px 0;
+}
+[data-slot="image-compare"][data-glide]
+  :is([data-slot="image-compare-line"], [data-slot="image-compare-grip"]) {
+  transition: left var(--motion-fast) var(--motion-ease);
+}
+[data-slot="image-compare"][data-glide]
+  :is([data-slot="image-compare-before"], [data-slot="image-compare-after"]) {
+  transition: clip-path var(--motion-fast) var(--motion-ease);
 }
 [data-slot="image-compare-line"]:focus-visible {
   outline: 0;
 }
-[data-slot="image-compare-line"]:focus-visible + [data-slot="image-compare-grip"] {
+[data-slot="image-compare-line"]:focus-visible:not([data-by-hand])
+  + [data-slot="image-compare-grip"] {
   outline: 2px solid var(--signal);
   outline-offset: 3px;
 }
+/* It leaves before the line cuts it. */
 [data-slot="image-compare-name"] {
   position: absolute;
-  bottom: 10px;
-  left: 10px;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: #000a;
+  bottom: 12px;
+  left: 12px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: #000000a8;
   color: #fff;
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 550;
+  line-height: 1.35;
+  opacity: clamp(0, (var(--at) - 0.2) * 12, 1);
   pointer-events: none;
 }
 [data-slot="image-compare"]:not([data-side]) [data-which="after"] {
-  right: 10px;
+  right: 12px;
   left: auto;
+  opacity: clamp(0, (0.8 - var(--at)) * 12, 1);
 }
-@media (prefers-reduced-motion: reduce) {
-  [data-slot="image-compare-grip"] {
-    transition: none;
+[data-slot="image-compare"][data-side] [data-slot="image-compare-name"] {
+  opacity: 1;
+}
+@media (hover: hover) {
+  [data-slot="image-compare"]:not([data-held]):hover [data-slot="image-compare-grip"]::before {
+    translate: -1.5px 0;
+  }
+  [data-slot="image-compare"]:not([data-held]):hover [data-slot="image-compare-grip"]::after {
+    translate: 1.5px 0;
   }
 }
 @media (forced-colors: active) {

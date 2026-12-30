@@ -50,19 +50,18 @@ export function SearchField({
           onValueChange("");
         }}
       />
-      {value && (
-        <button
-          type="button"
-          aria-label={clearLabel}
-          title={clearLabel}
-          onClick={() => {
-            onValueChange("");
-            input.current?.focus();
-          }}
-        >
-          <X aria-hidden="true" />
-        </button>
-      )}
+      <button
+        type="button"
+        hidden={!value}
+        aria-label={clearLabel}
+        title={clearLabel}
+        onClick={() => {
+          onValueChange("");
+          input.current?.focus();
+        }}
+      >
+        <X aria-hidden="true" />
+      </button>
     </div>
   );
 }

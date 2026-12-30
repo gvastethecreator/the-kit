@@ -1,4 +1,7 @@
 [data-slot="inspector-section"] {
+  /* Its title is the one that stands out, not each name. */
+  --label: var(--muted);
+  --label-weight: 450;
   min-width: 0;
   color: var(--ink);
   font-size: 0.875rem;
@@ -13,7 +16,8 @@
   flex: 1;
   min-width: 0;
   font: inherit;
-  font-weight: 600;
+  font-weight: 620;
+  letter-spacing: inherit;
 }
 [data-slot="inspector-section-trigger"] {
   display: flex;
@@ -30,7 +34,9 @@
   width: 16px;
   height: 16px;
   color: var(--muted);
-  transition: rotate var(--motion-duration) var(--motion-ease);
+  transition:
+    color var(--motion-fast),
+    rotate var(--motion-duration) var(--motion-ease);
 }
 [data-slot="inspector-section"][data-open] [data-slot="inspector-section-trigger"] svg {
   rotate: 180deg;
@@ -54,6 +60,13 @@
   display: grid;
   gap: 8px;
   padding-block: 4px 16px;
+  opacity: 0;
+  transition: opacity var(--motion-duration);
+}
+[data-slot="inspector-section"][data-open]
+  > [data-slot="inspector-section-fold"]
+  [data-slot="inspector-section-body"] {
+  opacity: 1;
 }
 [data-slot="inspector-row"] {
   position: relative;
@@ -92,11 +105,21 @@
   height: 24px;
   border-radius: 6px;
   color: var(--muted);
-  animation: inspector-row-in var(--motion-fast) var(--motion-ease);
+  transition:
+    opacity var(--motion-fast),
+    rotate var(--motion-duration) var(--motion-ease),
+    display var(--motion-duration) allow-discrete;
 }
-[data-slot="inspector-row-reset"]:hover {
-  background-color: var(--well);
-  color: var(--ink);
+[data-slot="inspector-row-reset"][hidden] {
+  display: none;
+  opacity: 0;
+  rotate: -120deg;
+}
+@starting-style {
+  [data-slot="inspector-row-reset"]:not([hidden]) {
+    opacity: 0;
+    rotate: 90deg;
+  }
 }
 [data-slot="inspector-row-reset"] svg {
   width: 13px;
@@ -113,18 +136,13 @@
   outline: 2px solid var(--signal);
   outline-offset: 0;
 }
-@keyframes inspector-row-in {
-  from {
-    opacity: 0;
+@media (hover: hover) {
+  [data-slot="inspector-section-trigger"]:hover svg {
+    color: var(--ink);
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-slot="inspector-section-fold"],
-  [data-slot="inspector-section-trigger"] svg {
-    transition: none;
-  }
-  [data-slot="inspector-row-reset"] {
-    animation: none;
+  [data-slot="inspector-row-reset"]:hover {
+    background-color: var(--well);
+    color: var(--ink);
   }
 }
 @media (pointer: coarse) {

@@ -1,16 +1,35 @@
 [data-slot="theme-switch-icon"] {
-  display: inline-grid;
+  overflow: visible;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
-[data-slot="theme-switch-icon"] > svg {
-  grid-area: 1 / 1;
+[data-slot="theme-switch-icon"] * {
+  transform-origin: 12px 12px;
   transition:
-    opacity var(--motion-duration),
-    rotate var(--motion-duration) var(--motion-ease),
-    scale var(--motion-duration) var(--motion-ease);
+    transform 420ms var(--motion-ease),
+    opacity var(--motion-duration);
 }
-:root:not(.dark) [data-slot="theme-switch-icon"] > :first-child,
-.dark [data-slot="theme-switch-icon"] > :last-child {
+[data-slot="theme-switch-icon"] [data-part="disc"] {
+  fill: currentColor;
+  stroke: none;
+  transform: scale(0.52);
+}
+[data-slot="theme-switch-icon"] [data-part="shadow"] {
+  stroke: none;
+  transform: translate(17px, -17px);
+}
+[data-slot="theme-switch-icon"] [data-part="rays"] {
+  fill: none;
+}
+/* The class of the page decides, so it is right before the script runs. Each one shows the theme it goes to. */
+:root:not(.dark) [data-slot="theme-switch-icon"] [data-part="disc"] {
+  transform: rotate(-20deg);
+}
+:root:not(.dark) [data-slot="theme-switch-icon"] [data-part="shadow"] {
+  transform: translate(4.6px, -3.6px);
+}
+:root:not(.dark) [data-slot="theme-switch-icon"] [data-part="rays"] {
+  transform: rotate(60deg) scale(0.4);
   opacity: 0;
-  rotate: 90deg;
-  scale: 0.5;
 }

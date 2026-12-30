@@ -1,6 +1,7 @@
 "use client";
 import "./inline-edit.css";
 import * as React from "react";
+import { Pencil } from "lucide-react";
 
 export type InlineEditProps = Omit<
   React.ComponentProps<"span">,
@@ -85,18 +86,21 @@ export function InlineEdit({
       className={className}
     >
       {!editing ? (
-        <button
-          ref={button}
-          type="button"
-          data-slot="inline-edit-text"
-          data-empty={!value || undefined}
-          aria-label={`${label}: ${value || placeholder}`}
-          title={label}
-          disabled={disabled}
-          onClick={start}
-        >
-          {value || placeholder}
-        </button>
+        <>
+          <button
+            ref={button}
+            type="button"
+            data-slot="inline-edit-text"
+            data-empty={!value || undefined}
+            aria-label={`${label}: ${value || placeholder}`}
+            title={label}
+            disabled={disabled}
+            onClick={start}
+          >
+            {value || placeholder}
+          </button>
+          {!disabled && <Pencil aria-hidden="true" data-slot="inline-edit-mark" />}
+        </>
       ) : multiline ? (
         <textarea {...field} ref={ref} rows={1} />
       ) : (

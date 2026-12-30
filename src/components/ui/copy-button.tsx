@@ -91,19 +91,27 @@ export function CopyButton({
         });
       }}
     >
-      <span data-slot="copy-button-icon" aria-hidden="true">
-        <Copy data-on={state === "idle" || undefined} />
-        <Check data-on={state === "copied" || undefined} />
-        <X data-on={state === "error" || undefined} />
-      </span>
-      {children !== null && children !== undefined && (
-        <span data-slot="copy-button-text">
-          <span data-on={state !== "copied" || undefined}>{children}</span>
-          <span aria-hidden="true" data-on={state === "copied" || undefined}>
-            {copiedLabel}
+      {/* One over the other: the button is as wide as the widest, and each one is in the middle. */}
+      <span data-slot="copy-button-faces">
+        {(
+          [
+            ["idle", Copy, children],
+            ["copied", Check, copiedLabel],
+            ["error", X, children],
+          ] as const
+        ).map(([face, Icon, text]) => (
+          <span
+            key={face}
+            data-slot="copy-button-face"
+            data-face={face}
+            data-on={state === face || undefined}
+            aria-hidden={face !== "idle" || undefined}
+          >
+            <Icon aria-hidden="true" />
+            {children !== null && children !== undefined && <span>{text}</span>}
           </span>
-        </span>
-      )}
+        ))}
+      </span>
     </Button>
   );
 }

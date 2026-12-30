@@ -3,6 +3,7 @@ import "./color-panel.css";
 import * as React from "react";
 import { Pipette } from "lucide-react";
 import { useGesture, type GestureProps } from "@/hooks/use-gesture";
+import { useHand } from "@/hooks/use-hand";
 import {
   formatColor,
   hexToRgba,
@@ -49,6 +50,8 @@ const toHex = (color: Hsva) => rgbaToHex(hsvaToRgba(color));
 const percent = (part: number) => `${Math.round(part * 100)}%`;
 /** Without the opacity, where it does not count. */
 const allowed = (hex: string, alpha?: boolean) => (alpha ? hex : hex.slice(0, 7));
+/** #rrggbbff is #rrggbb. */
+const short = (hex: string) => hex.replace(/^(#[\da-f]{6})ff$/i, "$1");
 
 /** The field on its own. */
 export function ColorText({
@@ -73,7 +76,7 @@ export function ColorText({
       autoComplete="off"
       spellCheck={false}
       disabled={disabled}
-      value={text ?? formatColor(gesture.value, format)}
+      value={text ?? formatColor(short(gesture.value), format)}
       onFocus={(event) => event.currentTarget.select()}
       onChange={(event) => setText(event.currentTarget.value)}
       onBlur={settle}
@@ -104,8 +107,10 @@ export function ColorControls({
   const eyedropper = React.useSyncExternalStore(never, hasEyeDropper, () => false);
   const canceled = React.useRef(false);
   // A gray or a black keeps the hue it had, unless the color came from somewhere else.
-  const color = toHex(last) === gesture.value.toLowerCase() ? last : toHsva(gesture.value, last);
+  const color =
+    toHex(last) === short(gesture.value).toLowerCase() ? last : toHsva(gesture.value, last);
   const { h, s, v, a } = color;
+  const hand = useHand();
 
   const move = (change: Partial<Hsva>) => {
     if (canceled.current) return;
@@ -114,6 +119,7 @@ export function ColorControls({
     gesture.move(toHex(next));
   };
   const pick = (hex: string) => {
+    hand.glide();
     gesture.move(allowed(hex, alpha));
     gesture.end();
   };
@@ -126,17 +132,20 @@ export function ColorControls({
   };
   const release = () => {
     canceled.current = false;
+    hand.release();
     gesture.end();
   };
   const escape = (event: React.KeyboardEvent, held: boolean) => {
     if (event.key !== "Escape" || !gesture.cancel()) return;
     event.stopPropagation();
     canceled.current = held;
+    hand.glide();
   };
   const held = React.useRef(false);
   const rail = {
     onPointerDown: () => {
       held.current = true;
+      hand.press();
     },
     onPointerUp: () => {
       held.current = false;
@@ -153,9 +162,23 @@ export function ColorControls({
     onBlur: release,
   };
 
+  const solid = toHex({ ...color, a: 1 });
+  /** A range with its own drawing over it: the native handle cannot travel, or show the color it is on. */
+  const slide = (kind: string, at: number, tone: string, input: React.ReactElement) => (
+    <span
+      data-slot="color-picker-rail"
+      data-kind={kind}
+      style={{ "--at": at, "--color": tone } as React.CSSProperties}
+    >
+      {input}
+      <span aria-hidden="true" data-slot="color-picker-knob" />
+    </span>
+  );
+
   return (
     <>
       <div
+        {...hand.marks}
         data-slot="color-picker-area"
         role="slider"
         tabIndex={0}
@@ -169,12 +192,13 @@ export function ColorControls({
             "--hue": `hsl(${h} 100% 50%)`,
             "--x": s,
             "--y": 1 - v,
-            "--color": toHex({ ...color, a: 1 }),
+            "--color": solid,
           } as React.CSSProperties
         }
         onPointerDown={(event) => {
           if (event.button !== 0) return;
           held.current = true;
+          hand.press();
           event.currentTarget.setPointerCapture(event.pointerId);
           follow(event);
         }}
@@ -202,35 +226,43 @@ export function ColorControls({
       >
         <span data-slot="color-picker-handle" />
       </div>
-      <div data-slot="color-picker-rails">
+      <div {...hand.marks} data-slot="color-picker-rails">
         <span>
-          <input
-            {...rail}
-            type="range"
-            data-rail="hue"
-            aria-label={labels.hue}
-            aria-valuetext={`${Math.round(h)}°`}
-            min={0}
-            max={360}
-            value={h}
-            step="any"
-            onChange={(event) => move({ h: event.currentTarget.valueAsNumber })}
-          />
-          {alpha && (
+          {slide(
+            "hue",
+            h / 360,
+            `hsl(${h} 100% 50%)`,
             <input
               {...rail}
               type="range"
-              data-rail="alpha"
-              aria-label={labels.alpha}
-              aria-valuetext={percent(a)}
+              data-rail="hue"
+              aria-label={labels.hue}
+              aria-valuetext={`${Math.round(h)}°`}
               min={0}
-              max={1}
-              step={0.01}
-              value={a}
-              style={{ "--color": toHex({ ...color, a: 1 }) } as React.CSSProperties}
-              onChange={(event) => move({ a: event.currentTarget.valueAsNumber })}
-            />
+              max={360}
+              value={h}
+              step="any"
+              onChange={(event) => move({ h: event.currentTarget.valueAsNumber })}
+            />,
           )}
+          {alpha &&
+            slide(
+              "alpha",
+              a,
+              solid,
+              <input
+                {...rail}
+                type="range"
+                data-rail="alpha"
+                aria-label={labels.alpha}
+                aria-valuetext={percent(a)}
+                min={0}
+                max={1}
+                step={0.01}
+                value={a}
+                onChange={(event) => move({ a: event.currentTarget.valueAsNumber })}
+              />,
+            )}
         </span>
         {eyedropper && (
           <button
@@ -264,7 +296,7 @@ export function ColorControls({
               type="button"
               aria-label={swatch}
               title={swatch}
-              aria-pressed={swatch.toLowerCase() === gesture.value.toLowerCase()}
+              aria-pressed={short(swatch).toLowerCase() === short(gesture.value).toLowerCase()}
               style={{ "--color": swatch } as React.CSSProperties}
               onClick={() => {
                 const hex = parseColor(swatch);

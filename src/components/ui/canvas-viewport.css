@@ -9,12 +9,20 @@
   inset: 0;
   overflow: hidden;
   border-radius: inherit;
-  background: var(--well);
+  background: radial-gradient(
+      circle,
+      color-mix(in oklab, var(--ink) 15%, transparent) 1px,
+      transparent 1.4px
+    )
+    50% 50% / 24px 24px var(--well);
   touch-action: none;
 }
-[data-slot="canvas-viewport-view"]:focus-visible {
+[data-slot="canvas-viewport-view"]:focus-visible:not([data-by-hand]) {
   outline: 2px solid var(--signal);
   outline-offset: -2px;
+}
+[data-slot="canvas-viewport-view"][data-by-hand] {
+  outline: 0;
 }
 [data-slot="canvas-viewport-view"][data-grab="ready"] {
   cursor: grab;
@@ -31,9 +39,18 @@
   top: 0;
   left: 0;
   transform-origin: 0 0;
+  /* It lies on the table, as high at any zoom. */
+  box-shadow: var(
+    --canvas-shadow,
+    0 calc(1px / var(--zoom)) calc(3px / var(--zoom)) #0004,
+    0 calc(12px / var(--zoom)) calc(36px / var(--zoom)) #0004
+  );
 }
 [data-slot="canvas-viewport-content"][data-glide] {
   transition: transform var(--motion-duration, 200ms) var(--motion-ease);
+}
+[data-slot="canvas-viewport-content"][data-glide="throw"] {
+  transition-duration: 600ms;
 }
 [data-slot="canvas-viewport-content"] > :is(img, canvas, svg):only-child {
   display: block;
@@ -46,47 +63,54 @@
 }
 [data-slot="canvas-viewport-controls"] {
   position: absolute;
-  right: 10px;
-  bottom: 10px;
+  right: 12px;
+  bottom: 12px;
   display: flex;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--panel);
+  gap: 1px;
+  padding: 4px;
+  border-radius: calc(var(--radius-control) + 4px);
+  background: var(--raised);
+  box-shadow: var(--popup-shadow);
   color: var(--ink);
 }
 [data-slot="canvas-viewport-controls"] button {
   display: grid;
   place-items: center;
-  min-width: 30px;
+  min-width: 32px;
   height: 30px;
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: inherit;
   font: inherit;
   font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--motion-fast),
+    transform var(--motion-press-duration);
 }
 [data-slot="canvas-viewport-controls"] button[data-zoom] {
-  min-width: 52px;
+  min-width: 54px;
+  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
 }
-[data-slot="canvas-viewport-controls"] button:hover:not(:disabled) {
-  background: var(--well);
+[data-slot="canvas-viewport-controls"] button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 [data-slot="canvas-viewport-controls"] button:disabled {
-  opacity: var(--disabled-opacity);
+  opacity: 0.38;
 }
 [data-slot="canvas-viewport-controls"] button:focus-visible {
   outline: 2px solid var(--signal);
+  outline-offset: 0;
 }
 [data-slot="canvas-viewport-controls"] svg {
   width: 15px;
   height: 15px;
 }
-@media (prefers-reduced-motion: reduce) {
-  [data-slot="canvas-viewport-content"][data-glide] {
-    transition: none;
+@media (hover: hover) {
+  [data-slot="canvas-viewport-controls"] button:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--ink) 9%, transparent);
   }
 }
 @media (pointer: coarse) {

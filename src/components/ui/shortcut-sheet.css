@@ -5,15 +5,19 @@
   max-height: min(80dvh, 720px);
   margin: auto;
   padding: 0;
+  overscroll-behavior: contain;
   border: 0;
   border-radius: var(--radius-surface, 14px);
-  background: var(--panel);
+  background: var(--popup);
   color: var(--ink);
+  box-shadow: var(--popup-shadow);
   font-size: 0.875rem;
   opacity: 0;
+  scale: 0.98;
   translate: 0 8px;
   transition:
     opacity var(--motion-fast),
+    scale var(--motion-duration, 200ms) var(--motion-ease),
     translate var(--motion-duration, 200ms) var(--motion-ease),
     overlay var(--motion-duration, 200ms) allow-discrete,
     display var(--motion-duration, 200ms) allow-discrete;
@@ -21,12 +25,13 @@
 [data-slot="shortcut-sheet"]::backdrop {
   background: #0000;
   transition:
-    background-color var(--motion-fast),
+    background-color var(--motion-duration, 200ms),
     overlay var(--motion-duration, 200ms) allow-discrete,
     display var(--motion-duration, 200ms) allow-discrete;
 }
 [data-slot="shortcut-sheet"][open] {
   opacity: 1;
+  scale: 1;
   translate: 0 0;
 }
 [data-slot="shortcut-sheet"][open]::backdrop {
@@ -35,6 +40,7 @@
 @starting-style {
   [data-slot="shortcut-sheet"][open] {
     opacity: 0;
+    scale: 0.98;
     translate: 0 8px;
   }
   [data-slot="shortcut-sheet"][open]::backdrop {
@@ -42,18 +48,18 @@
   }
 }
 [data-slot="shortcut-sheet-body"] {
-  padding: 20px 24px 24px;
+  padding: 22px 26px 14px;
 }
 [data-slot="shortcut-sheet"] header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 [data-slot="shortcut-sheet"] h2 {
   margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-size: 1.25rem;
+  font-weight: 650;
 }
 [data-slot="shortcut-sheet"] header button {
   display: grid;
@@ -63,16 +69,16 @@
   margin-inline-end: -8px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--muted);
-}
-[data-slot="shortcut-sheet"] header button:hover {
-  background: var(--well);
-  color: var(--ink);
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast);
 }
 [data-slot="shortcut-sheet"] header button:focus-visible {
   outline: 2px solid var(--signal);
+  outline-offset: 0;
 }
 [data-slot="shortcut-sheet"] header svg {
   width: 16px;
@@ -80,17 +86,19 @@
 }
 [data-slot="shortcut-sheet-groups"] {
   columns: 280px;
-  column-gap: 32px;
+  column-gap: 40px;
 }
 [data-slot="shortcut-sheet"] section {
-  margin-bottom: 20px;
+  margin-bottom: 18px;
   break-inside: avoid;
 }
 [data-slot="shortcut-sheet"] h3 {
   margin: 0 0 4px;
   color: var(--muted);
+  font-family: inherit;
   font-size: 0.8125rem;
   font-weight: 500;
+  letter-spacing: inherit;
 }
 [data-slot="shortcut-sheet"] dl {
   margin: 0;
@@ -100,34 +108,52 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 32px;
+  min-height: 36px;
 }
 [data-slot="shortcut-sheet"] dd {
   display: flex;
   flex: none;
-  gap: 10px;
+  gap: 12px;
   margin: 0;
 }
 [data-slot="shortcut"] {
   display: inline-flex;
-  gap: 3px;
+  gap: 4px;
 }
 [data-slot="shortcut"] kbd {
   display: inline-grid;
   place-items: center;
   box-sizing: border-box;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: 5px;
-  background: var(--well);
+  min-width: 25px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: var(--raised);
+  box-shadow: var(--raised-shadow);
   color: var(--ink);
-  font: inherit;
+  font-family: var(--font-mono, monospace);
   font-size: 0.75rem;
-  font-weight: 500;
+  transition:
+    background-color var(--motion-duration),
+    color var(--motion-duration),
+    box-shadow var(--motion-fast),
+    transform var(--motion-fast);
+}
+/* That key is down. */
+[data-slot="shortcut"] kbd[data-pressed] {
+  background: var(--accent);
+  box-shadow: inset 0 1px 2px #0004;
+  color: var(--on-accent);
+  transform: translateY(2px);
+  transition-duration: 0ms;
+}
+@media (hover: hover) {
+  [data-slot="shortcut-sheet"] header button:hover {
+    background: color-mix(in oklab, var(--ink) 9%, transparent);
+    color: var(--ink);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-slot="shortcut-sheet"],
   [data-slot="shortcut-sheet"]::backdrop {
     transition: none;
   }

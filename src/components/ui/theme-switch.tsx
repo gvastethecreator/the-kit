@@ -1,14 +1,12 @@
 "use client";
 import "./theme-switch.css";
 import * as React from "react";
-import { Moon, Sun } from "lucide-react";
 import { Button, type ButtonProps } from "@/components/ui/button";
 
 export type Theme = "light" | "dark";
 
 const KEY = "theme";
 const DARK = "(prefers-color-scheme: dark)";
-const listeners = new Set<() => void>();
 
 /** For an inline script in the head, so that the page does not start in the other theme. */
 export const themeScript = (storageKey = KEY) =>
@@ -23,10 +21,8 @@ function chosen(storageKey: string): Theme | null {
   }
 }
 const shown = (): Theme => (document.documentElement.classList.contains("dark") ? "dark" : "light");
-function show(theme: Theme) {
-  document.documentElement.classList.toggle("dark", theme === "dark");
-  for (const listener of listeners) listener();
-}
+const show = (theme: Theme) =>
+  void document.documentElement.classList.toggle("dark", theme === "dark");
 
 /** The theme of the system until someone chooses one. It lives in the `dark` class of the page. */
 export function useTheme(storageKey = KEY) {
@@ -37,12 +33,14 @@ export function useTheme(storageKey = KEY) {
       const other = (event: StorageEvent) => {
         if (event.key === storageKey) follow();
       };
-      listeners.add(listener);
+      // Whoever changes the page, all of its switches know.
+      const page = new MutationObserver(listener);
+      page.observe(document.documentElement, { attributeFilter: ["class"] });
       system.addEventListener("change", follow);
       window.addEventListener("storage", other);
       follow();
       return () => {
-        listeners.delete(listener);
+        page.disconnect();
         system.removeEventListener("change", follow);
         window.removeEventListener("storage", other);
       };
@@ -67,6 +65,7 @@ export type ThemeSwitchProps = Omit<ButtonProps, "children" | "asChild"> & {
   darkLabel?: string;
 };
 
+/** The sun and the moon are the same disc: the rays go in and a shadow covers part of it. */
 export function ThemeSwitch({
   storageKey,
   lightLabel = "Use the light theme",
@@ -78,6 +77,7 @@ export function ThemeSwitch({
 }: ThemeSwitchProps) {
   const [theme, setTheme] = useTheme(storageKey);
   const label = theme === "dark" ? lightLabel : darkLabel;
+  const cut = React.useId();
   return (
     <Button
       aria-label={label}
@@ -91,10 +91,17 @@ export function ThemeSwitch({
       }}
     >
       {/* The class of the page decides, so the prerendered one is right too. */}
-      <span data-slot="theme-switch-icon" aria-hidden="true">
-        <Sun />
-        <Moon />
-      </span>
+      <svg data-slot="theme-switch-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <mask id={cut}>
+          <rect width="24" height="24" fill="#fff" />
+          <circle data-part="shadow" cx="12" cy="12" r="7.6" fill="#000" />
+        </mask>
+        <circle data-part="disc" cx="12" cy="12" r="9" mask={`url(#${cut})`} />
+        <path
+          data-part="rays"
+          d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"
+        />
+      </svg>
     </Button>
   );
 }

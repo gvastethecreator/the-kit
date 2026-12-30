@@ -10,30 +10,41 @@
   display: flex;
   align-items: center;
   gap: 2px;
+  color: var(--muted);
 }
 [data-slot="gradient-editor-header"] > span {
   flex: 1;
   min-width: 0;
-  color: var(--muted);
+  color: var(--ink);
+  font-weight: 550;
+}
+[data-slot="gradient-editor-header"] button:last-child {
+  margin-inline-end: -8px;
 }
 [data-slot="gradient-editor-rail"] {
   direction: ltr;
-  padding: 0 8px;
+  padding: 0 12px;
 }
 [data-slot="gradient-editor-ramp"] {
-  height: 28px;
-  margin: 0 -8px;
+  height: 32px;
+  margin: 0 -12px;
   border-radius: var(--radius-control);
   background: var(--gradient), var(--checker);
+  box-shadow: inset 0 0 0 1px #ffffff14;
   cursor: copy;
+}
+[data-slot="gradient-editor-ramp"][data-full] {
+  cursor: default;
 }
 [data-slot="gradient-editor-stops"] {
   position: relative;
-  height: 24px;
+  height: 32px;
 }
-[data-slot="gradient-editor-stop"] {
+/* A pin with its point on the ramp. */
+[data-slot="gradient-editor-stop"],
+[data-slot="gradient-editor-ghost"] {
   position: absolute;
-  top: 4px;
+  top: 8px;
   left: calc(var(--at) * 100%);
   width: 16px;
   height: 20px;
@@ -41,22 +52,55 @@
   border: 0;
   border-radius: 8px 8px 5px 5px;
   background: linear-gradient(var(--color), var(--color)), var(--checker);
-  box-shadow: inset 0 0 0 1px #8888;
   translate: -50%;
-  cursor: ew-resize;
+}
+[data-slot="gradient-editor-stop"] {
+  box-shadow:
+    inset 0 1px 0 #ffffff3d,
+    inset 0 0 0 1px #ffffff1f,
+    0 1px 3px #0005;
+  cursor: grab;
   touch-action: none;
   transition:
     left var(--motion-fast) var(--motion-ease),
-    box-shadow var(--motion-fast);
+    opacity var(--motion-fast),
+    scale var(--motion-duration) var(--motion-ease);
+}
+[data-slot="gradient-editor-stop"]::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--signal);
+  border-radius: 12px 12px 9px 9px;
+  opacity: 0;
+  scale: 0.8;
+  transition:
+    opacity var(--motion-fast),
+    scale var(--motion-duration) var(--motion-ease);
+}
+[data-slot="gradient-editor-stop"][data-selected] {
+  z-index: 1;
+}
+[data-slot="gradient-editor-stop"][data-selected]::after {
+  opacity: 1;
+  scale: 1;
+}
+[data-slot="gradient-editor-stop"][data-held] {
+  cursor: grabbing;
 }
 [data-slot="gradient-editor"][data-moving] [data-slot="gradient-editor-stop"] {
   transition: none;
 }
-[data-slot="gradient-editor-stop"][data-selected] {
-  z-index: 1;
-  box-shadow:
-    0 0 0 2px var(--panel),
-    0 0 0 4px var(--ink);
+@starting-style {
+  [data-slot="gradient-editor-stop"] {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+/* The one a click would add. */
+[data-slot="gradient-editor-ghost"] {
+  opacity: 0.55;
+  pointer-events: none;
 }
 [data-slot="gradient-editor-stop"]:focus-visible {
   outline: 2px solid var(--signal);
@@ -64,11 +108,20 @@
 }
 [data-slot="gradient-editor-fields"] {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 88px;
+  grid-template-columns: minmax(0, 1fr) 92px;
   gap: 8px;
 }
 [data-slot="gradient-editor"][data-disabled] [data-slot="gradient-editor-rail"] {
   opacity: var(--disabled-opacity);
+}
+@media (hover: hover) {
+  [data-slot="gradient-editor-header"] > button[data-slot]:hover:not(:disabled) {
+    color: var(--ink);
+  }
+  [data-slot="gradient-editor-stop"]:not([data-selected]):hover::after {
+    opacity: 0.35;
+    scale: 1;
+  }
 }
 @media (forced-colors: active) {
   [data-slot="gradient-editor-ramp"],
@@ -78,15 +131,10 @@
 }
 @media (pointer: coarse) {
   [data-slot="gradient-editor-stops"] {
-    height: 44px;
+    height: 48px;
   }
   [data-slot="gradient-editor-stop"] {
     width: 28px;
     height: 36px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-slot="gradient-editor-stop"] {
-    transition: none;
   }
 }

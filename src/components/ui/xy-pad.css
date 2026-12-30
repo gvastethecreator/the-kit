@@ -6,7 +6,8 @@
   font-size: 0.875rem;
 }
 [data-slot="xy-pad-label"] {
-  color: var(--muted);
+  color: var(--label, var(--ink));
+  font-weight: var(--label-weight, 550);
 }
 [data-slot="xy-pad-surface"] {
   position: relative;
@@ -16,48 +17,98 @@
   cursor: crosshair;
   touch-action: none;
 }
-[data-slot="xy-pad-surface"] > :not([data-slot="xy-pad-handle"]) {
+/* Its corners cut the picture. The handle can stand over the edge. */
+[data-slot="xy-pad-picture"] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
   border-radius: inherit;
 }
-[data-slot="xy-pad-surface"] > :is(img, canvas, svg, video) {
+[data-slot="xy-pad-picture"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #ffffff14;
+}
+/* Nothing in it: a grid to measure by eye. */
+[data-slot="xy-pad-picture"]:empty {
+  background: radial-gradient(
+      circle,
+      color-mix(in oklab, var(--ink) 26%, transparent) 1px,
+      transparent 1.4px
+    )
+    50% 50% / 10% 16%;
+}
+[data-slot="xy-pad-picture"]:empty::after {
+  box-shadow: var(--sunk-shadow);
+}
+[data-slot="xy-pad-picture"] > :is(img, canvas, svg, video) {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   pointer-events: none;
 }
-/* Its lines, to see where it is on each side. */
+/* Its lines, to see where it is on each side. White and black, for any picture. */
 [data-slot="xy-pad-surface"]::before,
 [data-slot="xy-pad-surface"]::after {
   content: "";
   position: absolute;
   z-index: 1;
-  background: var(--ink);
-  opacity: 0.25;
+  background: #fff;
+  box-shadow: 0 0 0 0.5px #000;
+  opacity: 0.32;
   pointer-events: none;
 }
 [data-slot="xy-pad-surface"]::before {
   inset-block: 0;
   left: calc(var(--x) * 100%);
   width: 1px;
+  translate: -50% 0;
 }
 [data-slot="xy-pad-surface"]::after {
   inset-inline: 0;
   top: calc(var(--y) * 100%);
   height: 1px;
+  translate: 0 -50%;
+}
+[data-slot="xy-pad-surface"][data-held]::before,
+[data-slot="xy-pad-surface"][data-held]::after {
+  opacity: 0.75;
 }
 [data-slot="xy-pad-handle"] {
   position: absolute;
   z-index: 2;
   left: calc(100% * var(--x));
   top: calc(100% * var(--y));
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   translate: -50% -50%;
+  border: 2px solid var(--knob, var(--signal));
   border-radius: 50%;
-  background: var(--knob, var(--accent));
-  box-shadow: 0 0 0 2px var(--panel);
+  background: var(--knob, var(--panel));
+  box-shadow: 0 1px 4px #0007;
   pointer-events: none;
+  transition:
+    background-color var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+[data-slot="xy-pad-surface"][data-held] [data-slot="xy-pad-handle"] {
+  background: var(--knob, var(--signal));
+  box-shadow:
+    0 1px 4px #0007,
+    0 0 0 7px color-mix(in srgb, var(--knob, var(--signal)) 24%, transparent);
+}
+[data-slot="xy-pad-surface"][data-glide]::before,
+[data-slot="xy-pad-surface"][data-glide]::after,
+[data-slot="xy-pad-surface"][data-glide] [data-slot="xy-pad-handle"] {
+  transition:
+    left var(--motion-fast) var(--motion-ease),
+    top var(--motion-fast) var(--motion-ease),
+    opacity var(--motion-fast),
+    background-color var(--motion-fast),
+    box-shadow var(--motion-fast);
 }
 [data-slot="xy-pad-surface"]:focus-visible {
   outline: 2px solid var(--signal);
@@ -67,6 +118,10 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+[data-slot="xy-pad-numbers"] [data-slot="number-field"] {
+  --label: var(--muted);
+  --label-weight: 450;
 }
 [data-slot="xy-pad"][data-disabled] [data-slot="xy-pad-surface"] {
   opacity: var(--disabled-opacity);
