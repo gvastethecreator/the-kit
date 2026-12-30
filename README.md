@@ -1,6 +1,6 @@
 # the-kit
 
-A light and dark set of 81 React components. Install the pieces you use and edit the source in your app.
+A light and dark set of 82 React components. Install the pieces you use and edit the source in your app.
 
 ## Add a button
 
