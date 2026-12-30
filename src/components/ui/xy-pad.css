@@ -1,0 +1,80 @@
+[data-slot="xy-pad"] {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+[data-slot="xy-pad-label"] {
+  color: var(--muted);
+}
+[data-slot="xy-pad-surface"] {
+  position: relative;
+  aspect-ratio: var(--pad-ratio, 16 / 10);
+  border-radius: var(--radius-control);
+  background: var(--well);
+  cursor: crosshair;
+  touch-action: none;
+}
+[data-slot="xy-pad-surface"] > :not([data-slot="xy-pad-handle"]) {
+  border-radius: inherit;
+}
+[data-slot="xy-pad-surface"] > :is(img, canvas, svg, video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+/* Its lines, to see where it is on each side. */
+[data-slot="xy-pad-surface"]::before,
+[data-slot="xy-pad-surface"]::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  background: var(--ink);
+  opacity: 0.25;
+  pointer-events: none;
+}
+[data-slot="xy-pad-surface"]::before {
+  inset-block: 0;
+  left: calc(var(--x) * 100%);
+  width: 1px;
+}
+[data-slot="xy-pad-surface"]::after {
+  inset-inline: 0;
+  top: calc(var(--y) * 100%);
+  height: 1px;
+}
+[data-slot="xy-pad-handle"] {
+  position: absolute;
+  z-index: 2;
+  left: calc(100% * var(--x));
+  top: calc(100% * var(--y));
+  width: 16px;
+  height: 16px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--knob, var(--accent));
+  box-shadow: 0 0 0 2px var(--panel);
+  pointer-events: none;
+}
+[data-slot="xy-pad-surface"]:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+[data-slot="xy-pad-numbers"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+[data-slot="xy-pad"][data-disabled] [data-slot="xy-pad-surface"] {
+  opacity: var(--disabled-opacity);
+  cursor: default;
+}
+@media (forced-colors: active) {
+  [data-slot="xy-pad-handle"] {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}

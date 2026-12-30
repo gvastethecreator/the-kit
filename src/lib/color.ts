@@ -48,19 +48,48 @@ export function rgbaToHsva([r, g, b, a]: Rgba, keep?: Hsva): Hsva {
 
 const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 
-function rgbaToOklch([r, g, b]: Rgba) {
+const fromLinear = (c: number) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
+
+function rgbaToOklab([r, g, b]: Rgba) {
   const [lr, lg, lb] = [toLinear(r), toLinear(g), toLinear(b)];
   const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
   const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
   const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
-  const x = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
-  const y = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ] as const;
+}
+
+function rgbaToOklch(rgba: Rgba) {
+  const [l, x, y] = rgbaToOklab(rgba);
   const chroma = Math.hypot(x, y);
   return {
-    l: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    l,
     c: chroma,
     h: chroma < 0.0005 ? 0 : ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360,
   };
+}
+
+/** Between two hex colors, as CSS does it `in oklab`: a see-through color weighs less. */
+export function mixColors(from: string, to: string, amount: number): string {
+  const [start, end] = [hexToRgba(from), hexToRgba(to)];
+  if (!start || !end) return from;
+  const alpha = start[3] + (end[3] - start[3]) * amount;
+  const weight = alpha === 0 ? amount : (end[3] * amount) / alpha;
+  const [first, second] = [rgbaToOklab(start), rgbaToOklab(end)];
+  const part = (index: 0 | 1 | 2) => first[index] + (second[index] - first[index]) * weight;
+  const [light, x, y] = [part(0), part(1), part(2)];
+  const l = (light + 0.3963377774 * x + 0.2158037573 * y) ** 3;
+  const m = (light - 0.1055613458 * x - 0.0638541728 * y) ** 3;
+  const s = (light - 0.0894841775 * x - 1.291485548 * y) ** 3;
+  return rgbaToHex([
+    fromLinear(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+    fromLinear(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+    fromLinear(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
+    alpha,
+  ]);
 }
 
 const tidy = (value: number, decimals = 0) => Number(value.toFixed(decimals));

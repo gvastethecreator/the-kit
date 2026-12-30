@@ -1,0 +1,83 @@
+[data-slot="status-bar"] {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 12px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+[data-slot="status-bar-facts"] {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px 16px;
+  min-width: 0;
+  /* What does not fit goes to a second line that is not seen, whole. */
+  flex-wrap: wrap;
+  height: 1.5rem;
+  overflow: hidden;
+}
+[data-slot="status-bar-end"] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+[data-slot="status-fact"],
+[data-slot="status-note"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 1.5rem;
+  max-width: 100%;
+  white-space: nowrap;
+}
+[data-slot="status-fact"] svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+[data-slot="status-fact-value"] {
+  overflow: hidden;
+  color: var(--ink);
+  text-overflow: ellipsis;
+}
+[data-slot="status-note"]::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: background-color var(--motion-fast);
+}
+[data-slot="status-note"][data-kind="busy"]::before {
+  background: var(--accent);
+  animation: status-note-busy 1.2s ease-in-out infinite alternate;
+}
+[data-slot="status-note"][data-kind="error"] {
+  color: var(--destructive);
+}
+[data-slot="status-note"][data-kind="error"]::before {
+  background: var(--destructive);
+}
+@keyframes status-note-busy {
+  to {
+    opacity: 0.25;
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="status-note"]::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="status-note"][data-kind="busy"]::before {
+    animation: none;
+  }
+}

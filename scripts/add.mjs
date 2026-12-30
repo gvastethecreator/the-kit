@@ -1,5 +1,6 @@
 // Copies pieces into a project, with everything they need:
-// node scripts/add.mjs <project> <name>... [--src src] [--alias @/] [--force]
+// node scripts/add.mjs <project> <name>... [--src src] [--alias @/] [--registry folder] [--force]
+// Pieces of another registry share file names with these: give them their own --src and --alias.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,27 +11,34 @@ const { values, positionals } = parseArgs({
   options: {
     src: { type: "string", default: "src" },
     alias: { type: "string", default: "@/" },
+    registry: {
+      type: "string",
+      default: join(dirname(fileURLToPath(import.meta.url)), "../public/r/v1"),
+    },
     force: { type: "boolean", default: false },
   },
 });
 const [project, ...names] = positionals;
 if (!project || !names.length) throw new Error("Say the project and at least one piece.");
 
-const registry = join(dirname(fileURLToPath(import.meta.url)), "../public/r/v1");
 const files = new Map();
 const packages = new Set();
 const seen = new Set();
 function take(name) {
   if (seen.has(name)) return;
   seen.add(name);
-  const item = JSON.parse(readFileSync(join(registry, `${name}.json`), "utf8"));
-  for (const dependency of item.dependencies) packages.add(dependency);
-  for (const link of item.registryDependencies) take(link.split("/").pop().replace(".json", ""));
-  for (const { target, content } of item.files)
+  const item = JSON.parse(readFileSync(join(values.registry, `${name}.json`), "utf8"));
+  for (const dependency of item.dependencies ?? []) packages.add(dependency);
+  for (const link of item.registryDependencies ?? [])
+    take(link.split("/").pop().replace(".json", ""));
+  for (const { path, target = path, content } of item.files ?? []) {
+    // Notes for agents, not part of the piece.
+    if (target.startsWith("~")) continue;
     files.set(
       target.startsWith("src/") ? join(values.src, target.slice(4)) : join(values.src, target),
       content.replace(/(["'])@\//g, `$1${values.alias}`),
     );
+  }
 }
 names.forEach(take);
 
@@ -54,7 +62,7 @@ for (const [target, content] of files) {
 
 const { dependencies = {} } = JSON.parse(readFileSync(join(project, "package.json"), "utf8"));
 const missing = [...packages].filter(
-  (dependency) => !(dependency.slice(0, dependency.lastIndexOf("@")) in dependencies),
+  (dependency) => !(dependency.replace(/(?<=.)@[^/]*$/, "") in dependencies),
 );
 console.log(`${written} files written`);
 if (kept.length) console.log(`Different in the project, not touched:\n  ${kept.join("\n  ")}`);

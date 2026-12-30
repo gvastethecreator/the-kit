@@ -38,6 +38,27 @@
   --radius-control-sm: 6px;
   --text-2xs: 0.8125rem;
 }
+/* What the pieces need from a reset. Tailwind brings the same, but an app can leave its reset out. */
+@layer base {
+  :where([data-slot]),
+  :where([data-slot])::before,
+  :where([data-slot])::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  :where(button, input, select, textarea):where([data-slot]) {
+    border-radius: 0;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  :where([data-slot] > svg) {
+    display: block;
+  }
+}
 @layer base {
   :root {
     --paper: #f6f6f6;

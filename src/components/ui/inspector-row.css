@@ -1,0 +1,134 @@
+[data-slot="inspector-section"] {
+  min-width: 0;
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+[data-slot="inspector-section-header"] {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+}
+[data-slot="inspector-section-title"] {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-weight: 600;
+}
+[data-slot="inspector-section-trigger"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  border-radius: 8px;
+  text-align: start;
+}
+[data-slot="inspector-section-trigger"] svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  transition: rotate var(--motion-duration) var(--motion-ease);
+}
+[data-slot="inspector-section"][data-open] [data-slot="inspector-section-trigger"] svg {
+  rotate: 180deg;
+}
+[data-slot="inspector-section-fold"] {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-duration) var(--motion-ease);
+}
+[data-slot="inspector-section"][data-open] > [data-slot="inspector-section-fold"] {
+  grid-template-rows: 1fr;
+}
+[data-slot="inspector-section-clip"] {
+  overflow: hidden;
+  min-height: 0;
+  /* Room for the focus rings, which the clip would cut. */
+  margin-inline: -4px;
+  padding-inline: 4px;
+}
+[data-slot="inspector-section-body"] {
+  display: grid;
+  gap: 8px;
+  padding-block: 4px 16px;
+}
+[data-slot="inspector-row"] {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--inspector-label, 34%) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  min-height: var(--control-height-sm);
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+[data-slot="inspector-row-label"] {
+  overflow: hidden;
+  padding-inline-end: 24px;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-slot="inspector-row-control"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+[data-slot="inspector-row-control"] > :is([data-slot="number-field"], [data-slot="color-picker"]) {
+  flex: 1;
+  min-width: 0;
+}
+[data-slot="inspector-row-reset"] {
+  position: absolute;
+  inset-inline-start: calc(var(--inspector-label, 34%) - 24px);
+  top: calc((var(--control-height-sm) - 24px) / 2);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--muted);
+  animation: inspector-row-in var(--motion-fast) var(--motion-ease);
+}
+[data-slot="inspector-row-reset"]:hover {
+  background-color: var(--well);
+  color: var(--ink);
+}
+[data-slot="inspector-row-reset"] svg {
+  width: 13px;
+  height: 13px;
+}
+[data-slot="inspector-row-note"] {
+  grid-column: 2;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+[data-slot="inspector-section-trigger"]:focus-visible,
+[data-slot="inspector-row-reset"]:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 0;
+}
+@keyframes inspector-row-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="inspector-section-fold"],
+  [data-slot="inspector-section-trigger"] svg {
+    transition: none;
+  }
+  [data-slot="inspector-row-reset"] {
+    animation: none;
+  }
+}
+@media (pointer: coarse) {
+  [data-slot="inspector-section-trigger"] {
+    min-height: 44px;
+  }
+}
