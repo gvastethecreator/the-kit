@@ -1,0 +1,28 @@
+[data-slot="copy-button-icon"],
+[data-slot="copy-button-text"] {
+  display: inline-grid;
+  align-items: center;
+  justify-items: start;
+}
+[data-slot="copy-button-icon"] > *,
+[data-slot="copy-button-text"] > * {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition:
+    opacity var(--motion-fast),
+    scale var(--motion-duration) var(--motion-ease);
+}
+[data-slot="copy-button-text"] {
+  white-space: nowrap;
+}
+[data-slot="copy-button-icon"] > * {
+  scale: 0.5;
+}
+[data-copy="error"] [data-slot="copy-button-icon"] {
+  color: var(--destructive);
+}
+[data-slot="copy-button-icon"] > [data-on],
+[data-slot="copy-button-text"] > [data-on] {
+  opacity: 1;
+  scale: 1;
+}

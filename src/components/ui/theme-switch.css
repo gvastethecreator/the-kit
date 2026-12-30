@@ -1,0 +1,16 @@
+[data-slot="theme-switch-icon"] {
+  display: inline-grid;
+}
+[data-slot="theme-switch-icon"] > svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--motion-duration),
+    rotate var(--motion-duration) var(--motion-ease),
+    scale var(--motion-duration) var(--motion-ease);
+}
+:root:not(.dark) [data-slot="theme-switch-icon"] > :first-child,
+.dark [data-slot="theme-switch-icon"] > :last-child {
+  opacity: 0;
+  rotate: 90deg;
+  scale: 0.5;
+}

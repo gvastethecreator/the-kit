@@ -1,6 +1,6 @@
 # the-kit
 
-A light and dark set of 67 React components. Install the pieces you use and edit the source in your app.
+A light and dark set of 75 React components. Install the pieces you use and edit the source in your app.
 
 ## Add a button
 
@@ -51,6 +51,10 @@ Call resetAccent() to return to the neutral palette. Use --on-accent for text on
 ## Remove a component or roll back
 
 Save a clean snapshot of your app before installing. To remove one component, remove its uses and check the remaining registry items for dependencies on it. Remove only files that belong exclusively to the removed item and match the installed version. Keep shared styles, helpers and license files. Run your app's checks. To undo a removal, add the same item again and restore your edits. To undo an install, restore your snapshot, including the manifest and lockfile, and reinstall from that lockfile.
+
+## Change the source
+
+The files in public/r/v1 come from src and COMPONENTS.md. After a change, write them again with `node scripts/registry.mjs`. Add `--check` to compare only.
 
 ## Use in a product
 

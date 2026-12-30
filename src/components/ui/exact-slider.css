@@ -1,0 +1,172 @@
+[data-slot="exact-slider"] {
+  --thumb-size: 14px;
+  --rail: var(--well);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+[data-slot="exact-slider-label"] {
+  color: var(--muted);
+}
+[data-slot="exact-slider-value"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  min-height: 24px;
+}
+[data-slot="exact-slider-value"] button {
+  min-height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+[data-slot="exact-slider-number"] {
+  margin-inline-end: -6px;
+  padding: 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+[data-slot="exact-slider-number"][data-slot]:not(:disabled) {
+  cursor: text;
+}
+[data-slot="exact-slider-reset"] {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  padding: 0;
+  animation: exact-slider-in var(--motion-fast) var(--motion-ease);
+}
+[data-slot="exact-slider-value"] [data-slot="exact-slider-reset"] {
+  color: var(--muted);
+}
+[data-slot="exact-slider-reset"] svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-slot="exact-slider-value"] button:hover:not(:disabled) {
+  background: var(--well);
+  color: var(--ink);
+}
+[data-slot="exact-slider-entry"] {
+  width: 64px;
+  height: 24px;
+  margin-inline-end: -6px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--well);
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+[data-slot="exact-slider"] input[type="range"] {
+  --half: calc(var(--thumb-size) / 2);
+  --span: calc(100% - var(--thumb-size));
+  grid-column: 1 / -1;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+[data-slot="exact-slider"] input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(
+    var(--way, to right),
+    var(--rail) var(--start, 0%),
+    var(--accent) 0 calc(var(--half) + var(--span) * var(--to)),
+    var(--rail) 0
+  );
+}
+[data-slot="exact-slider"] input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--rail);
+}
+[data-slot="exact-slider"]:not([data-bipolar]) input[type="range"]::-moz-range-progress {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+[data-slot="exact-slider"] input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  margin-top: calc((4px - var(--thumb-size)) / 2);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--panel);
+  transition: scale var(--motion-fast) var(--motion-ease);
+}
+[data-slot="exact-slider"] input[type="range"]::-moz-range-thumb {
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--panel);
+}
+[data-slot="exact-slider"] input[type="range"]:active::-webkit-slider-thumb {
+  scale: 1.2;
+}
+[data-slot="exact-slider"][data-bipolar] input[type="range"] {
+  --start: calc(var(--half) + var(--span) * var(--from));
+}
+[data-slot="exact-slider"]:dir(rtl) {
+  --way: to left;
+}
+[data-slot="exact-slider"][data-inline] {
+  grid-template-columns: minmax(64px, 0.7fr) minmax(0, 1.6fr) minmax(56px, auto);
+}
+[data-slot="exact-slider"][data-inline] input[type="range"] {
+  grid-column: 2;
+  grid-row: 1;
+}
+[data-slot="exact-slider"][data-inline] [data-slot="exact-slider-value"] {
+  grid-column: 3;
+}
+[data-slot="exact-slider"][data-disabled] {
+  opacity: var(--disabled-opacity);
+}
+@keyframes exact-slider-in {
+  from {
+    opacity: 0;
+    rotate: 90deg;
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="exact-slider"] input[type="range"] {
+    appearance: auto;
+    accent-color: Highlight;
+  }
+}
+@media (pointer: coarse) {
+  [data-slot="exact-slider"] {
+    --thumb-size: 20px;
+  }
+  [data-slot="exact-slider"] input[type="range"] {
+    height: 44px;
+  }
+  [data-slot="exact-slider-value"] button,
+  [data-slot="exact-slider-entry"] {
+    min-height: 36px;
+    min-width: 36px;
+    font-size: 1rem;
+  }
+}

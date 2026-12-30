@@ -1,0 +1,135 @@
+"use client";
+import "./language-switch.css";
+import * as React from "react";
+import { cn } from "@/lib/utils";
+
+export interface Language {
+  /** "en", "es-AR". */
+  code: string;
+  /** In its own language: "Español". */
+  label: string;
+  /** What it shows. The code in capitals without it. */
+  short?: string;
+  /** The same page in that language. Without it, it is a button. */
+  href?: string;
+}
+
+const stored = (key: string) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+const store = (key: string, code: string) => {
+  try {
+    localStorage.setItem(key, code);
+  } catch {
+    // Private windows: it lasts as long as the page.
+  }
+};
+
+/** The first of `wanted` that there is, by its whole code or by its language: "es-MX" finds "es". */
+export function matchLanguage(codes: readonly string[], wanted: readonly string[]) {
+  const base = (code: string) => code.toLowerCase().split("-")[0];
+  for (const want of wanted) {
+    const found =
+      codes.find((code) => code.toLowerCase() === want.toLowerCase()) ??
+      codes.find((code) => base(code) === base(want));
+    if (found) return found;
+  }
+  return codes[0]!;
+}
+
+/** What was chosen before, or the language of the browser. For a site without a server, and without an address for each language. */
+export function useLanguage(codes: readonly string[], storageKey = "language") {
+  // The first render has to be the one of the prerendered page.
+  const [language, setLanguage] = React.useState(codes[0]!);
+  const list = codes.join();
+  React.useEffect(() => {
+    const before = stored(storageKey);
+    setLanguage(
+      matchLanguage(
+        list.split(","),
+        before ? [before, ...navigator.languages] : navigator.languages,
+      ),
+    );
+  }, [list, storageKey]);
+  React.useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+  return [
+    language,
+    (code: string) => {
+      store(storageKey, code);
+      setLanguage(code);
+    },
+  ] as const;
+}
+
+export type LanguageSwitchProps = Omit<React.ComponentProps<"nav">, "children"> & {
+  languages: readonly Language[];
+  value: string;
+  onValueChange?: (code: string) => void;
+  /** Remembers the choice of a link there. */
+  storageKey?: string;
+};
+
+export function LanguageSwitch({
+  languages,
+  value,
+  onValueChange,
+  storageKey,
+  className,
+  style,
+  "aria-label": label = "Language",
+  ...props
+}: LanguageSwitchProps) {
+  return (
+    <nav
+      {...props}
+      data-slot="language-switch"
+      aria-label={label}
+      className={cn(className)}
+      style={
+        {
+          ...style,
+          "--count": languages.length,
+          "--index": languages.findIndex(({ code }) => code === value),
+        } as React.CSSProperties
+      }
+    >
+      {languages.map(({ code, label: name, short, href }) => {
+        const shared = {
+          lang: code,
+          "aria-label": name,
+          title: name,
+          "data-name": "language",
+          children: short ?? code.slice(0, 2).toUpperCase(),
+        };
+        const choose = () => {
+          if (storageKey) store(storageKey, code);
+          if (code !== value) onValueChange?.(code);
+        };
+        return href ? (
+          <a
+            {...shared}
+            key={code}
+            href={href}
+            hrefLang={code}
+            aria-current={code === value ? "page" : undefined}
+            onClick={choose}
+          />
+        ) : (
+          <button
+            {...shared}
+            key={code}
+            type="button"
+            aria-pressed={code === value}
+            onClick={choose}
+          />
+        );
+      })}
+    </nav>
+  );
+}
