@@ -3,7 +3,6 @@ import "./file-drop.css";
 import * as React from "react";
 import { Upload } from "lucide-react";
 import { useLatest } from "@/hooks/use-latest";
-import { cn } from "@/lib/utils";
 
 export interface RejectedFile {
   file: File;
@@ -163,7 +162,7 @@ export function FileDrop({
       data-slot="file-drop"
       data-over={pageOver || depth > 0 || undefined}
       data-disabled={disabled || undefined}
-      className={cn(className)}
+      className={className}
     >
       <input
         type="file"

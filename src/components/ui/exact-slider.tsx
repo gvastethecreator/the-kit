@@ -3,7 +3,6 @@ import "./exact-slider.css";
 import * as React from "react";
 import { useGesture, type GestureProps } from "@/hooks/use-gesture";
 import { clamp, isBipolar, plain, pull, readNumber, snap } from "@/lib/number";
-import { cn } from "@/lib/utils";
 
 export type ExactSliderProps = GestureProps<number> &
   Omit<React.ComponentProps<"div">, "children" | "defaultValue" | "onChange"> & {
@@ -87,7 +86,7 @@ export function ExactSlider({
       data-inline={inline || undefined}
       data-bipolar={bipolar || undefined}
       data-disabled={disabled || undefined}
-      className={cn(className)}
+      className={className}
       style={
         {
           ...style,

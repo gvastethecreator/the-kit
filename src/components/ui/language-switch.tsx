@@ -1,7 +1,6 @@
 "use client";
 import "./language-switch.css";
 import * as React from "react";
-import { cn } from "@/lib/utils";
 
 export interface Language {
   /** "en", "es-AR". */
@@ -90,7 +89,7 @@ export function LanguageSwitch({
       {...props}
       data-slot="language-switch"
       aria-label={label}
-      className={cn(className)}
+      className={className}
       style={
         {
           ...style,

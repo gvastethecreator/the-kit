@@ -4,7 +4,6 @@ import * as React from "react";
 import { Redo2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLatest } from "@/hooks/use-latest";
-import { cn } from "@/lib/utils";
 
 interface Step<Value> {
   value: Value;
@@ -129,7 +128,7 @@ export function UndoHistory({
   const undo = name(undoText, history.canUndo ? history.undoLabel : undefined);
   const redo = name(redoText, history.canRedo ? history.redoLabel : undefined);
   return (
-    <div role="group" {...props} data-slot="undo-history" className={cn(className)}>
+    <div role="group" {...props} data-slot="undo-history" className={className}>
       <Button
         variant="ghost"
         size="icon-sm"

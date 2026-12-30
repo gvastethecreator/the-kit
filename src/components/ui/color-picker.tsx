@@ -15,7 +15,6 @@ import {
   type Hsva,
 } from "@/lib/color";
 import { clamp } from "@/lib/number";
-import { cn } from "@/lib/utils";
 
 const LABELS = {
   open: "Pick a color",
@@ -304,7 +303,7 @@ export function ColorPanel({
 }: ColorPanelProps) {
   const gesture = useGesture({ value, onValueChange, onValueCommit });
   return (
-    <div {...props} data-slot="color-panel" className={cn(className)}>
+    <div {...props} data-slot="color-panel" className={className}>
       <Panel gesture={gesture} field {...{ alpha, swatches, format, labels }} />
       {children}
     </div>
@@ -334,7 +333,7 @@ export function ColorPicker({
       data-disabled={disabled || undefined}
       role="group"
       aria-label={label}
-      className={cn(className)}
+      className={className}
     >
       <Popover>
         <PopoverTrigger

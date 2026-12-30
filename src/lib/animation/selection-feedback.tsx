@@ -56,7 +56,7 @@ export function SelectionFeedback({
     const currentTransform = computed.transform;
     const currentOpacity = computed.opacity;
     killEngineTweens(runtimes, element);
-    const matrix = /^matrix\(([^)]+)\)/.exec(currentTransform)?.[1].split(",").map(Number);
+    const matrix = /^matrix\(([^)]+)\)/.exec(currentTransform)?.[1]?.split(",").map(Number);
     commitBeforePaint(element, () => {
       element.style.transition = "none";
       element.style.transform = `translateY(${matrix?.[5] ?? 0}px) scale(${matrix?.[0] ?? 1})`;

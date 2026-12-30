@@ -56,6 +56,14 @@ Save a clean snapshot of your app before installing. To remove one component, re
 
 The files in public/r/v1 come from src and COMPONENTS.md. After a change, write them again with `node scripts/registry.mjs`. Add `--check` to compare only.
 
+To put pieces of this checkout in a project next to it, without the registry:
+
+```sh
+node scripts/add.mjs ../my-app button number-field
+```
+
+It copies what each piece imports, lists the files the project already changed instead of replacing them, and prints the packages to install.
+
 ## Use in a product
 
 Read [the license](LICENSE.md) and [third-party notices](THIRD_PARTY_NOTICES.md). Commercial end products are allowed with credit. The theme installs the notices in src/licenses/the-kit/ for this layout. Keep them and credit the original repository. Selling the components or source themselves is prohibited.

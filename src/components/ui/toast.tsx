@@ -53,7 +53,9 @@ function useUpdateTravel(tween: ReturnType<typeof usePopupEntry>["tween"]) {
     const slide = tween(body);
     let height = 0;
     let width = 0;
-    const observer = new ResizeObserver(([{ contentRect: next }]) => {
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry) return;
+      const next = entry.contentRect;
       if (height && next.height && next.height !== height && next.width === width) {
         const scaleY = (transformOf(layer).d * height) / next.height;
         const y = transformOf(body).f + next.height - height;

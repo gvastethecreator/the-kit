@@ -36,14 +36,15 @@ export function Questionnaire({
   }, [step]);
   const q = questions[step];
   if (!q) return null;
+  const { id } = q;
   const values = answers[q.id] ?? [],
     done = step === questions.length - 1;
   function change(v: string[]) {
-    set({ ...answers, [q.id]: v });
+    set({ ...answers, [id]: v });
   }
   function advance(skipped: boolean) {
     if (pending) return;
-    const result = skipped ? { ...answers, [q.id]: [] } : answers;
+    const result = skipped ? { ...answers, [id]: [] } : answers;
     set(result);
     moved.current = true;
     if (!done) go(step + 1);

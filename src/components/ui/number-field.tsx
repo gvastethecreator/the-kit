@@ -3,7 +3,6 @@ import "./number-field.css";
 import * as React from "react";
 import { useGesture, type GestureProps } from "@/hooks/use-gesture";
 import { plain, readNumber, snap } from "@/lib/number";
-import { cn } from "@/lib/utils";
 
 /** Pixels to drag the label for each step. */
 const PIXELS = 4;
@@ -76,7 +75,7 @@ export function NumberField({
       {...props}
       data-slot="number-field"
       data-disabled={disabled || undefined}
-      className={cn(className)}
+      className={className}
     >
       {label != null && (
         <label
@@ -124,7 +123,13 @@ export function NumberField({
           disabled={disabled}
           value={text ?? plain(now, step)}
           onFocus={(event) => event.currentTarget.select()}
-          onChange={(event) => setText(event.currentTarget.value)}
+          onChange={(event) => {
+            const next = event.currentTarget.value;
+            setText(next);
+            // What can be kept as it is shows at once. The rest waits for Enter.
+            const read = readNumber(next);
+            if (read !== null && snap(read, min, max, step) === read) gesture.move(read);
+          }}
           onBlur={settle}
           onKeyDown={(event) => {
             if (event.key === "ArrowUp" || event.key === "ArrowDown") {
