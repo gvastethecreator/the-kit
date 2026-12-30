@@ -15,6 +15,8 @@ export type NumberFieldProps = GestureProps<number> &
     step?: number;
     /** Goes right after the number: "px", "%". */
     unit?: string;
+    /** How it is written while nobody types: "1,35". It has to read back as the same number. */
+    formatValue?: (value: number) => string;
     disabled?: boolean;
     name?: string;
     increaseLabel?: string;
@@ -31,6 +33,7 @@ export function NumberField({
   max = Infinity,
   step = 1,
   unit,
+  formatValue,
   disabled,
   name,
   id,
@@ -49,6 +52,7 @@ export function NumberField({
   const drag = React.useRef<{ x: number; from: number } | null>(null);
   const dragged = React.useRef(false);
   const now = gesture.value;
+  const shown = formatValue ? formatValue(now) : plain(now, step);
 
   const typed = () => {
     const read = text === null ? null : readNumber(text);
@@ -60,7 +64,7 @@ export function NumberField({
   };
   const settle = () => {
     // Not touched: a value between two steps stays as it is.
-    if (text !== null && text !== plain(now, step)) gesture.move(typed());
+    if (text !== null && text !== shown) gesture.move(typed());
     setText(null);
     gesture.end();
   };
@@ -119,9 +123,9 @@ export function NumberField({
           aria-valuenow={now}
           aria-valuemin={Number.isFinite(min) ? min : undefined}
           aria-valuemax={Number.isFinite(max) ? max : undefined}
-          aria-valuetext={unit ? `${plain(now, step)} ${unit}` : undefined}
+          aria-valuetext={unit ? `${shown} ${unit}` : formatValue && shown}
           disabled={disabled}
-          value={text ?? plain(now, step)}
+          value={text ?? shown}
           onFocus={(event) => event.currentTarget.select()}
           onChange={(event) => {
             const next = event.currentTarget.value;
