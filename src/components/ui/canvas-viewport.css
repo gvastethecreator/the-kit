@@ -1,0 +1,97 @@
+[data-slot="canvas-viewport"] {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+[data-slot="canvas-viewport-view"] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--well);
+  touch-action: none;
+}
+[data-slot="canvas-viewport-view"]:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: -2px;
+}
+[data-slot="canvas-viewport-view"][data-grab="ready"] {
+  cursor: grab;
+}
+[data-slot="canvas-viewport-view"][data-grab="moving"] {
+  cursor: grabbing;
+  user-select: none;
+}
+[data-slot="canvas-viewport-view"][data-grab] > * {
+  pointer-events: none;
+}
+[data-slot="canvas-viewport-content"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+[data-slot="canvas-viewport-content"][data-glide] {
+  transition: transform var(--motion-duration, 200ms) var(--motion-ease);
+}
+[data-slot="canvas-viewport-content"] > :is(img, canvas, svg):only-child {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+[data-slot="canvas-viewport-content"][data-pixelated] {
+  image-rendering: pixelated;
+}
+[data-slot="canvas-viewport-controls"] {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+}
+[data-slot="canvas-viewport-controls"] button {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+[data-slot="canvas-viewport-controls"] button[data-zoom] {
+  min-width: 52px;
+}
+[data-slot="canvas-viewport-controls"] button:hover:not(:disabled) {
+  background: var(--well);
+}
+[data-slot="canvas-viewport-controls"] button:disabled {
+  opacity: var(--disabled-opacity);
+}
+[data-slot="canvas-viewport-controls"] button:focus-visible {
+  outline: 2px solid var(--signal);
+}
+[data-slot="canvas-viewport-controls"] svg {
+  width: 15px;
+  height: 15px;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="canvas-viewport-content"][data-glide] {
+    transition: none;
+  }
+}
+@media (pointer: coarse) {
+  [data-slot="canvas-viewport-controls"] button {
+    min-width: 44px;
+    height: 44px;
+  }
+}

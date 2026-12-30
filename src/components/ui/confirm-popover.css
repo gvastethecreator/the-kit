@@ -1,0 +1,103 @@
+[data-slot="confirm-popover"] {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(280px, calc(100vw - 16px));
+  margin: 0;
+  padding: 14px;
+  border: 0;
+  border-radius: var(--radius-popup, 12px);
+  background: var(--popup, var(--tint));
+  color: var(--ink);
+  box-shadow: 0 12px 32px #0005;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  transform-origin: left top;
+  opacity: 0;
+  scale: 0.96;
+  transition:
+    opacity var(--motion-fast),
+    scale var(--motion-fast) var(--motion-ease),
+    overlay var(--motion-fast) allow-discrete,
+    display var(--motion-fast) allow-discrete;
+}
+[data-slot="confirm-popover"][data-align="end"] {
+  transform-origin: right top;
+}
+[data-slot="confirm-popover"][data-side="top"] {
+  transform-origin: left bottom;
+}
+[data-slot="confirm-popover"][data-side="top"][data-align="end"] {
+  transform-origin: right bottom;
+}
+[data-slot="confirm-popover"]:popover-open {
+  opacity: 1;
+  scale: 1;
+}
+@starting-style {
+  [data-slot="confirm-popover"]:popover-open {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+[data-slot="confirm-popover-title"] {
+  margin: 0;
+  font-weight: 600;
+}
+[data-slot="confirm-popover-description"] {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+[data-slot="confirm-popover-actions"] {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 14px;
+}
+[data-slot="confirm-popover-actions"] button {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 550;
+}
+[data-slot="confirm-popover-actions"] button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+[data-slot="confirm-popover-actions"] button[data-confirm] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+[data-slot="confirm-popover-actions"] button[data-confirm="destructive"] {
+  background: var(--destructive);
+  color: var(--panel);
+}
+[data-slot="confirm-popover-actions"] button[data-confirm]:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+[data-slot="confirm-popover-actions"] button:disabled {
+  opacity: var(--disabled-opacity);
+}
+[data-slot="confirm-popover-actions"] button:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="confirm-popover"] {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="confirm-popover"] {
+    border: 1px solid;
+  }
+}
+@media (pointer: coarse) {
+  [data-slot="confirm-popover-actions"] button {
+    min-height: 44px;
+  }
+}

@@ -28,7 +28,8 @@ export function useGesture<Value>(
       return was && !latest.current.same(was.from, was.value) ? was : null;
     };
     return {
-      move(next: Value) {
+      // Arrow functions, so that a control can pass them on as they are.
+      move: (next: Value) => {
         const { value: current, onValueChange: change, same: equal } = latest.current;
         const at = moving.current ?? { from: current, value: current };
         if (equal(next, at.value)) return;
@@ -36,12 +37,12 @@ export function useGesture<Value>(
         setDraft({ value: next });
         change?.(next);
       },
-      end() {
+      end: () => {
         const was = finish();
         if (was) latest.current.onValueCommit?.(was.value);
       },
       /** Whether there was something to put back. */
-      cancel() {
+      cancel: () => {
         const was = finish();
         if (was) latest.current.onValueChange?.(was.from);
         return was !== null;

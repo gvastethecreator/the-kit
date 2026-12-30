@@ -1,0 +1,204 @@
+[data-slot="timeline"] {
+  position: relative;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  border-radius: var(--radius-surface, 14px);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 0.75rem;
+  scrollbar-width: thin;
+}
+[data-slot="timeline-body"] {
+  position: relative;
+  width: calc(var(--timeline-label, 0px) + var(--timeline-length));
+  /* The playhead at the very end does not make it longer. */
+  overflow: clip;
+  padding-bottom: 8px;
+}
+[data-slot="timeline-head"],
+[data-slot="timeline-track"] {
+  display: flex;
+}
+[data-slot="timeline-label"] {
+  position: sticky;
+  z-index: 3;
+  left: 0;
+  display: flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  width: var(--timeline-label, 0px);
+  overflow: hidden;
+  background: var(--panel);
+  color: var(--muted);
+  white-space: nowrap;
+}
+[data-slot="timeline-label"] > * {
+  overflow: hidden;
+  padding-inline: 12px 8px;
+  text-overflow: ellipsis;
+}
+[data-slot="timeline-label"] output {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+[data-slot="timeline-ruler"] {
+  position: relative;
+  flex: none;
+  width: var(--timeline-length);
+  height: 32px;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+[data-slot="timeline-tick"] {
+  position: absolute;
+  bottom: 4px;
+  width: 1px;
+  height: 4px;
+  background: var(--edge);
+  opacity: 0.6;
+}
+[data-slot="timeline-tick"][data-label] {
+  height: 8px;
+  opacity: 1;
+}
+[data-slot="timeline-tick"][data-label]::after {
+  content: attr(data-label);
+  position: absolute;
+  /* Over the head, which would cover it. */
+  bottom: 13px;
+  left: 4px;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+[data-slot="timeline-playhead"] {
+  position: absolute;
+  z-index: 2;
+  bottom: 2px;
+  width: 11px;
+  height: 14px;
+  translate: -50% 0;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%);
+}
+[data-slot="timeline-playhead"]:focus-visible {
+  outline: 0;
+}
+[data-slot="timeline-ruler"]:has(:focus-visible) {
+  border-radius: 6px;
+  outline: 2px solid var(--signal);
+  outline-offset: -2px;
+}
+[data-slot="timeline-line"] {
+  position: absolute;
+  z-index: 2;
+  top: 28px;
+  bottom: 0;
+  left: calc(var(--timeline-label, 0px) + var(--at) * var(--timeline-scale));
+  width: 1px;
+  translate: -50% 0;
+  background: var(--accent);
+  pointer-events: none;
+}
+[data-slot="timeline-track"] {
+  height: var(--timeline-track, 32px);
+  margin-top: 2px;
+}
+[data-slot="timeline-lane"] {
+  position: relative;
+  flex: none;
+  width: var(--timeline-length);
+  background: var(--soft);
+}
+[data-slot="timeline-clip"] {
+  position: absolute;
+  inset-block: 2px;
+  left: calc(var(--start) * var(--timeline-scale));
+  width: calc((var(--end) - var(--start)) * var(--timeline-scale));
+  min-width: 4px;
+  border-radius: 6px;
+  background: var(--clip, color-mix(in srgb, var(--ink) 22%, var(--panel)));
+  color: var(--clip-ink, var(--ink));
+  touch-action: none;
+  user-select: none;
+}
+[data-slot="timeline-clip"]:not([data-disabled]):hover,
+[data-slot="timeline-clip"][data-dragging] {
+  filter: brightness(1.12);
+}
+[data-slot="timeline-clip"][data-disabled] {
+  opacity: var(--disabled-opacity);
+}
+[data-slot="timeline-clip"] [data-part="whole"] {
+  align-content: center;
+  box-sizing: border-box;
+  height: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-inline: 12px;
+  border-radius: inherit;
+  cursor: grab;
+  white-space: nowrap;
+}
+[data-slot="timeline-clip"][data-disabled] [data-part="whole"] {
+  cursor: default;
+}
+[data-slot="timeline-clip"][data-dragging] [data-part="whole"] {
+  cursor: grabbing;
+}
+[data-slot="timeline-clip"] [data-part="start"],
+[data-slot="timeline-clip"] [data-part="end"] {
+  position: absolute;
+  inset-block: 0;
+  width: min(10px, 34%);
+  border-radius: inherit;
+  cursor: ew-resize;
+}
+[data-slot="timeline-clip"] [data-part="start"] {
+  left: 0;
+}
+[data-slot="timeline-clip"] [data-part="end"] {
+  right: 0;
+}
+[data-slot="timeline-clip"] :is([data-part="start"], [data-part="end"])::after {
+  content: "";
+  position: absolute;
+  inset-block: 8px;
+  left: calc(50% - 1px);
+  width: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.45;
+}
+[data-slot="timeline-clip"] [data-part]:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 0;
+}
+@media (forced-colors: active) {
+  [data-slot="timeline-clip"] {
+    border: 1px solid;
+  }
+  [data-slot="timeline-playhead"],
+  [data-slot="timeline-line"] {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}
+@media (pointer: coarse) {
+  [data-slot="timeline"] {
+    --timeline-track: 44px;
+  }
+  [data-slot="timeline-ruler"] {
+    height: 44px;
+  }
+  [data-slot="timeline-clip"] :is([data-part="start"], [data-part="end"]) {
+    width: min(20px, 34%);
+  }
+  [data-slot="timeline-clip"] [data-part="whole"] {
+    padding-inline: 22px;
+  }
+}

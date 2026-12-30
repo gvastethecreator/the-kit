@@ -1,0 +1,75 @@
+/* The text and its field share place, size and letter: nothing moves when it opens. */
+[data-slot="inline-edit"] {
+  display: inline-grid;
+  /* Its margins take from a parent that is as wide as the text. */
+  max-width: calc(100% + 12px);
+  margin-inline: -6px;
+  border-radius: 6px;
+  color: inherit;
+  transition: background-color var(--motion-fast);
+}
+[data-slot="inline-edit"][data-multiline] {
+  display: grid;
+}
+[data-slot="inline-edit"]:hover:not(:has(:disabled)),
+[data-slot="inline-edit"][data-editing] {
+  background: var(--well);
+}
+[data-slot="inline-edit"] > * {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 24px;
+  margin: 0;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+}
+[data-slot="inline-edit"]:not([data-multiline]) > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+[data-slot="inline-edit"][data-multiline] > * {
+  width: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+[data-slot="inline-edit-text"] {
+  cursor: text;
+}
+[data-slot="inline-edit-text"][data-empty],
+[data-slot="inline-edit-field"]::placeholder {
+  color: var(--muted);
+}
+[data-slot="inline-edit-text"]:disabled {
+  cursor: default;
+}
+[data-slot="inline-edit-size"] {
+  min-width: 4ch !important;
+  visibility: hidden;
+}
+input[data-slot="inline-edit-field"] {
+  width: 100%;
+}
+textarea[data-slot="inline-edit-field"] {
+  field-sizing: content;
+  resize: none;
+}
+[data-slot="inline-edit"] > :focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 0;
+}
+@media (pointer: coarse) {
+  [data-slot="inline-edit"] > * {
+    min-height: 44px;
+  }
+  [data-slot="inline-edit"]:not([data-multiline]) > * {
+    align-content: center;
+  }
+}
