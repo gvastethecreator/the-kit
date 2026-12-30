@@ -81,7 +81,7 @@ export function NumberField({
       data-disabled={disabled || undefined}
       className={className}
     >
-      {label != null && (
+      {label !== null && label !== undefined && (
         <label
           data-slot="number-field-label"
           htmlFor={inputId}

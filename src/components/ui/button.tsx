@@ -89,6 +89,7 @@ export function Button({
       return () => clearTimeout(id);
     }
     last.current = status;
+    return undefined;
   }, [status, label]);
   return (
     <Comp

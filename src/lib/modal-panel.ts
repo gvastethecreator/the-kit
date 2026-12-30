@@ -45,7 +45,8 @@ function trackModalScrim(node: HTMLElement) {
 export function useModalScrim(modal: boolean) {
   return React.useCallback(
     (node: HTMLElement | null) => {
-      if (node && modal) return trackModalScrim(node);
+      if (!node || !modal) return;
+      return trackModalScrim(node);
     },
     [modal],
   );

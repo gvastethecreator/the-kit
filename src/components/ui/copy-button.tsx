@@ -80,7 +80,7 @@ export function CopyButton({
     <Button
       {...props}
       variant={variant}
-      size={size ?? (children == null ? "icon" : "default")}
+      size={size ?? (children === null || children === undefined ? "icon" : "default")}
       data-copy={state}
       onClick={(event) => {
         onClick?.(event);
@@ -96,7 +96,7 @@ export function CopyButton({
         <Check data-on={state === "copied" || undefined} />
         <X data-on={state === "error" || undefined} />
       </span>
-      {children != null && (
+      {children !== null && children !== undefined && (
         <span data-slot="copy-button-text">
           <span data-on={state !== "copied" || undefined}>{children}</span>
           <span aria-hidden="true" data-on={state === "copied" || undefined}>

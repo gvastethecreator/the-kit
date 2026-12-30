@@ -8,7 +8,8 @@ export function useInlineDirectionChange(
   const change = useLatest(onChange);
   React.useLayoutEffect(() => {
     const element = ref.current;
-    if (enabled && element) return observeInlineDirection(element, (rtl) => change.current(rtl));
+    if (!enabled || !element) return;
+    return observeInlineDirection(element, (rtl) => change.current(rtl));
   }, [ref, enabled, change]);
 }
 export function useInlineRtl(

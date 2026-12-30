@@ -180,7 +180,7 @@ export function FileDrop({
       />
       {icon}
       <span data-slot="file-drop-label">{children}</span>
-      {hint != null && <span data-slot="file-drop-hint">{hint}</span>}
+      {hint !== null && hint !== undefined && <span data-slot="file-drop-hint">{hint}</span>}
     </label>
   );
 }
