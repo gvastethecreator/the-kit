@@ -13,9 +13,12 @@ const ui = "src/components/ui/";
 const versions = {
   "@ui-sdk/core": "0.1.0-beta.26",
   "@ui-sdk/react": "0.1.0-beta.26",
+  animejs: "5.1.0",
   "class-variance-authority": "0.7.1",
   clsx: "2.1.1",
+  gsap: "3.15.1",
   "lucide-react": "1.97.0",
+  motion: "15.0.4",
   "tailwind-merge": "3.7.3",
 };
 
@@ -43,9 +46,7 @@ const names = [...read("COMPONENTS.md").matchAll(/^\| ([a-z][a-z-]*) +\|/gm)].ma
 const pieces = new Map(names.map((name) => [`${ui}${name}.tsx`, name]));
 
 /** Every file a piece needs, the packages those files use and the other pieces it installs as entries of their own. */
-function closure(name) {
-  const own = `${ui}${name}.tsx`;
-  const links = new Set([theme]);
+function closure(own, links = new Set()) {
   const files = new Set();
   const packages = new Set();
   const visit = (path) => {
@@ -112,7 +113,7 @@ const items = new Map([
   ],
 ]);
 for (const name of names) {
-  const { files, packages, links } = closure(name);
+  const { files, packages, links } = closure(`${ui}${name}.tsx`, new Set([theme]));
   items.set(
     name,
     item(
@@ -120,6 +121,23 @@ for (const name of names) {
       name,
       packages,
       links.map((other) => `${site}${other}.json`),
+      files.map((path) => file(path)),
+    ),
+  );
+}
+
+// The libraries that can move a piece with an animationEngine. Each brings its package.
+const engines = "src/lib/animation/engines/";
+for (const engine of readdirSync(join(root, engines)).map((path) => path.replace(/\.ts$/, ""))) {
+  const { files, packages } = closure(`${engines}${engine}.ts`);
+  const name = `animation-engine-${engine}`;
+  items.set(
+    name,
+    item(
+      "registry:lib",
+      name,
+      packages,
+      [],
       files.map((path) => file(path)),
     ),
   );

@@ -5,8 +5,10 @@ import { NumberField } from "@/components/ui/number-field";
 import { useLatest } from "@/hooks/use-latest";
 import { useRafCallback } from "@/hooks/use-raf-callback";
 import { useWheelRun } from "@/hooks/use-wheel-run";
+import { useAnimationPlayer, type AnimationEngine } from "@/lib/animation/engine";
 import { useMotion } from "@/lib/animation/runtime";
 import type { MotionPreference } from "@/lib/animation/motion";
+import { useProvidedControlSkin, type ControlSkin } from "@/lib/control-skin";
 import {
   FINE_DRAG_FACTOR,
   applyDetent,
@@ -39,7 +41,7 @@ export type XYPadSize = "sm" | "md" | "lg";
  * `instrument` has a surface and a puck to choose. `hardware` is a rubber slab with a ring over an LED, `neon` a lit
  * outline, `flat` a solid face and `minimal` a hairline frame with a dot.
  */
-export type XYPadSkin = "instrument" | "hardware" | "neon" | "flat" | "minimal";
+export type XYPadSkin = ControlSkin;
 
 /**
  * Glass over a light (`backlit`), a printed panel (`etched`), a matrix that lights under the finger (`led`), a vector
@@ -142,6 +144,8 @@ export interface XYPadProps extends Omit<React.ComponentProps<"div">, "defaultVa
   name?: string;
   form?: string;
   motion?: MotionPreference;
+  /** What moves the handle, its lights and its trail: `gsap` for one. The nearest `AnimationProvider` by default. */
+  animationEngine?: AnimationEngine;
   /** For the square. It wins over `size`. */
   areaClassName?: string;
   /** For the handle. A background replaces its face. */
@@ -189,6 +193,21 @@ const PAST = 0.4;
 /** A damped spring, 4% over. The same one is in the style sheet. */
 const SPRING =
   "linear(0, 0.0244, 0.087, 0.1738, 0.274, 0.3791, 0.4828, 0.5807, 0.6699, 0.7489, 0.8168, 0.8736, 0.92, 0.9567, 0.9848, 1.0055, 1.02, 1.0292, 1.0344, 1.0364, 1.0361, 1.0341, 1.031, 1.0272, 1.0232, 1.0191, 1.0153, 1.0117, 1.0085, 1.0058, 1.0034, 1.0015, 1)";
+/** What lights up or gives under a finger. The style sheet fades the same ones. */
+const LIGHTS = [
+  "led-light",
+  "wash",
+  "plugin-light",
+  "crosshair-clip",
+  "tags",
+  "halo-light",
+  "handle-face",
+  "handle-cast",
+  "handle-sheen",
+  "handle-shade",
+]
+  .map((name) => `[data-slot="xy-pad-${name}"]`)
+  .join(",");
 /** A press on one of these alone must not bring the focus ring. */
 const MODIFIERS = new Set(["Shift", "Control", "Alt", "Meta"]);
 
@@ -302,7 +321,7 @@ export function XYPad({
   xAxis,
   yAxis,
   label,
-  skin = "instrument",
+  skin: ownSkin,
   surfaceStyle = "backlit",
   puckStyle,
   material,
@@ -328,6 +347,7 @@ export function XYPad({
   name,
   form,
   motion: preference,
+  animationEngine,
   areaClassName,
   handleClassName,
   style,
@@ -362,12 +382,16 @@ export function XYPad({
   const byHand = React.useRef(false);
   const lastAxis = React.useRef<"x" | "y">("x");
   const drag = React.useRef<Drag | null>(null);
+  /** How far past an edge the last drag left it. */
+  const pulled = React.useRef({ x: 0, y: 0 });
   const area = React.useRef<HTMLDivElement>(null);
   const face = React.useRef<HTMLSpanElement>(null);
   const dots = React.useRef<HTMLSpanElement>(null);
   const labelId = React.useId();
 
+  const skin = useProvidedControlSkin(ownSkin) ?? "instrument";
   const { motion, motionStyle } = useMotion(preference);
+  const player = useAnimationPlayer(animationEngine);
   const still = motion.config.reducedMotion;
   const surface = skin === "instrument" ? surfaceStyle : undefined;
   const puck = surface && (puckStyle ?? SURFACES[surface].puck);
@@ -381,18 +405,26 @@ export function XYPad({
   const at = { x: x.ratio(value.x), y: y.ratio(value.y) };
   const text = { x: x.format(value.x), y: y.format(value.y) };
 
+  /** A sign that starts again each time. */
+  const cue = (
+    element: HTMLElement,
+    values: Record<string, readonly [string, string]>,
+    time: number,
+    ease: string,
+  ) => {
+    for (const property in values) player.stop(element, property);
+    player.play(element, values, { duration: motion.scaleDuration(time), ease });
+  };
   /** The light of a detent, when a value lands on it. */
   const hitDetent = (axis: "x" | "y", to: number) => {
     const detent = axes[axis].detents.find((each) => each.value === to);
     if (!detent) return;
     onDetentHit?.(axis, detent);
     if (still) return;
-    area.current
-      ?.querySelector(`[data-slot="xy-pad-detent"][data-axis="${axis}"][data-value="${to}"] > span`)
-      ?.animate(
-        { opacity: [1, 0], scale: [1.5, 1] },
-        { duration: motion.scaleDuration(260), easing: motion.easeCss },
-      );
+    const light = area.current?.querySelector<HTMLElement>(
+      `[data-slot="xy-pad-detent"][data-axis="${axis}"][data-value="${to}"] > span`,
+    );
+    if (light) cue(light, { opacity: ["1", "0"], scale: ["1.5", "1"] }, 260, motion.easeCss);
   };
   /** The handle gives when an axis gets to an end, or when a key pushes against it. */
   const hitLimit = (from: XYValue, to: XYValue, pushed = false) => {
@@ -401,12 +433,7 @@ export function XYPad({
       const { min, max } = axes[axis];
       const edge = to[axis] >= max ? "max" : to[axis] <= min ? "min" : null;
       if (!edge || (from[axis] === to[axis] && !pushed)) continue;
-      if (!still) {
-        face.current?.animate(
-          { scale: [0.94, 1] },
-          { duration: motion.scaleDuration(280), easing: SPRING },
-        );
-      }
+      if (!still && face.current) cue(face.current, { scale: ["0.94", "1"] }, 280, SPRING);
       onLimitHit?.(axis, edge);
       return;
     }
@@ -511,8 +538,10 @@ export function XYPad({
     now.clientX = event.clientX;
     now.clientY = event.clientY;
     if (!still && limitFeedback) {
-      event.currentTarget.style.setProperty("--xy-past-x", `${stretch(now.x.past, now.width)}px`);
-      event.currentTarget.style.setProperty("--xy-past-y", `${-stretch(now.y.past, now.height)}px`);
+      const past = { x: stretch(now.x.past, now.width), y: -stretch(now.y.past, now.height) };
+      event.currentTarget.style.setProperty("--xy-past-x", `${past.x}px`);
+      event.currentTarget.style.setProperty("--xy-past-y", `${past.y}px`);
+      pulled.current = past;
     }
     const { next, detents } = read(now);
     if (same(next, now.last)) return;
@@ -647,6 +676,70 @@ export function XYPad({
     pad.style.setProperty("--xy-tag-from", `${top > height - 24 ? tag.offsetWidth + 8 : 4}px`);
   }, [at.x, at.y, axisLabels, surface, text.x, text.y]);
 
+  // With an engine of its own, the style sheet moves nothing: the handle goes from where it was, and each light from
+  // what it showed.
+  const settled = React.useRef(at);
+  React.useLayoutEffect(() => {
+    const before = settled.current;
+    settled.current = { x: at.x, y: at.y };
+    const pad = area.current!;
+    if (player.engine === "css") return;
+    const { x: pastX, y: pastY } = pulled.current;
+    const ways = {
+      "--xy-x": [before.x, at.x, ""],
+      "--xy-y": [1 - before.y, 1 - at.y, ""],
+      "--xy-past-x": [pastX, 0, "px"],
+      "--xy-past-y": [pastY, 0, "px"],
+    } as const;
+    for (const [property, [from, to, unit]] of Object.entries(ways)) {
+      if (dragging || still) player.stop(pad, property);
+      else if (from !== to) {
+        const spring = { duration: motion.scaleDuration(280), ease: SPRING };
+        player.play(pad, { [property]: [from + unit, to + unit] }, spring);
+      }
+    }
+    if (!dragging) pulled.current = { x: 0, y: 0 };
+  }, [at.x, at.y, dragging, still, player, motion]);
+  const shown = React.useRef(new WeakMap<Element, { opacity: string; transform: string }>());
+  React.useLayoutEffect(() => {
+    if (player.engine === "css") return;
+    const time = motion.scaleDuration(dragging ? 120 : hovered || focused ? 180 : 220);
+    for (const layer of area.current!.querySelectorAll<HTMLElement>(LIGHTS)) {
+      const before = shown.current.get(layer);
+      const from = {
+        opacity: player.stop(layer, "opacity") ?? before?.opacity,
+        transform: player.stop(layer, "transform") ?? before?.transform,
+      };
+      const { opacity, transform } = getComputedStyle(layer);
+      const to = {
+        opacity,
+        transform: transform === "none" ? "matrix(1, 0, 0, 1, 0, 0)" : transform,
+      };
+      shown.current.set(layer, to);
+      for (const property of ["opacity", "transform"] as const) {
+        const start = from[property];
+        if (still || start === undefined || start === to[property]) continue;
+        player.play(
+          layer,
+          { [property]: [start, to[property]] },
+          { duration: time, ease: motion.easeCss },
+        );
+      }
+    }
+  }, [
+    hovered,
+    dragging,
+    focused,
+    interactive,
+    still,
+    player,
+    motion,
+    skin,
+    surface,
+    puck,
+    crosshair,
+  ]);
+
   // Dot n is where the handle was n steps of time ago, at any refresh rate. A still finger gathers them under it.
   const place = useLatest(at);
   React.useEffect(() => {
@@ -669,6 +762,7 @@ export function XYPad({
       return ((clamp(Math.floor((where / side) * count), 0, count - 1) + 0.5) * side) / count;
     };
     for (const dot of trailing) {
+      player.stop(dot, "opacity");
       dot.style.transition = "none";
       dot.style.opacity = "0";
     }
@@ -714,11 +808,15 @@ export function XYPad({
     return () => {
       cancelAnimationFrame(frame);
       for (const dot of trailing) {
-        dot.style.transition = `opacity ${fade}ms var(--motion-ease)`;
+        const from = dot.style.opacity;
+        const own = player.engine !== "css";
+        dot.style.transition = own ? "none" : `opacity ${fade}ms var(--motion-ease)`;
         dot.style.opacity = "0";
+        if (own)
+          player.play(dot, { opacity: [from, "0"] }, { duration: fade, ease: motion.easeCss });
       }
     };
-  }, [dragging, trailCount, surface, place]);
+  }, [dragging, trailCount, surface, place, player, motion]);
 
   const divisions = Math.max(0, Math.floor(grid));
   const lines = Array.from({ length: Math.max(0, divisions - 1) }, (_, i) => (i + 1) / divisions);
@@ -777,6 +875,7 @@ export function XYPad({
       {...props}
       data-slot="xy-pad"
       data-skin={skin}
+      data-animation-engine={player.engine === "css" ? undefined : player.engine}
       data-surface={surface}
       data-puck={puck}
       data-material={cap ? material : undefined}

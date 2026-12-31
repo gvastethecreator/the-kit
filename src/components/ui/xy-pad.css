@@ -124,8 +124,8 @@
     --xy-past-x var(--_travel),
     --xy-past-y var(--_travel);
 }
-/* In a hand it is where the finger is. */
-[data-slot="xy-pad"][data-dragging] [data-slot="xy-pad-area"] {
+/* In a hand it is where the finger is. Another engine moves it from the component. */
+[data-slot="xy-pad"]:is([data-dragging], [data-animation-engine]) [data-slot="xy-pad-area"] {
   transition: none;
 }
 [data-slot="xy-pad"][data-state="ready"] [data-slot="xy-pad-area"] {
@@ -640,6 +640,21 @@
     transition:
       opacity var(--_fade),
       transform var(--_fade);
+  }
+  [data-slot="xy-pad"][data-animation-engine]
+    :is(
+      [data-slot="xy-pad-led-light"],
+      [data-slot="xy-pad-wash"],
+      [data-slot="xy-pad-plugin-light"],
+      [data-slot="xy-pad-crosshair-clip"],
+      [data-slot="xy-pad-tags"],
+      [data-slot="xy-pad-halo-light"],
+      [data-slot="xy-pad-handle-face"],
+      [data-slot="xy-pad-handle-cast"],
+      [data-slot="xy-pad-handle-sheen"],
+      [data-slot="xy-pad-handle-shade"]
+    ) {
+    transition: none;
   }
 
   [data-slot="xy-pad"] {

@@ -102,3 +102,16 @@ Replace button in the install URL with a name from the first column. Import from
 - ButtonGroup, ToggleGroup: what they get reaches every item. `attached={false}` sets the items apart. `required` keeps one toggle on.
 - Switch: `appearance` makes it a `lever`, a `rocker`, a `slide` or a `key`. `indicator` and `led` add a light.
 - Slider: `capStyle` picks the handle of `instrument`, with its `material`. `marks`, `detents`, `quantize`, `origin`, `returnTo`, `modulation`, `pickup` and `wheel` work with every skin. `appearance="panel"` puts `label` and the value inside.
+
+## Movement
+
+XYPad moves with CSS. Set its `animationEngine` to `waapi`, `gsap`, `motion` or `animejs` to move it with the library that your app already uses. The curve and the time are the same. For a library, add `animation-engine-gsap`, `animation-engine-motion` or `animation-engine-animejs`, and give it once to the app:
+
+```tsx
+import { AnimationProvider } from "@/lib/animation/engine";
+import { gsapEngine } from "@/lib/animation/engines/gsap";
+
+<AnimationProvider engine="gsap" engines={[gsapEngine]}>
+```
+
+It loads on the first touch or when the page is idle. CSS moves everything until then.
