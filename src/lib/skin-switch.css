@@ -91,6 +91,9 @@
   --_cap-line: var(--control-edge);
   --_cap-shadow: none;
 }
+.tk-throw[aria-invalid="true"][data-skin] {
+  --_line: var(--destructive);
+}
 
 /* On. The light of the track says it, or the lamp does. */
 .tk-throw[data-variant="outline"] {
@@ -236,6 +239,26 @@
     inset 0 0 0 1px var(--hardware-edge),
     var(--_cap-shadow);
 }
+/* With no relief, the part that moves is a full shape. */
+.tk-throw[data-skin="minimal"][data-appearance]:not([data-appearance="rocker"])
+  [data-slot="switch-part"] {
+  background: color-mix(in oklab, var(--ink) 72%, var(--paper));
+  box-shadow: none;
+}
+.tk-throw[data-skin="minimal"][data-appearance][aria-checked="true"]:not([data-appearance="rocker"])
+  [data-slot="switch-part"] {
+  background: var(--signal);
+}
+.tk-throw:is([data-skin="flat"], [data-skin="minimal"])[data-appearance="rocker"]
+  [data-slot="switch-part"] {
+  box-shadow: inset 0 0 0 1px var(--control-edge);
+}
+.tk-throw[data-skin="flat"][data-appearance]:not([data-appearance="rocker"])
+  [data-slot="switch-part"] {
+  background: var(--knob-rest);
+  box-shadow: 0 1px 2px #0005;
+  color: #161616;
+}
 .tk-throw[data-skin="neon"][data-appearance] [data-slot="switch-part"] {
   box-shadow:
     inset 0 0 0 1px var(--signal),
@@ -362,6 +385,37 @@
   background: #000000b3;
   box-shadow: 0 1px 0 #ffffff73;
 }
+.tk-throw[data-skin="neon"][data-appearance="key"] [data-slot="switch-mark"]:empty {
+  background: var(--signal);
+  box-shadow: 0 0 6px var(--signal-glow);
+}
+.tk-throw[data-skin="neon"][data-appearance="lever"] [data-slot="switch-well"]::before {
+  background: color-mix(in oklab, var(--signal) 34%, transparent);
+}
+/* The knob of the-kit is light in both themes, and its marks are dark. */
+.tk-throw[data-skin="flat"]:is([data-appearance="lever"], [data-appearance="key"])
+  [data-slot="switch-mark"]:empty {
+  background: #161616b3;
+  box-shadow: none;
+}
+.tk-throw[data-skin="flat"][data-appearance="slide"] [data-slot="switch-mark"]:empty {
+  background: repeating-linear-gradient(90deg, #16161699 0 1px, transparent 1px 2px);
+}
+.tk-throw[data-skin="minimal"][data-appearance] [data-slot="switch-mark"]:empty {
+  box-shadow: none;
+}
+.tk-throw[data-skin="minimal"][data-appearance="key"] [data-slot="switch-mark"]:empty {
+  background: var(--paper);
+}
+.tk-throw[data-skin="minimal"][data-appearance="slide"] [data-slot="switch-mark"]:empty {
+  background: repeating-linear-gradient(90deg, var(--paper) 0 1px, transparent 1px 2px);
+}
+.tk-throw[data-skin="minimal"][data-appearance="lever"] [data-slot="switch-mark"]:empty {
+  background: var(--paper);
+}
+.tk-throw[data-skin="minimal"][data-appearance="lever"] [data-slot="switch-well"]::before {
+  background: color-mix(in oklab, var(--ink) 26%, transparent);
+}
 
 /* On hardware the lamp says it alone. */
 .tk-throw[data-skin="hardware"]:not(
@@ -413,6 +467,11 @@
 }
 [data-slot="switch-led"][data-place="track"][data-small] {
   --_d: 6px;
+}
+/* The one the handle covers does not show through it. */
+[aria-checked="true"] > [data-slot="switch-led"][data-place="track"][data-kind="off"],
+:not([aria-checked="true"]) > [data-slot="switch-led"][data-place="track"][data-kind="on"] {
+  opacity: 0;
 }
 /* On a lit track it takes the ink of the track. */
 [data-variant="default"]:not([data-indicator="led"])
