@@ -228,12 +228,18 @@ export type SkinSliderProps<V extends Value = Value> = SkinSliderOptions<V> &
 export function SkinSlider<V extends Value = Value>({
   skin,
   appearance = "default",
-  trackVariant = skin === "minimal" ? "rail" : "solid",
-  segmentCount = 12,
-  trackSize = skin === "minimal" || skin === "neon" || skin === "hardware" ? "sm" : undefined,
+  trackSize: givenSize,
   fillThickness,
+  // A rail is a line. A size that is asked for needs a body.
+  trackVariant = skin === "minimal" &&
+  appearance !== "panel" &&
+  givenSize === undefined &&
+  fillThickness === undefined
+    ? "rail"
+    : "solid",
+  segmentCount = 12,
   thumbVariant,
-  capStyle = "sculpted",
+  capStyle: givenCap,
   material,
   capColor,
   highlight,
@@ -280,7 +286,7 @@ export function SkinSlider<V extends Value = Value>({
   largeStep = step * 10,
   minStepsBetweenThumbs = 0,
   orientation = "horizontal",
-  thumbAlignment = skin === "flat" ? "center" : "edge",
+  thumbAlignment = skin === "flat" && appearance !== "panel" ? "center" : "edge",
   disabled = false,
   readOnly = false,
   format,
@@ -297,6 +303,15 @@ export function SkinSlider<V extends Value = Value>({
 }: SkinSliderProps<V>) {
   const vertical = orientation === "vertical";
   const panel = appearance === "panel";
+  const trackSize =
+    givenSize ?? (skin === "minimal" || skin === "neon" || skin === "hardware" ? "sm" : undefined);
+  const capStyle = givenCap ?? "sculpted";
+  // The handle of a console is there in every skin for the one who asks for it.
+  const shaped = [capColor, material, highlight, capWidth, capLength].some(
+    (option) => option !== undefined && option !== "default" && option !== "theme",
+  );
+  const handle: ControlSkin =
+    givenCap !== undefined || (shaped && skin !== "hardware") ? "instrument" : skin;
   const still = readOnly || locked || loading;
   const off = disabled || loading;
   const { motion: timing, motionStyle } = useMotion(motion);
@@ -520,19 +535,29 @@ export function SkinSlider<V extends Value = Value>({
       if (hand > valueToRatio(from[index]!, min, max)) index = away.lastIndexOf(away[index]!);
     }
     const there = valueToRatio(from[index]!, min, max);
-    const loose = grabbed < 0 && pickup !== "jump";
+    // A handle still on its way to its value is caught where it is seen, like a press on the rail.
+    let taken = grabbed >= 0;
+    if (taken) {
+      const seen = thumbs.current[index]!.getBoundingClientRect();
+      const center = at({
+        clientX: seen.left + seen.width / 2,
+        clientY: seen.top + seen.height / 2,
+      });
+      taken = Math.abs(center - there) * length <= (vertical ? seen.height : seen.width) / 2;
+    }
+    const loose = !taken && pickup !== "jump";
     press.current = {
       pointer: event.pointerId,
       index,
       from,
       length,
       at,
-      offset: grabbed < 0 ? 0 : hand - there,
+      offset: taken ? hand - there : 0,
       hand,
       ratio: pickup === "catch" ? hand : there,
       side: pickup === "catch" && Math.abs(hand - there) > 0.005 ? Math.sign(hand - there) : 0,
       loose,
-      reason: grabbed < 0 && !loose ? "track-press" : "drag",
+      reason: !taken && !loose ? "track-press" : "drag",
     };
     notches.finish();
     setSpringing(false);
@@ -720,7 +745,8 @@ export function SkinSlider<V extends Value = Value>({
       {...(props as object)}
       data-slot="slider"
       data-skin={skin}
-      data-machined={skin === "flat" ? undefined : ""}
+      data-machined={skin === "flat" && handle === "flat" ? undefined : ""}
+      data-handle={handle}
       data-cap-style={capStyle}
       data-material={material === "theme" ? undefined : material}
       data-cap-color={capColor === "default" ? undefined : capColor}
@@ -917,22 +943,35 @@ export function SkinSlider<V extends Value = Value>({
       data-held={held === null ? undefined : ""}
       aria-busy={loading || undefined}
       className={typeof className === "function" ? undefined : className}
-      style={{ ...motionStyle, ...(typeof style === "function" ? undefined : style) }}
+      data-orientation={orientation}
+      style={
+        {
+          ...motionStyle,
+          "--slider-at": percent(values.at(-1)!) / 100,
+          "--slider-near": percent(values.at(-1)!) > 75 ? 1 : 0,
+          "--slider-label": typeof label === "string" ? label.length : 0,
+          "--slider-value": showValue === false ? 0 : formatted.length,
+          ...(typeof style === "function" ? undefined : style),
+        } as React.CSSProperties
+      }
     >
       <div data-slot="slider-panel-visual">
         {slider}
         {count > 0 && (
           <span aria-hidden="true" data-slot="slider-panel-ticks">
-            {Array.from({ length: Math.min(9, count) }, (_, index) => (
-              <span
-                key={index}
-                style={
-                  vertical
-                    ? { bottom: `${((index + 1) / (Math.min(9, count) + 1)) * 100}%` }
-                    : { insetInlineStart: `${((index + 1) / (Math.min(9, count) + 1)) * 100}%` }
-                }
-              />
-            ))}
+            {Array.from({ length: Math.min(9, count) }, (_, index) => {
+              const at = (index + 1) / (Math.min(9, count) + 1);
+              return (
+                <span
+                  key={index}
+                  style={
+                    vertical
+                      ? { bottom: `${at * 100}%` }
+                      : ({ insetInlineStart: `${at * 100}%`, "--_x": at } as React.CSSProperties)
+                  }
+                />
+              );
+            })}
           </span>
         )}
         {label != null && (
