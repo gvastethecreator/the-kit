@@ -5,6 +5,8 @@ import * as React from "react";
 import { Slot } from "@/components/ui/slot";
 import { cn } from "@/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
+import type { AnimationEngine } from "@/lib/animation/engine";
+import { useEngineTransitions } from "@/lib/animation/engine-transitions";
 import type { MotionPreference } from "@/lib/animation/motion";
 import { useMotion } from "@/lib/animation/runtime";
 import { withMotionStyle } from "@/lib/animation/motion-style";
@@ -51,6 +53,8 @@ export type ButtonProps = Omit<React.ComponentProps<"button">, "color"> &
     asChild?: boolean;
     faceClassName?: string;
     motion?: MotionPreference;
+    /** What moves it: `gsap` for one. The nearest `AnimationProvider` by default. */
+    animationEngine?: AnimationEngine;
     status?: ButtonStatus;
     pendingLabel?: React.ReactNode;
     successLabel?: React.ReactNode;
@@ -77,6 +81,7 @@ export const ButtonGroupContext = React.createContext<
     | "lens"
     | "tone"
     | "motion"
+    | "animationEngine"
   >
 >({});
 export function Button(all: ButtonProps) {
@@ -84,6 +89,7 @@ export function Button(all: ButtonProps) {
     variant: groupVariant,
     size: groupSize,
     motion: groupMotion,
+    animationEngine: groupEngine,
     ...shared
   } = React.useContext(ButtonGroupContext);
   const [own, plain] = takeKey(all);
@@ -95,6 +101,7 @@ export function Button(all: ButtonProps) {
     asChild = false,
     faceClassName,
     motion,
+    animationEngine = groupEngine,
     status = "idle",
     pendingLabel,
     successLabel,
@@ -106,6 +113,7 @@ export function Button(all: ButtonProps) {
     onClick,
     style,
     disabled,
+    ref,
     ...props
   } = plain;
   const variant = ownVariant ?? groupVariant ?? "default";
@@ -121,6 +129,7 @@ export function Button(all: ButtonProps) {
   const label = status === "idle" ? null : labels[status];
   const nameId = React.useId();
   const { motion: timing, motionStyle } = useMotion(motion ?? groupMotion);
+  const { root, drive } = useEngineTransitions(animationEngine, ref);
   const last = React.useRef(status);
   React.useEffect(() => {
     if (status !== last.current && status !== "idle") {
@@ -162,6 +171,7 @@ export function Button(all: ButtonProps) {
       {...props}
       {...handlers}
       {...key?.attributes}
+      {...root}
       // A status without words keeps the name of the button.
       aria-labelledby={
         stacked && status !== "idle" && !label && !named ? nameId : props["aria-labelledby"]
@@ -201,7 +211,11 @@ export function Button(all: ButtonProps) {
           {key && !key.cap ? <KeyLayers wall={key.wall} led={led} /> : <KeyWash led={led} />}
           {key && stacked && <span aria-hidden="true" data-slot="button-status-ring" />}
           {(feedback === "ripple" || feedback === "sheen" || feedback === "glow") && (
-            <KeyFeedbackLayer feedback={feedback} still={timing.config.reducedMotion} />
+            <KeyFeedbackLayer
+              feedback={feedback}
+              still={timing.config.reducedMotion}
+              drive={drive}
+            />
           )}
           <span data-slot="key-content" className={faceClassName}>
             {led && <KeyLamp led={led} />}

@@ -2,6 +2,8 @@
 import "./toggle.css";
 import * as React from "react";
 import { Toggle as Root, type ToggleState } from "@ui-sdk/react/toggle";
+import type { AnimationEngine } from "@/lib/animation/engine";
+import { useEngineTransitions } from "@/lib/animation/engine-transitions";
 import type { MotionPreference } from "@/lib/animation/motion";
 import { withMotionStyle } from "@/lib/animation/motion-style";
 import { useMotion } from "@/lib/animation/runtime";
@@ -27,6 +29,8 @@ export type ToggleOptions = Omit<KeyOptions, "color"> & {
   /** Pixels, for `bar`. */
   barThickness?: number;
   motion?: MotionPreference;
+  /** What moves it: `gsap` for one. The nearest `AnimationProvider` by default. */
+  animationEngine?: AnimationEngine;
 };
 export type ToggleProps = Omit<React.ComponentProps<typeof Root>, "color"> &
   ToggleOptions & {
@@ -55,6 +59,8 @@ export function Toggle(all: ToggleProps) {
     indicator = group.indicator,
     barThickness = group.barThickness,
     motion = group.motion,
+    animationEngine = group.animationEngine,
+    ref,
     shape = layout === "icons" ? "square" : undefined,
     leading,
     pressedLeading,
@@ -69,6 +75,7 @@ export function Toggle(all: ToggleProps) {
   const options: KeyOptions = { ...passed, ...own };
   const skin = useControlSkin(options.skin);
   const { motionStyle } = useMotion(motion);
+  const { root } = useEngineTransitions(animationEngine, ref);
   const drawn = useKey({ ...options, variant });
   // In the well of a group only a real switch keeps its body.
   const key = segment && !drawn?.cap ? null : drawn;
@@ -103,6 +110,7 @@ export function Toggle(all: ToggleProps) {
     return (
       <Root
         {...props}
+        {...root}
         {...(all.variant || group.variant || size || says || shape || layout ? look : undefined)}
         data-segment={segment && skin !== "flat" ? "" : undefined}
         className={className}
@@ -127,6 +135,7 @@ export function Toggle(all: ToggleProps) {
   return (
     <Root
       {...props}
+      {...root}
       {...key.attributes}
       {...look}
       data-radius={options.radius}

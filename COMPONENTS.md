@@ -105,7 +105,7 @@ Replace button in the install URL with a name from the first column. Import from
 
 ## Movement
 
-XYPad moves with CSS. Set its `animationEngine` to `waapi`, `gsap`, `motion` or `animejs` to move it with the library that your app already uses. The curve and the time are the same. For a library, add `animation-engine-gsap`, `animation-engine-motion` or `animation-engine-animejs`, and give it once to the app:
+The pieces move with CSS. Button, ButtonGroup, Slider, Switch, Toggle, ToggleGroup and XYPad have an `animationEngine`: set it to `waapi`, `gsap`, `motion` or `animejs` to move them with the library that your app already uses. The curve and the time are the same. For a library, add `animation-engine-gsap`, `animation-engine-motion` or `animation-engine-animejs`, and give it once to the app:
 
 ```tsx
 import { AnimationProvider } from "@/lib/animation/engine";

@@ -3,6 +3,8 @@ import "./button-group.css";
 import * as React from "react";
 import { ButtonGroupContext, type ButtonProps } from "@/components/ui/button";
 import { Slot } from "@/components/ui/slot";
+import type { AnimationEngine } from "@/lib/animation/engine";
+import { useEngineTransitions } from "@/lib/animation/engine-transitions";
 import type { MotionPreference } from "@/lib/animation/motion";
 import { withMotionStyle } from "@/lib/animation/motion-style";
 import { useMotion } from "@/lib/animation/runtime";
@@ -28,6 +30,8 @@ export type ButtonGroupProps = React.ComponentProps<"div"> &
     /** `false` sets them apart. */
     attached?: boolean;
     motion?: MotionPreference;
+    /** What moves it and its buttons: `gsap` for one. The nearest `AnimationProvider` by default. */
+    animationEngine?: AnimationEngine;
   };
 const ON =
   ':scope > :is([aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"]))';
@@ -45,6 +49,7 @@ export function ButtonGroup({
   lens,
   tone,
   motion,
+  animationEngine,
   style,
   ref,
   ...props
@@ -56,6 +61,7 @@ export function ButtonGroup({
     skin !== "flat" ||
     [appearance, keyStyle, surface, travel].some((option) => option !== undefined);
   const group = React.useRef<HTMLDivElement>(null);
+  const { root, drive } = useEngineTransitions(animationEngine, useComposedRefs(group, ref));
   const shared = React.useMemo(
     () => ({
       variant,
@@ -69,8 +75,22 @@ export function ButtonGroup({
       lens,
       tone,
       motion,
+      animationEngine,
     }),
-    [variant, size, ownSkin, appearance, keyStyle, surface, travel, light, lens, tone, motion],
+    [
+      variant,
+      size,
+      ownSkin,
+      appearance,
+      keyStyle,
+      surface,
+      travel,
+      light,
+      lens,
+      tone,
+      motion,
+      animationEngine,
+    ],
   );
   // The key that comes on arrives from the side of the one that goes off.
   React.useEffect(() => {
@@ -87,11 +107,13 @@ export function ButtonGroup({
       const side = Math.sign(
         down ? last.offsetTop - next.offsetTop : last.offsetLeft - next.offsetLeft,
       );
-      next.animate(
-        {
-          transform: [`translate${down ? "Y" : "X"}(${side * 3}px) scale(0.96)`, "none"],
-        },
-        { duration: 160, easing: "cubic-bezier(0.34, 1.4, 0.64, 1)" },
+      drive(
+        next.animate(
+          {
+            transform: [`translate${down ? "Y" : "X"}(${side * 3}px) scale(0.96)`, "none"],
+          },
+          { duration: 160, easing: "cubic-bezier(0.34, 1.4, 0.64, 1)" },
+        ),
       );
     });
     observer.observe(box, {
@@ -100,7 +122,7 @@ export function ButtonGroup({
       attributeFilter: ["aria-pressed", "data-pressed", "aria-current"],
     });
     return () => observer.disconnect();
-  }, [keys, still, orientation]);
+  }, [keys, still, orientation, drive]);
   return (
     <ButtonGroupContext.Provider value={shared}>
       <div
@@ -111,7 +133,7 @@ export function ButtonGroup({
         data-size={size}
         data-machined={keys ? "" : undefined}
         {...props}
-        ref={useComposedRefs(group, ref)}
+        {...root}
         style={keys || motion !== undefined ? withMotionStyle(motionStyle, style) : style}
       />
     </ButtonGroupContext.Provider>

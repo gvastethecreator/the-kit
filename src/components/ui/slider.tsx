@@ -8,6 +8,7 @@ import {
   SliderIndicator,
   SliderThumb,
 } from "@ui-sdk/react/slider";
+import { useEngineTransitions } from "@/lib/animation/engine-transitions";
 import { useControlSkin } from "@/lib/control-skin";
 import { SkinSlider, type SkinSliderOptions } from "@/lib/skin-slider";
 export {
@@ -64,10 +65,20 @@ export function Slider<V extends Value = Value>(props: SliderProps<V>) {
   const skin = useControlSkin(props.skin);
   if (!props.children && (skin !== "flat" || OPTIONS.some((name) => props[name] !== undefined)))
     return <SkinSlider<V> {...props} skin={skin} />;
-  const { children, labels, skin: _, ...p } = props;
+  return <PlainSlider<V> {...props} />;
+}
+function PlainSlider<V extends Value>({
+  children,
+  labels,
+  skin: _,
+  animationEngine,
+  ref,
+  ...p
+}: SliderProps<V>) {
+  const { root } = useEngineTransitions(animationEngine, ref);
   const value = p.value ?? p.defaultValue;
   return (
-    <Root {...p}>
+    <Root {...p} {...root}>
       {children ?? (
         <SliderControl>
           <SliderTrack>

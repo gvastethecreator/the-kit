@@ -2,6 +2,7 @@
 import "./toggle-group.css";
 import * as React from "react";
 import { ToggleGroup as Root } from "@ui-sdk/react/toggle";
+import { useEngineTransitions } from "@/lib/animation/engine-transitions";
 import { useMotion } from "@/lib/animation/runtime";
 import { withMotionStyle } from "@/lib/animation/motion-style";
 import { useControlSkin } from "@/lib/control-skin";
@@ -33,6 +34,8 @@ export function ToggleGroup<T extends string = string>(all: ToggleGroupProps<T>)
     indicator,
     barThickness,
     motion,
+    animationEngine,
+    ref,
     keyAppearance = layout ? undefined : (appearance as KeyAppearance | undefined),
     attached = !layout || layout === "segmented",
     required,
@@ -42,6 +45,7 @@ export function ToggleGroup<T extends string = string>(all: ToggleGroupProps<T>)
   } = plain;
   const skin = useControlSkin(key.skin);
   const { motionStyle } = useMotion(motion);
+  const { root } = useEngineTransitions(animationEngine, ref);
   const machined = skin !== "flat";
   const shared = {
     ...key,
@@ -51,6 +55,7 @@ export function ToggleGroup<T extends string = string>(all: ToggleGroupProps<T>)
     indicator,
     barThickness,
     motion,
+    animationEngine,
     segment: attached,
     layout: layout === "cards" || layout === "icons" ? layout : undefined,
   };
@@ -58,6 +63,7 @@ export function ToggleGroup<T extends string = string>(all: ToggleGroupProps<T>)
     <ToggleGroupContext.Provider value={shared}>
       <Root<T>
         {...(props as React.ComponentProps<typeof Root<T>>)}
+        {...root}
         deselectable={deselectable}
         data-machined={machined ? "" : undefined}
         data-skin={machined ? skin : undefined}

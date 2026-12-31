@@ -17,6 +17,8 @@ import {
 import { useLatest } from "@/hooks/use-latest";
 import { useRafCallback } from "@/hooks/use-raf-callback";
 import { useWheelRun } from "@/hooks/use-wheel-run";
+import type { AnimationEngine } from "@/lib/animation/engine";
+import { useEngineTransitions } from "@/lib/animation/engine-transitions";
 import type { MotionPreference } from "@/lib/animation/motion";
 import { withMotionStyle } from "@/lib/animation/motion-style";
 import { useMotion } from "@/lib/animation/runtime";
@@ -134,6 +136,8 @@ export type SkinSliderOptions<V extends Value = Value> = {
   error?: React.ReactNode;
   labels?: string[];
   motion?: MotionPreference;
+  /** What moves it: `gsap` for one. The nearest `AnimationProvider` by default. */
+  animationEngine?: AnimationEngine;
   trackClassName?: string;
   sliderThumbClassName?: string;
   slotProps?: {
@@ -273,6 +277,8 @@ export function SkinSlider<V extends Value = Value>({
   error,
   labels,
   motion,
+  animationEngine,
+  ref,
   trackClassName,
   sliderThumbClassName,
   slotProps,
@@ -316,6 +322,7 @@ export function SkinSlider<V extends Value = Value>({
   const off = disabled || loading;
   const { motion: timing, motionStyle } = useMotion(motion);
   const reduced = timing.config.reducedMotion;
+  const { root, drive } = useEngineTransitions(animationEngine, ref);
 
   const allowed = React.useMemo(() => normalizeQuantize(quantize, min, max), [quantize, min, max]);
   const stops = React.useMemo(() => {
@@ -354,6 +361,7 @@ export function SkinSlider<V extends Value = Value>({
   const track = React.useRef<HTMLDivElement>(null);
   const control = React.useRef<HTMLDivElement>(null);
   const shell = React.useRef<HTMLDivElement>(null);
+  const { root: panelRoot } = useEngineTransitions(animationEngine, shell);
   const thumbs = React.useRef<(HTMLElement | null)[]>([]);
   const press = React.useRef<Press | null>(null);
   const keys = React.useRef<{ from: number[]; thumb: number } | null>(null);
@@ -390,22 +398,26 @@ export function SkinSlider<V extends Value = Value>({
     const thumb = thumbs.current[index];
     if (reduced || !thumb) return;
     const way = (edge === "max" ? 1 : -1) * (vertical ? -1 : 1);
-    thumb.animate(
-      {
-        transform: ["none", vertical ? `translateY(${way * 3}px)` : `translateX(${way * 3}px)`],
-        easing: "ease-out",
-      },
-      { duration: 90, iterations: 2, direction: "alternate" },
+    drive(
+      thumb.animate(
+        {
+          transform: ["none", vertical ? `translateY(${way * 3}px)` : `translateX(${way * 3}px)`],
+          easing: "ease-out",
+        },
+        { duration: 90, iterations: 2, direction: "alternate" },
+      ),
     );
   };
   const flash = (value: number) => {
     const light = track.current?.querySelector(
       `[data-slot="slider-detent"][data-value="${value}"] > span`,
     );
-    if (!reduced)
-      light?.animate(
-        { opacity: [1, 0], scale: ["1.4", "1"] },
-        { duration: 260, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+    if (light && !reduced)
+      drive(
+        light.animate(
+          { opacity: [1, 0], scale: ["1.4", "1"] },
+          { duration: 260, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+        ),
       );
   };
 
@@ -743,6 +755,7 @@ export function SkinSlider<V extends Value = Value>({
   const slider = (
     <Root<V>
       {...(props as object)}
+      {...root}
       data-slot="slider"
       data-skin={skin}
       data-machined={skin === "flat" && handle === "flat" ? undefined : ""}
@@ -932,7 +945,7 @@ export function SkinSlider<V extends Value = Value>({
   if (!panel) return slider;
   return (
     <div
-      ref={shell}
+      {...panelRoot}
       data-slot="slider-panel"
       data-skin={skin}
       data-machined={skin === "flat" ? undefined : ""}

@@ -308,9 +308,12 @@ const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 export function KeyFeedbackLayer({
   feedback,
   still,
+  drive,
 }: {
   feedback: "ripple" | "sheen" | "glow";
   still: boolean;
+  /** The one of `useEngineTransitions`. */
+  drive: (animation: Animation) => void;
 }) {
   const layer = React.useRef<HTMLSpanElement>(null);
   React.useEffect(() => {
@@ -325,6 +328,8 @@ export function KeyFeedbackLayer({
     ) => key.addEventListener(name, run, { signal: listeners.signal });
     const off = () => key.matches(":disabled, [aria-disabled='true']");
     let held = false;
+    const move = (frames: PropertyIndexedKeyframes, duration: number) =>
+      drive(mark.animate(frames, { duration, easing: EASE }));
 
     const ripple = (x: number, y: number) => {
       const { width, height } = box.getBoundingClientRect();
@@ -335,18 +340,15 @@ export function KeyFeedbackLayer({
         width: `${reach * 2}px`,
         height: `${reach * 2}px`,
       });
-      mark.animate({ scale: ["0.08", "1"] }, { duration: 300, easing: EASE });
+      move({ scale: ["0.08", "1"] }, 300);
     };
     const fade = (duration: number) => {
       held = false;
-      mark.animate({ opacity: [0.7, 0] }, { duration, easing: EASE });
+      move({ opacity: [0.7, 0] }, duration);
       mark.style.opacity = "0";
     };
     const sheen = () =>
-      mark.animate(
-        { translate: ["-100% 0", `${box.clientWidth}px 0`], opacity: [1, 1] },
-        { duration: 280, easing: EASE },
-      );
+      move({ translate: ["-100% 0", `${box.clientWidth}px 0`], opacity: [1, 1] }, 280);
 
     if (feedback === "ripple") {
       listen("pointerdown", (event) => {
@@ -373,15 +375,11 @@ export function KeyFeedbackLayer({
       });
     } else {
       listen("click", () => {
-        if (!off())
-          mark.animate(
-            { opacity: [1, 0], scale: ["0.97", "1.05"] },
-            { duration: 260, easing: EASE },
-          );
+        if (!off()) move({ opacity: [1, 0], scale: ["0.97", "1.05"] }, 260);
       });
     }
     return () => listeners.abort();
-  }, [feedback, still]);
+  }, [feedback, still, drive]);
   return (
     <span ref={layer} aria-hidden="true" data-slot="key-feedback" data-feedback={feedback}>
       <span />

@@ -251,8 +251,11 @@ function play(
   });
 }
 
-/** For a piece: its `animationEngine`, or the one of the nearest `AnimationProvider`, or `css`. */
-export function useAnimationPlayer(choice?: AnimationEngine): AnimationPlayer {
+/** The engine that moves a piece now, and what runs it when it is a library. It is `css` while that one loads. */
+export function useAnimationRunner(choice?: AnimationEngine): {
+  engine: AnimationEngine;
+  run: RunAnimation | undefined;
+} {
   const inherited = React.useContext(EngineContext);
   const wanted = choice ?? inherited;
   const library = isLibrary(wanted) ? wanted : undefined;
@@ -265,7 +268,12 @@ export function useAnimationPlayer(choice?: AnimationEngine): AnimationPlayer {
     () => (library && !run ? whenWanted(() => load(library)) : undefined),
     [library, run],
   );
-  const engine = library && !run ? "css" : wanted;
+  return { engine: library && !run ? "css" : wanted, run };
+}
+
+/** For a piece: its `animationEngine`, or the one of the nearest `AnimationProvider`, or `css`. */
+export function useAnimationPlayer(choice?: AnimationEngine): AnimationPlayer {
+  const { engine, run } = useAnimationRunner(choice);
   const player = React.useMemo(() => {
     const touched = new Set<HTMLElement>();
     return {

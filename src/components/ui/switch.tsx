@@ -10,6 +10,8 @@ import { useComposedRefs } from "@/lib/compose-refs";
 import { useFieldControl } from "@ui-sdk/react/field";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
+import type { AnimationEngine } from "@/lib/animation/engine";
+import { useEngineTransitions } from "@/lib/animation/engine-transitions";
 import type { MotionPreference } from "@/lib/animation/motion";
 import { withMotionStyle } from "@/lib/animation/motion-style";
 import { useMotion } from "@/lib/animation/runtime";
@@ -85,6 +87,7 @@ function Switch({
   labels,
   labelsClassName,
   motion,
+  animationEngine,
   thumbClassName,
   thumbStyle,
   thumbContent,
@@ -109,6 +112,8 @@ function Switch({
   labels?: { on: string; off: string };
   labelsClassName?: string;
   motion?: MotionPreference;
+  /** What moves it: `gsap` for one. The nearest `AnimationProvider` by default. */
+  animationEngine?: AnimationEngine;
   thumbClassName?: string;
   thumbStyle?: React.CSSProperties;
   thumbContent?: React.ReactNode | ((state: SwitchState) => React.ReactNode);
@@ -121,7 +126,7 @@ function Switch({
   const field = useFieldControl();
   const formName = props.name ?? field?.name;
   const rootRef = React.useRef<HTMLButtonElement>(null);
-  const composedRef = useComposedRefs(ref, rootRef);
+  const { root } = useEngineTransitions(animationEngine, useComposedRefs(ref, rootRef));
   const drag = React.useRef<{ x: number; id: number } | null>(null);
   const cancelClick = React.useRef(false);
   function finish(e: React.PointerEvent<HTMLButtonElement>) {
@@ -146,7 +151,7 @@ function Switch({
   const lamps = led ?? (says === "fill" ? false : "on");
   const primitive = (
     <SwitchPrimitive
-      ref={composedRef}
+      {...root}
       data-size={size}
       data-variant={resolvedVariant}
       data-pending={pending ? "" : undefined}
