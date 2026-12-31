@@ -1720,6 +1720,204 @@
   opacity: 1;
 }
 
+/* ── What each variant says in each style ── */
+/* A key with a light: the main one shines at rest, and the one that deletes shines in its own color. */
+[data-key][data-lamp][data-variant] {
+  color: var(--key-ink);
+}
+[data-key][data-lamp][data-variant="default"]:not([data-slot="toggle"]) {
+  --lit-idle: 0.72;
+}
+[data-key][data-lamp][data-variant="destructive"] {
+  --_lit-tone: var(--lit-tone, var(--destructive));
+  --lit-idle: 0.6;
+}
+[data-key][data-lamp][data-lens="matte"][data-variant="destructive"] {
+  --_lit-tone: var(--lit-tone, var(--destructive));
+}
+/* With no body, only the line of light is left, and in `ghost` not even that until it is touched. */
+[data-key][data-lamp]:is([data-variant="outline"], [data-variant="ghost"], [data-variant="link"]) {
+  --lit-edge-inset: 0px;
+  --_ring-lip: 0px;
+  --key-ink: var(--ink);
+  --key-ink-off: color-mix(in oklab, var(--ink) 74%, transparent);
+  --key-ink-hover: var(--ink);
+  --_lit-idle-color: color-mix(in oklab, var(--_lit-tone) 34%, transparent);
+  --_lit-pipe-idle: var(--_lit-idle-color);
+  --_key-bg: transparent;
+  --_key-image: none;
+  --_key-border: transparent;
+  --_key-shadow: inset 0 0 0 var(--lit-edge-width) var(--_lit-pipe-idle);
+}
+[data-key][data-key-style="ring"][data-lamp][data-variant="outline"] {
+  --_key-shadow: inset 0 0 0 var(--lit-ring-width) var(--_lit-pipe-idle);
+}
+[data-key][data-lamp][data-lens="matte"][data-variant="outline"] {
+  --_key-shadow: inset 0 0 0 var(--lit-line-width) var(--_lit-pipe-idle);
+}
+[data-key][data-lamp][data-variant]:is([data-variant="ghost"], [data-variant="link"]) {
+  --_key-shadow: none;
+}
+/* A word makes a capsule. Only an icon, or a shape that is asked for, makes a circle. */
+[data-key][data-key-style="ring"][data-size]:not([data-size^="icon"], [data-shape]) {
+  aspect-ratio: auto;
+  min-width: 40px;
+}
+[data-key][data-key-style="ring"][data-size="sm"]:not([data-shape]) {
+  min-width: 36px;
+}
+[data-key][data-key-style="ring"][data-size="xs"] {
+  min-width: 32px;
+}
+[data-key][data-key-style="ring"]:is([data-size="default"], [data-size="lg"])
+  > [data-slot="key-content"] {
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+}
+
+/* Glass has no body to tell them apart: its line and its words do. */
+[data-key][data-key-style="touch"][data-filled][data-variant="default"]:not([data-slot="toggle"]) {
+  --key-touch-idle: 2.2;
+  --key-ink: var(--highlight-color);
+}
+[data-key][data-key-style="touch"][data-filled][data-variant="destructive"] {
+  --key-touch-idle: 1.5;
+  --key-ink: color-mix(in oklab, var(--key-light-color) 72%, var(--highlight-color));
+}
+/* The main one is lit from behind, and the others wait. */
+[data-key][data-key-style="backlit"][data-variant="default"]:not([data-slot="toggle"]) {
+  --key-backlight-idle: 0.9;
+}
+[data-key][data-key-style="backlit"][data-variant="secondary"] {
+  --key-backlight-idle: 0.16;
+}
+
+/* `outline` has no body, and it keeps the mark of its style. */
+[data-key][data-key-style="membrane"][data-variant="outline"] > [data-slot="key-face"]::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--key-print-inset) - 1px);
+  border-radius: calc(var(--key-radius) - var(--key-print-inset));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 30%, transparent);
+}
+[data-key][data-key-style="touch"][data-variant="outline"] {
+  --_key-image: linear-gradient(
+    155deg,
+    color-mix(in oklab, var(--ink) 11%, transparent),
+    color-mix(in oklab, var(--ink) 3%, transparent) 46%,
+    transparent 46.5%
+  );
+}
+[data-key][data-key-style="backlit"][data-variant="outline"] {
+  --_key-image: radial-gradient(
+    78% 100% at 50% 112%,
+    color-mix(in oklab, var(--button-glow-color) 26%, transparent),
+    transparent 72%
+  );
+}
+[data-key][data-key-style="latch"][data-variant="outline"] > [data-slot="key-face"]::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: calc(50% - var(--key-window-width) / 2);
+  width: var(--key-window-width);
+  height: var(--key-window-height);
+  background: color-mix(in oklab, var(--ink) 26%, transparent);
+}
+[data-key][data-key-style="latch"][data-variant="outline"] > [data-slot="key-content"] {
+  padding-top: var(--key-window-height);
+}
+/* With no wall under it, its face keeps the height of the ones beside it, so their words line up. */
+[data-key]:is([data-variant="outline"], [data-variant="ghost"]):not(
+    [data-key-style="flat"],
+    [data-key-style="touch"],
+    [data-key-style="membrane"],
+    [data-key-style="ring"],
+    [data-surface="flat"],
+    [data-skin="neon"]:not([data-key-style]),
+    [data-lens="matte"][data-lamp],
+    [data-lens="matte"]:not([data-key-style]),
+    [data-skin="minimal"]:not([data-key-style]),
+    [data-travel="none"],
+    [data-slot="toggle"]
+  ) {
+  --key-fit-gap: var(--key-travel-px);
+}
+
+/* ── The key of each skin, when it has no style of its own ── */
+/* `neon` is a tube. The main one is full. */
+[data-key][data-skin="neon"]:not([data-key-style], [data-surface]) {
+  --_tube: var(--signal);
+}
+[data-key][data-skin="neon"][data-variant="destructive"]:not([data-key-style], [data-surface]) {
+  --_tube: var(--destructive);
+}
+[data-key][data-skin="neon"][data-variant="default"]:not(
+    [data-key-style],
+    [data-surface],
+    [data-slot="toggle"]
+  ) {
+  --_tube: var(--accent);
+}
+[data-key][data-skin="neon"]:is([data-filled], [data-variant="outline"]):not(
+    [data-key-style],
+    [data-surface]
+  ) {
+  --_halo: color-mix(in oklab, var(--_tube) 40%, transparent);
+  --_key-bg: color-mix(in oklab, var(--well-solid) 65%, transparent);
+  --_key-image: none;
+  --_key-border: var(--_tube);
+  --_key-shadow: 0 0 10px var(--_halo), inset 0 0 6px var(--_halo);
+  --_key-wall: transparent;
+  --_key-wall-shadow: none;
+}
+[data-key][data-skin="neon"][data-variant]:not([data-key-style], [data-surface], [data-travel]) {
+  --key-depth: 0px;
+}
+[data-key][data-skin="neon"][data-variant="outline"]:not([data-key-style], [data-surface]) {
+  --_key-bg: transparent;
+  --_key-border: color-mix(in oklab, var(--_tube) 50%, transparent);
+  --_key-shadow: none;
+}
+[data-key][data-skin="neon"]:is([data-variant="default"], [data-variant="destructive"]):not(
+    [data-key-style],
+    [data-surface],
+    [data-slot="toggle"]
+  ) {
+  --_key-bg: var(--_tube);
+  --_key-shadow: 0 0 14px var(--_halo);
+}
+[data-slot="toggle"][data-key][data-skin="neon"][data-pressed]:not(
+    [data-key-style],
+    [data-surface],
+    [data-indicator="led"],
+    [data-indicator="bar"]
+  ) {
+  --_key-bg: var(--key-tint);
+  --_key-shadow: 0 0 16px var(--_halo), inset 0 0 10px var(--_halo);
+}
+/* `hardware` is heavier: a darker face, a hard edge and a deep wall. */
+[data-key][data-skin="hardware"][data-filled]:not([data-key-style], [data-surface]) {
+  --_base: var(--surface-face, var(--control-bottom));
+  --_key-image: linear-gradient(
+    color-mix(in oklab, var(--_base) 86%, var(--highlight-color)),
+    color-mix(in oklab, var(--_base) 80%, var(--shadow-color))
+  );
+  --_key-border: color-mix(in oklab, var(--shadow-color) 55%, var(--_base));
+  --_key-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--highlight-color) 34%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--shadow-color) 34%, transparent);
+  --_key-wall: color-mix(in oklab, var(--_base), var(--shadow-color) 62%);
+}
+[data-slot="toggle"][data-key][data-skin="hardware"][data-pressed]:not(
+    [data-key-style],
+    [data-surface],
+    [data-indicator="led"],
+    [data-indicator="bar"]
+  ) {
+  --_base: var(--key-tint);
+}
+
 /* ── The button of a real device ── */
 [data-cap] {
   --key-radius: var(--radius-control);
@@ -1857,6 +2055,10 @@
 [data-cap="arcade"]:is([data-variant="outline"], [data-variant="ghost"], [data-variant="link"]) {
   --_face: var(--control-bottom);
 }
+/* On its housing a cap is always seen. */
+[data-cap="keycap"]:is([data-variant="outline"], [data-variant="ghost"], [data-variant="link"]) {
+  --_face: color-mix(in oklab, var(--control-bottom) 72%, var(--well-solid));
+}
 [data-cap]:is([data-variant="ghost"], [data-variant="link"]) {
   --_edge: transparent;
 }
@@ -1886,7 +2088,8 @@
   --_wall: color-mix(in oklab, var(--destructive), var(--shadow-color) 65%);
   --_lip: inset 0 1px 0 #ffffff3d;
 }
-[data-cap]:is([data-skin="flat"], [data-skin="minimal"]) {
+/* These two have no relief, whatever the variant is. */
+[data-cap]:is([data-skin="flat"], [data-skin="minimal"])[data-variant][data-size] {
   --_image: none;
   --_lip: inset 0 0 0 0 transparent;
   --_drop: 0 0 0 0 transparent;
@@ -1895,22 +2098,28 @@
   --_plinth-down: 0px;
   --_edge: color-mix(in oklab, var(--ink) 34%, transparent);
 }
+[data-cap][data-skin="flat"]:is([data-variant="ghost"], [data-variant="link"])[data-size] {
+  --_edge: transparent;
+}
 [data-cap]:is([data-skin="neon"], [data-skin="minimal"]) {
   border-width: 0;
 }
-[data-cap][data-skin="minimal"] {
+[data-cap][data-skin="minimal"][data-variant][data-size] {
   --_lip: inset 0 0 0 1px var(--_edge);
 }
-[data-cap][data-skin="minimal"]:is([data-variant="default"], [data-variant="destructive"]):not(
-    [data-slot="toggle"]
-  ) {
+[data-cap][data-skin="minimal"][data-size]:is(
+    [data-variant="default"],
+    [data-variant="destructive"]
+  ):not([data-slot="toggle"]) {
   --_edge: var(--accent);
 }
-[data-cap][data-skin="minimal"][data-variant="destructive"]:not([data-slot="toggle"]) {
+[data-cap][data-skin="minimal"][data-size][data-variant="destructive"]:not([data-slot="toggle"]) {
   --_edge: var(--destructive);
 }
 [data-cap][data-skin="neon"] {
   --_tube: var(--signal);
+}
+[data-cap][data-skin="neon"][data-variant][data-size] {
   --_image: none;
   --_edge: var(--_tube);
   --_lip: inset 0 0 0 1px var(--_tube), 0 0 10px color-mix(in oklab, var(--_tube) 40%, transparent);
@@ -1932,20 +2141,44 @@
 [data-cap][data-skin="neon"]:is([data-cap="rubber"], [data-cap="keycap"])[data-variant] {
   --_face: color-mix(in oklab, var(--well-solid) 65%, transparent);
 }
-[data-cap][data-skin="minimal"][data-variant="destructive"]:is(
-    [data-cap="rubber"],
-    [data-cap="keycap"]
-  )[data-size] {
-  color: var(--destructive);
-}
-[data-cap="rubber"][data-skin="neon"][data-variant] {
-  --_image: linear-gradient(#ffffff0d, transparent 40%, #00000024);
-}
 [data-cap][data-skin="neon"][data-variant="destructive"] {
   --_tube: var(--destructive);
 }
+/* The main one is full in the two that only draw a line. */
+[data-cap]:is([data-skin="neon"], [data-skin="minimal"]):is(
+    [data-cap="rubber"],
+    [data-cap="keycap"]
+  )[data-variant="default"][data-size]:not([data-slot="toggle"]) {
+  --_face: var(--accent);
+  color: var(--on-accent);
+}
+/* And the one that deletes is full of its own color. */
+[data-cap]:is([data-skin="neon"], [data-skin="minimal"]):is(
+    [data-cap="rubber"],
+    [data-cap="keycap"]
+  )[data-variant="destructive"][data-size] {
+  --_face: var(--destructive);
+  color: var(--panel);
+}
+/* The quieter it is, the less its line shines. */
+[data-cap][data-skin="neon"][data-variant="outline"] {
+  --_tube: color-mix(in oklab, var(--signal) 50%, transparent);
+}
+[data-cap][data-skin="neon"]:is([data-variant="ghost"], [data-variant="link"]) {
+  --_tube: color-mix(in oklab, var(--signal) 22%, transparent);
+}
+[data-cap][data-skin="minimal"]:is([data-variant="ghost"], [data-variant="link"])[data-size] {
+  --_edge: color-mix(in oklab, var(--ink) 14%, transparent);
+}
+[data-cap][data-skin="minimal"][data-variant="secondary"][data-size]:not([data-slot="toggle"]) {
+  --_edge: color-mix(in oklab, var(--ink) 58%, transparent);
+}
 
-[data-cap="arcade"][data-skin][data-variant="destructive"] {
+[data-cap="arcade"][data-variant="destructive"]:not(
+    [data-skin="flat"],
+    [data-skin="minimal"],
+    [data-skin="neon"]
+  ) {
   --_image: linear-gradient(
     color-mix(in oklab, var(--destructive), var(--shadow-color) 10%),
     color-mix(in oklab, var(--destructive), var(--shadow-color) 22%)
@@ -1970,6 +2203,13 @@
     var(--_sunk),
     0 var(--_plinth-down) 0 var(--_wall),
     inset 0 0 0 1px var(--_edge);
+}
+/* The lamp or the bar says it alone. */
+[data-cap]:where(:not([data-cap="keycap"]))[data-pressed]:is(
+    [data-indicator="led"],
+    [data-indicator="bar"]
+  ) {
+  background: var(--_face) var(--_image);
 }
 [data-cap]:is([data-skin="flat"], [data-skin="minimal"]):is(:active, [data-down]):not(
     :disabled,
@@ -2009,7 +2249,11 @@
   --_give: inset 0 1px 2px #ffffff12, inset 0 -2px 4px #00000052;
   box-shadow: var(--_give), var(--_drop);
 }
-[data-cap="rubber"]:not([data-skin="neon"], [data-skin="flat"], [data-skin="minimal"]) {
+[data-cap="rubber"][data-variant][data-size]:not(
+    [data-skin="neon"],
+    [data-skin="flat"],
+    [data-skin="minimal"]
+  ) {
   --_drop: var(--control-shadow);
 }
 [data-cap="rubber"][data-skin][data-variant="default"]:not(
@@ -2073,7 +2317,7 @@
   padding: 4px 4px 8px;
 }
 [data-cap="keycap"]:is([data-skin="flat"], [data-skin="minimal"]) {
-  background: var(--soft);
+  background: color-mix(in oklab, var(--ink) 15%, var(--paper));
   box-shadow: none;
 }
 [data-cap="keycap"][data-skin="minimal"] {
@@ -2117,6 +2361,10 @@
   translate: 0 calc(var(--key-depth) * var(--key-latch));
   background: var(--key-tint);
 }
+[data-cap="keycap"][data-pressed]:is([data-indicator="led"], [data-indicator="bar"])
+  > [data-slot="key-content"] {
+  background: var(--_face) var(--_image);
+}
 [data-cap="keycap"]:is(:active, [data-down]):not(:disabled, [aria-disabled="true"])
   > [data-slot="key-content"] {
   translate: 0 max(0px, var(--key-depth) - 1px);
@@ -2127,6 +2375,30 @@
   align-items: center;
   justify-content: center;
   gap: inherit;
+}
+
+/* With no relief there is nowhere to go down to: on is a color, in its place. */
+[data-cap][data-pressed]:is([data-skin="flat"], [data-skin="minimal"], [data-skin="neon"]) {
+  --key-latch: 0;
+}
+[data-cap="rubber"][data-pressed]:is(
+    [data-skin="flat"],
+    [data-skin="minimal"],
+    [data-skin="neon"]
+  ):not(:active, [data-down]) {
+  scale: none;
+  translate: none;
+}
+[data-cap][data-skin="flat"][data-pressed]:not(:active, [data-down]) {
+  box-shadow: none;
+}
+[data-cap="keycap"][data-skin="minimal"][data-pressed]:not(:disabled, [aria-disabled="true"]) {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 34%, transparent);
+}
+[data-cap="keycap"][data-skin="neon"][data-pressed]:not(:disabled, [aria-disabled="true"]) {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--signal) 60%, transparent),
+    0 0 10px var(--signal-glow);
 }
 
 /* ── The light on a key ── */
