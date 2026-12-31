@@ -101,7 +101,7 @@ Replace button in the install URL with a name from the first column. Import from
 - Toggle: `indicator` says that it is on with the `fill`, a `led`, `both` or a `bar`.
 - ButtonGroup, ToggleGroup: what they get reaches every item. `attached={false}` sets the items apart. `required` keeps one toggle on.
 - Switch: `appearance` makes it a `lever`, a `rocker`, a `slide` or a `key`. `indicator` and `led` add a light.
-- Slider: `capStyle` picks the handle of `instrument`, with its `material`. `marks`, `detents`, `quantize`, `origin`, `returnTo`, `modulation`, `pickup` and `wheel` work with every skin. `appearance="panel"` puts `label` and the value inside.
+- Slider: `capStyle` picks a handle, and `material`, `capColor`, `highlight`, `capWidth` and `capLength` adjust it, in every skin. `marks`, `detents`, `quantize`, `origin`, `returnTo`, `modulation`, `pickup` and `wheel` work with every skin. `appearance="panel"` puts `label` and the value inside.
 
 ## Movement
 
