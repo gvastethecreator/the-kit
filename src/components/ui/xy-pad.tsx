@@ -1,6 +1,7 @@
 "use client";
 import "./xy-pad.css";
 import * as React from "react";
+import { NumberField } from "@/components/ui/number-field";
 import { useLatest } from "@/hooks/use-latest";
 import { useRafCallback } from "@/hooks/use-raf-callback";
 import { useWheelRun } from "@/hooks/use-wheel-run";
@@ -62,7 +63,9 @@ export interface XYPadAxis {
   largeStep?: number;
   /** How the travel maps to the value: `log` for a frequency. */
   taper?: ValueTaper;
-  /** The text of a value, on the pad and for screen readers. */
+  /** Goes right after the number: "%", "°". */
+  unit?: string;
+  /** The text of a value, on the pad and for screen readers. It wins over `unit`. */
   formatValue?: (value: number) => string;
   /** Values that hold a drag for a moment. Keys go past them. */
   detents?: readonly ValueDetent[];
@@ -78,12 +81,13 @@ export interface XYPadAxis {
   locked?: boolean;
   /** What a press away from the handle does. `jump` by default. */
   pickup?: ValuePickup;
+  /** It grows the other way: down, as on a screen, or to the left. */
+  flip?: boolean;
 }
 
-export interface XYPadProps extends Omit<
-  React.ComponentProps<"div">,
-  "children" | "defaultValue" | "onChange"
-> {
+export interface XYPadProps extends Omit<React.ComponentProps<"div">, "defaultValue" | "onChange"> {
+  /** What it is a place in: an image or any drawing, under the handle. */
+  children?: React.ReactNode;
   value?: XYValue;
   defaultValue?: XYValue;
   /** Every value while it moves, and the one Escape puts back. */
@@ -103,13 +107,16 @@ export interface XYPadProps extends Omit<
   /** Each surface brings its own. */
   puckStyle?: XYPadPuck;
   material?: XYPadMaterial;
-  /** The side of the square: 160, 224 or 288 px, or a number of pixels. */
+  /** The side of the square: 160, 224 or 288 px, or a number of pixels. `--pad-ratio` changes its shape. */
   size?: XYPadSize | number;
-  /** Divisions to each side. 0 hides the grid. */
+  /** Divisions to each side. 0 hides the grid, as over a picture. */
   grid?: number;
   crosshair?: boolean;
-  /** Both values under the pad. */
-  showValue?: boolean;
+  /** Both values under the pad, or two fields to type them. */
+  showValue?: boolean | "fields";
+  /** For the buttons of the fields. */
+  increaseLabel?: string;
+  decreaseLabel?: string;
   /** The names of the axes on the surface. By default, when the values are not under it. */
   axisLabels?: boolean;
   /** 0 to 2. */
@@ -207,7 +214,8 @@ function readAxis(axis: XYPadAxis = {}, name: string, locked: boolean, pickup: V
   const step = axis.step ?? 1;
   const quantize = normalizeQuantize(axis.quantize, min, max);
   const format =
-    axis.formatValue ?? ((value: number) => formatSteppedValue(value, step, quantize, min));
+    axis.formatValue ??
+    ((value: number) => formatSteppedValue(value, step, quantize, min) + (axis.unit ?? ""));
   return {
     label: axis.label ?? name,
     min,
@@ -215,6 +223,8 @@ function readAxis(axis: XYPadAxis = {}, name: string, locked: boolean, pickup: V
     step,
     quantize,
     format,
+    unit: axis.unit,
+    flip: !!axis.flip,
     taper: axis.taper,
     largeStep: axis.largeStep ?? step * 10,
     detents: normalizeDetents(axis.detents, min, max),
@@ -223,7 +233,11 @@ function readAxis(axis: XYPadAxis = {}, name: string, locked: boolean, pickup: V
     modulation: axis.modulation,
     locked: locked || !!axis.locked,
     pickup: axis.pickup ?? pickup,
-    ratio: (value: number) => valueToRatio(value, min, max, axis.taper),
+    /** Where a value is, from the left or from the bottom. */
+    ratio: (value: number) => {
+      const part = valueToRatio(value, min, max, axis.taper);
+      return axis.flip ? 1 - part : part;
+    },
     /** The nearest value it can have. */
     fit: (value: number) =>
       quantize.length ? quantizeValue(value, quantize, min, max) : snapValue(value, min, max, step),
@@ -284,6 +298,7 @@ export function XYPad({
   onValueChange,
   onValueCommit,
   resetValue,
+  children,
   xAxis,
   yAxis,
   label,
@@ -292,9 +307,11 @@ export function XYPad({
   puckStyle,
   material,
   size = "md",
-  grid = 4,
+  grid = children ? 0 : 4,
   crosshair = true,
   showValue = true,
+  increaseLabel,
+  decreaseLabel,
   axisLabels = !showValue,
   glow,
   backlight,
@@ -426,7 +443,10 @@ export function XYPad({
   const read = (now: Drag, only?: ValuePickup) => {
     const one = (axis: "x" | "y", travel: number) =>
       now[axis].live && now[axis].caught && (!only || axes[axis].pickup === only)
-        ? applyDetent(now[axis].at, axes[axis].detents, { ...axes[axis], travel })
+        ? applyDetent(axes[axis].flip ? 1 - now[axis].at : now[axis].at, axes[axis].detents, {
+            ...axes[axis],
+            travel,
+          })
         : { value: value[axis], detent: null };
     const [left, up] = [one("x", now.width), one("y", now.height)];
     const next = { x: left.value, y: up.value };
@@ -523,6 +543,8 @@ export function XYPad({
     if (!same(end, now.from) || (back && now.changed)) onValueCommit?.(end);
   };
 
+  /** Up and to the right give less on an axis that grows the other way. */
+  const turned = (axis: "x" | "y", way: 1 | -1) => (axes[axis].flip ? (-way as 1 | -1) : way);
   const step = (axis: "x" | "y", from: number, way: 1 | -1, large: boolean) => {
     const { quantize, largeStep, step: small, min, max } = axes[axis];
     if (!quantize.length) return from + way * (large ? largeStep : small);
@@ -548,7 +570,7 @@ export function XYPad({
     if (drag.current || event.ctrlKey || event.metaKey || event.altKey) return;
     const { min, max } = axes[axis];
     const arrow = (which: "x" | "y", way: 1 | -1) =>
-      [which, () => step(which, value[which], way, event.shiftKey)] as const;
+      [which, () => step(which, value[which], turned(which, way), event.shiftKey)] as const;
     const keys: Record<string, readonly ["x" | "y", () => number]> = {
       ArrowRight: arrow("x", 1),
       ArrowLeft: arrow("x", -1),
@@ -573,7 +595,9 @@ export function XYPad({
     if (!by || !live[axis]) return;
     event.preventDefault();
     const from = wheelRun.last() ?? value;
-    const to = axes[axis].fit(step(axis, from[axis], by > 0 ? 1 : -1, event.shiftKey));
+    const to = axes[axis].fit(
+      step(axis, from[axis], turned(axis, by > 0 ? 1 : -1), event.shiftKey),
+    );
     const next = { ...from, [axis]: to };
     wheelRun.notch(next);
     hitLimit(from, next, same(next, from));
@@ -711,9 +735,10 @@ export function XYPad({
   const span = (axis: Axis) => {
     const { modulation: by } = axis;
     if (!by) return { from: 0, to: 1, at: null };
+    const ends = [axis.ratio(by.min), axis.ratio(by.max)];
     return {
-      from: axis.ratio(Math.min(by.min, by.max)),
-      to: axis.ratio(Math.max(by.min, by.max)),
+      from: Math.min(...ends),
+      to: Math.max(...ends),
       at: by.value === undefined ? null : axis.ratio(by.value),
     };
   };
@@ -757,6 +782,7 @@ export function XYPad({
       data-material={cap ? material : undefined}
       data-state={disabled ? "disabled" : interactive ? "ready" : "readonly"}
       data-locked={x.locked || y.locked || undefined}
+      data-picture={children ? "" : undefined}
       data-hot={hovered || dragging || focused ? "" : undefined}
       data-hover={hovered && !dragging ? "" : undefined}
       data-dragging={dragging || undefined}
@@ -790,8 +816,8 @@ export function XYPad({
           {
             "--xy-x": at.x,
             "--xy-y": 1 - at.y,
-            "--_from-x": x.origin === null ? 0 : x.ratio(x.origin),
-            "--_from-y": y.origin === null ? 1 : 1 - y.ratio(y.origin),
+            "--_from-x": x.origin === null ? Number(x.flip) : x.ratio(x.origin),
+            "--_from-y": y.origin === null ? Number(!y.flip) : 1 - y.ratio(y.origin),
             "--_side": `${side}px`,
           } as React.CSSProperties
         }
@@ -810,6 +836,7 @@ export function XYPad({
         {slider("x")}
         {slider("y")}
         <div aria-hidden="true" data-slot="xy-pad-drawing">
+          {children && <div data-slot="xy-pad-picture">{children}</div>}
           {surface === "gimbal" && (
             <>
               <span data-slot="xy-pad-gate" />
@@ -974,7 +1001,29 @@ export function XYPad({
           </span>
         )}
       </div>
-      {showValue && (
+      {showValue === "fields" ? (
+        <div data-slot="xy-pad-fields">
+          {(["x", "y"] as const).map((axis) => (
+            <NumberField
+              key={axis}
+              label={axes[axis].label}
+              value={value[axis]}
+              min={axes[axis].min}
+              max={axes[axis].max}
+              step={axes[axis].step}
+              unit={axes[axis].unit}
+              disabled={!live[axis]}
+              increaseLabel={increaseLabel}
+              decreaseLabel={decreaseLabel}
+              onValueChange={(next) => {
+                wheelRun.finish();
+                change({ ...value, [axis]: axes[axis].fit(next) });
+              }}
+              onValueCommit={(next) => onValueCommit?.({ ...value, [axis]: axes[axis].fit(next) })}
+            />
+          ))}
+        </div>
+      ) : showValue ? (
         <output data-slot="xy-pad-value">
           {(["x", "y"] as const).map((axis) => (
             <span key={axis}>
@@ -982,7 +1031,7 @@ export function XYPad({
             </span>
           ))}
         </output>
-      )}
+      ) : null}
       {name &&
         (["x", "y"] as const).map((axis) => (
           <input
