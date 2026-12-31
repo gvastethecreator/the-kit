@@ -11,6 +11,8 @@ export type ExactSliderProps = GestureProps<number> &
     min: number;
     max: number;
     step?: number;
+    /** The step of a typed number, when it can be finer than the one of the slider. */
+    typeStep?: number;
     /** Goes right after the number: "%", "°", "×". */
     unit?: string;
     /** The value of a fresh one. With it, there is a way back once it changes. */
@@ -36,6 +38,7 @@ export function ExactSlider({
   min,
   max,
   step = 1,
+  typeStep = step,
   unit = "",
   initial,
   inline,
@@ -83,7 +86,7 @@ export function ExactSlider({
     entered.current = true;
     setTyping(false);
     const read = typed === null || typed === plain(now, step) ? null : readNumber(typed);
-    if (read !== null) commit(snap(read, min, max, step));
+    if (read !== null) commit(snap(read, min, max, typeStep));
     if (refocus) input.current?.focus();
   };
 

@@ -113,7 +113,7 @@
   top: 50%;
   left: calc(var(--half) + (100% - 2 * var(--half)) * var(--at));
 }
-[data-rail] {
+:where([data-slot="color-picker-rail"]) > [data-rail] {
   position: relative;
   appearance: none;
   width: 100%;
@@ -125,22 +125,24 @@
   cursor: pointer;
   touch-action: pan-y;
 }
-[data-rail]::-webkit-slider-thumb {
+:where([data-slot="color-picker-rail"]) > [data-rail]::-webkit-slider-thumb {
   appearance: none;
   width: calc(var(--half) * 2);
   height: calc(var(--half) * 2);
   opacity: 0;
 }
-[data-rail]::-moz-range-thumb {
+:where([data-slot="color-picker-rail"]) > [data-rail]::-moz-range-thumb {
   width: calc(var(--half) * 2);
   height: calc(var(--half) * 2);
   border: 0;
   opacity: 0;
 }
-[data-rail]:active + [data-slot="color-picker-knob"] {
+:where([data-slot="color-picker-rail"]) > [data-rail]:active + [data-slot="color-picker-knob"] {
   scale: 1.2;
 }
-[data-rail]:focus-visible + [data-slot="color-picker-knob"] {
+:where([data-slot="color-picker-rail"])
+  > [data-rail]:focus-visible
+  + [data-slot="color-picker-knob"] {
   outline: 2px solid var(--signal);
   outline-offset: 3px;
 }
