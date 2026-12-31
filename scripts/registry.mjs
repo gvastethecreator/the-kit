@@ -19,6 +19,7 @@ const versions = {
   gsap: "3.15.1",
   "lucide-react": "1.97.0",
   motion: "15.0.4",
+  recharts: "3.11.3",
   "tailwind-merge": "3.7.3",
 };
 
@@ -118,6 +119,22 @@ for (const name of names) {
     name,
     item(
       "registry:ui",
+      name,
+      packages,
+      links.map((other) => `${site}${other}.json`),
+      files.map((path) => file(path)),
+    ),
+  );
+}
+
+// What a piece can do with more code or another library. Nobody gets one without asking for it.
+const addOns = ["chart-recharts"];
+for (const name of addOns) {
+  const { files, packages, links } = closure(`src/lib/${name}.tsx`, new Set([theme]));
+  items.set(
+    name,
+    item(
+      "registry:lib",
       name,
       packages,
       links.map((other) => `${site}${other}.json`),

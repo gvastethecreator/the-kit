@@ -1,0 +1,83 @@
+/* Recharts with the ink of the-kit. */
+[data-recharts] {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6875rem;
+}
+[data-recharts] :is(.recharts-cartesian-axis-tick-value, .recharts-label) {
+  fill: var(--muted);
+}
+[data-recharts] :is(.recharts-cartesian-grid line, .recharts-polar-grid_line) {
+  stroke: color-mix(
+    in oklab,
+    var(--ink) calc(var(--_grid) * var(--chart-grid-opacity, 0.5)),
+    transparent
+  );
+  stroke-width: var(--chart-grid-width, 1px);
+}
+[data-recharts][data-skin="editorial"] .recharts-cartesian-grid-vertical {
+  display: none;
+}
+[data-recharts] .recharts-reference-line_line {
+  stroke: color-mix(in oklab, var(--ink) 30%, transparent);
+}
+[data-recharts] .recharts-curve.recharts-tooltip-cursor {
+  stroke: color-mix(in oklab, var(--signal) 60%, transparent);
+}
+[data-recharts] .recharts-rectangle.recharts-tooltip-cursor {
+  fill: color-mix(in oklab, var(--ink) 5%, transparent);
+}
+[data-recharts] :is(.recharts-dot, .recharts-sector) {
+  stroke: transparent;
+}
+[data-recharts] .recharts-radial-bar-background-sector {
+  fill: var(--well);
+}
+/* The chart takes the focus to be read with the arrow keys, and the frame shows it. */
+[data-recharts] [class^="recharts-"] {
+  outline: none;
+}
+[data-recharts]
+  [data-slot="chart-surface"]:has(:is(.recharts-wrapper, .recharts-surface):focus-visible) {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+[data-recharts] [data-slot="chart-summary"][hidden],
+[data-recharts]
+  [data-slot="chart-summary"]:not(:has([data-slot="chart-rest"], .recharts-tooltip-wrapper)) {
+  display: none;
+}
+[data-slot="chart-dock"]:has(.recharts-tooltip-wrapper) {
+  min-height: 1rem;
+}
+/* Recharts keeps what it said and hides its place. */
+[data-slot="chart-dock"]:has(
+    .recharts-tooltip-wrapper:not([style*="visibility: hidden"]) [data-slot="chart-tooltip"]
+  )
+  + [data-slot="chart-rest"] {
+  visibility: hidden;
+}
+[data-recharts] [data-slot="chart-tooltip-row"] > svg,
+[data-recharts] [data-slot="chart-legend"] svg {
+  width: 12px;
+  height: 12px;
+  color: var(--muted);
+}
+[data-recharts] [data-slot="chart-legend"][data-side="top"] {
+  padding: 0 0 12px;
+}
+@media (forced-colors: active) {
+  [data-recharts] :is(.recharts-cartesian-axis-tick-value, .recharts-label) {
+    fill: CanvasText !important;
+  }
+}
+@media print {
+  [data-slot="chart-dock"] {
+    display: none;
+  }
+  [data-slot="chart-dock"] + [data-slot="chart-rest"] {
+    visibility: visible !important;
+  }
+  [data-recharts][data-skin="editorial"] :is(.recharts-line-curve, .recharts-area-curve) {
+    stroke: CanvasText;
+  }
+}

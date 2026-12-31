@@ -1,21 +1,100 @@
 "use client";
 import "./chart.css";
 import * as React from "react";
+import type { AnimationEngine } from "@/lib/animation/engine";
+import { useEngineTransitions } from "@/lib/animation/engine-transitions";
+import type { MotionPreference } from "@/lib/animation/motion";
+import { useMotion } from "@/lib/animation/runtime";
+import { chartSkin } from "@/lib/chart-parts";
+import {
+  ChartPlot,
+  type ChartPlotOptions,
+  type ChartRow,
+  type ChartSeries,
+} from "@/lib/chart-plot";
+import { useSurfaceSkin, type SurfaceSkin } from "@/lib/content-skin";
+export type { ChartRow, ChartSeries } from "@/lib/chart-plot";
+
 type Point = { label: string; value: number };
-export function Chart({
-  data,
-  label,
-  type = "bar",
-  format = String,
-  empty = "No data",
-  ...p
-}: Omit<React.ComponentProps<"figure">, "children"> & {
-  data: Point[];
-  type?: "line" | "bar";
+type FigureProps = Omit<React.ComponentProps<"figure">, "children"> & {
   label: string;
   format?: (n: number) => string;
   empty?: React.ReactNode;
+  /** `flat` is the look of the-kit. `instrument` and `editorial` draw the axes and a line that follows the hand. */
+  skin?: SurfaceSkin;
+};
+export type ChartProps = FigureProps &
+  ChartPlotOptions &
+  (
+    | { data: Point[]; type?: "line" | "bar" | "area"; series?: undefined }
+    /** Many values in every row, each one with its key. */
+    | {
+        data: readonly ChartRow[];
+        type?: "line" | "bar" | "area";
+        series: readonly ChartSeries[];
+      }
+  );
+/** What needs the axes and the size of the drawing. */
+const PLOT = [
+  "aspect",
+  "variant",
+  "stacked",
+  "axes",
+  "grid",
+  "domain",
+  "legend",
+  "tooltip",
+  "crosshair",
+  "dots",
+  "showLabel",
+  "summary",
+  "loading",
+  "error",
+  "locale",
+  "emptyValue",
+  "announce",
+  "onActiveChange",
+] as const satisfies readonly (keyof ChartPlotOptions)[];
+
+export function Chart({ skin: ownSkin, series, data, type = "bar", ...props }: ChartProps) {
+  const skin = chartSkin(useSurfaceSkin(ownSkin));
+  if (
+    skin !== "flat" ||
+    series ||
+    type === "area" ||
+    PLOT.some((name) => props[name] !== undefined)
+  )
+    return (
+      <ChartPlot
+        {...props}
+        skin={skin}
+        type={type}
+        data={data}
+        series={series ?? [{ key: "value", label: props.label }]}
+      />
+    );
+  return <PlainChart {...props} data={data as Point[]} type={type} />;
+}
+
+function PlainChart({
+  data,
+  label,
+  type,
+  format = String,
+  empty = "No data",
+  animationEngine,
+  motion,
+  style,
+  ref,
+  ...p
+}: Omit<FigureProps, "skin"> & {
+  data: Point[];
+  type: "line" | "bar";
+  animationEngine?: AnimationEngine;
+  motion?: MotionPreference;
 }) {
+  const { motionStyle } = useMotion(motion);
+  const { root } = useEngineTransitions<HTMLElement>(animationEngine, ref);
   const [current, set] = React.useState<number | null>(null);
   const points = data.filter((d) => Number.isFinite(d.value)),
     n = points.length;
@@ -26,7 +105,12 @@ export function Chart({
   const item = current === null ? undefined : points[current];
   const line = points.map((d, i) => `${i ? "L" : "M"}${(i + 0.5) * w} ${y(d.value)}`).join("");
   return (
-    <figure data-slot="chart" {...p}>
+    <figure
+      data-slot="chart"
+      {...p}
+      {...root}
+      style={motion === undefined ? style : { ...motionStyle, ...style }}
+    >
       <figcaption>
         {label}
         <output>{item ? item.label + " · " + format(item.value) : null}</output>

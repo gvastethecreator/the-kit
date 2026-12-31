@@ -14,31 +14,31 @@
   color: var(--muted);
   font-weight: 500;
 }
-[data-slot="chart"] svg {
+[data-slot="chart"]:not([data-chart-frame]) svg {
   display: block;
   width: 100%;
   margin-block: 14px 8px;
   overflow: visible;
 }
-[data-slot="chart"] svg > path {
+[data-slot="chart"]:not([data-chart-frame]) svg > path {
   fill: none;
   stroke: color-mix(in oklab, var(--ink) 9%, transparent);
   vector-effect: non-scaling-stroke;
 }
-[data-slot="chart"] svg > path[data-part="base"] {
+[data-slot="chart"]:not([data-chart-frame]) svg > path[data-part="base"] {
   stroke: color-mix(in oklab, var(--ink) 24%, transparent);
 }
-[data-slot="chart"] svg > path[data-part="line"] {
+[data-slot="chart"]:not([data-chart-frame]) svg > path[data-part="line"] {
   stroke: var(--signal);
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 2.5px;
 }
-[data-slot="chart"] svg > path[data-part="area"] {
+[data-slot="chart"]:not([data-chart-frame]) svg > path[data-part="area"] {
   fill: color-mix(in oklab, var(--signal) 11%, transparent);
   stroke: none;
 }
-[data-slot="chart"] g {
+[data-slot="chart"]:not([data-chart-frame]) g {
   outline: 0;
 }
 [data-slot="chart"] :is([data-part="bar"], [data-part="dot"]) {
@@ -71,10 +71,13 @@
     scale: 1 0;
   }
 }
-[data-slot="chart"] svg:has([data-current]) g:not([data-current]) [data-part="bar"] {
+[data-slot="chart"]:not([data-chart-frame])
+  svg:has([data-current])
+  g:not([data-current])
+  [data-part="bar"] {
   opacity: 0.42;
 }
-[data-slot="chart"] g:focus-visible [data-part="bar"] {
+[data-slot="chart"]:not([data-chart-frame]) g:focus-visible [data-part="bar"] {
   stroke: var(--signal);
   stroke-width: 2px;
   paint-order: stroke;
