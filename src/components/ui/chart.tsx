@@ -24,6 +24,7 @@ export function Chart({
   const y = (v: number) => 152 - (140 * (v - min)) / (max - min || 1),
     w = 400 / n;
   const item = current === null ? undefined : points[current];
+  const line = points.map((d, i) => `${i ? "L" : "M"}${(i + 0.5) * w} ${y(d.value)}`).join("");
   return (
     <figure data-slot="chart" {...p}>
       <figcaption>
@@ -36,25 +37,20 @@ export function Chart({
         <>
           <svg viewBox="0 0 400 164" role="group" aria-label={label}>
             {[0, 0.5, 1].map((k) => (
-              <path
-                key={k}
-                d={"M0 " + y(min + k * (max - min)) + "h400"}
-                stroke="var(--line)"
-                strokeDasharray="3 4"
-              />
+              <path key={k} d={"M0 " + y(min + k * (max - min)) + "h400"} />
             ))}
-            <path d={"M0 " + y(0) + "h400"} stroke="var(--edge)" />
+            <path data-part="base" d={"M0 " + y(0) + "h400"} />
             {type === "line" && (
-              <polyline
-                strokeWidth={3}
-                stroke="var(--signal)"
-                fill="none"
-                points={points.map((d, i) => [(i + 0.5) * w, y(d.value)].join(",")).join(" ")}
-              />
+              <>
+                <path data-part="area" d={`${line}V${y(0)}H${w / 2}Z`} />
+                <path data-part="line" d={line} />
+              </>
             )}
             {points.map(({ label, value }, i) => (
               <g
                 key={i}
+                data-current={current === i || undefined}
+                style={{ "--i": i } as React.CSSProperties}
                 tabIndex={0}
                 role="img"
                 aria-label={label + ": " + format(value)}
@@ -62,14 +58,19 @@ export function Chart({
                 onPointerLeave={() => set(null)}
                 onFocus={() => set(i)}
                 onBlur={() => set(null)}
-                fill={current === i ? "var(--signal)" : "var(--accent)"}
-                opacity={item && current !== i ? 0.5 : 1}
               >
                 <rect x={i * w} width={w} height={164} fill="transparent" />
                 {type === "line" ? (
-                  <circle cx={(i + 0.5) * w} cy={y(value)} r={current === i ? 7 : 5} />
+                  <circle
+                    data-part="dot"
+                    cx={(i + 0.5) * w}
+                    cy={y(value)}
+                    r={current === i ? 7 : 5}
+                  />
                 ) : (
                   <rect
+                    data-part="bar"
+                    data-under={value < 0 || undefined}
                     x={(i + 0.18) * w}
                     y={Math.min(y(0), y(value))}
                     width={w * 0.64}
@@ -82,7 +83,7 @@ export function Chart({
           </svg>
           <dl>
             {points.map((d, i) => (
-              <div key={i}>
+              <div key={i} data-current={current === i || undefined}>
                 <dt>{d.label}</dt>
                 <dd>{format(d.value)}</dd>
               </div>

@@ -1,13 +1,27 @@
+/* As wide as its buttons, unless a class or a style says another thing. */
+@layer base {
+  [data-slot="button-group"] {
+    width: fit-content;
+  }
+}
+/* One plate, and each button is a part of it. */
 [data-slot="button-group"] {
   display: inline-flex;
-  max-width: 100%;
-  isolation: isolate;
-  vertical-align: middle;
   align-items: stretch;
+  max-width: 100%;
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  box-shadow: var(--raised-shadow);
+  vertical-align: middle;
+  isolation: isolate;
 }
 [data-slot="button-group"] > * {
-  border-radius: 0;
   min-width: 0;
+  border: 0;
+  border-radius: 0;
+}
+[data-slot="button-group"] > :is(.tk-outline, .tk-secondary, .tk-ghost) {
+  background: transparent;
   box-shadow: none;
 }
 [data-slot="button-group"][data-orientation="horizontal"] > :first-child {
@@ -27,18 +41,45 @@
 [data-slot="button-group"][data-orientation="vertical"] > :last-child {
   border-radius: 0 0 var(--radius-control) var(--radius-control);
 }
+[data-slot="button-group"] > :only-child {
+  border-radius: var(--radius-control);
+}
 [data-slot="button-group"] > :focus-visible {
-  position: relative;
   z-index: 1;
+  outline-offset: -2px;
+}
+/* The part goes in. The plate does not move. */
+[data-slot="button-group"]
+  > :is(.tk-outline, .tk-secondary, .tk-ghost):not([aria-disabled="true"]):active {
+  background: color-mix(in oklab, var(--ink) 11%, transparent);
+  box-shadow: none;
+  transform: none;
+}
+@media (hover: hover) {
+  [data-slot="button-group"]
+    > :is(.tk-outline, .tk-secondary, .tk-ghost):not([aria-disabled="true"], :active):hover {
+    background: var(--hover-tint);
+  }
 }
 [data-slot="button-group-text"] {
   display: grid;
   place-content: center;
   padding-inline: 12px;
-  background: var(--well);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 [data-slot="button-group-separator"] {
-  background: var(--edge);
+  align-self: stretch;
   min-width: 1px;
   min-height: 1px;
+  margin-block: 9px;
+  background: color-mix(in oklab, var(--ink) 16%, transparent);
+}
+[data-slot="button-group"][data-orientation="vertical"] > [data-slot="button-group-separator"] {
+  margin: 0 9px;
+}
+@media (forced-colors: active) {
+  [data-slot="button-group-separator"] {
+    background: CanvasText;
+  }
 }

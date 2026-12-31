@@ -3,33 +3,118 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
+[data-slot="data-table"] [data-slot="table-head"] {
+  padding: 2px 0 4px;
+}
 [data-slot="data-table"] th button {
-  min-height: 40px;
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding-inline: 12px 6px;
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
+  transition: color var(--motion-fast);
+}
+[data-slot="data-table"] th[data-numeric] button {
+  flex-direction: row-reverse;
+  padding-inline: 6px 12px;
+}
+[data-slot="data-table"] th button:focus-visible {
+  outline-offset: -2px;
+}
+[data-slot="data-table"] th[aria-sort] {
+  color: var(--ink);
+}
+/* It shows which way the order goes, and turns to go the other way. */
+[data-slot="data-table"] th svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0;
+  transition:
+    opacity var(--motion-fast),
+    rotate 240ms var(--motion-ease);
+}
+[data-slot="data-table"] th[aria-sort] svg {
+  opacity: 1;
+}
+[data-slot="data-table"] th[aria-sort="descending"] svg {
+  rotate: 180deg;
+}
+[data-slot="data-table"] td[colspan] {
+  padding-block: 28px;
+  color: var(--muted);
+  text-align: center;
 }
 [data-slot="data-pages"] {
   display: flex;
   align-items: center;
-  gap: 16px;
   justify-content: flex-end;
+  gap: 4px;
+}
+[data-slot="data-pages"] output {
+  min-width: 52px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 [data-slot="data-pages"] button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 42px;
-  padding: 6px 12px;
-  border: 1px solid var(--line);
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  min-height: 38px;
+  border: 0;
   border-radius: var(--radius-control);
-  cursor: pointer;
-  font-weight: 560;
-  background: var(--panel);
+  background: var(--raised);
+  box-shadow: var(--raised-shadow);
   color: var(--ink);
-  width: 42px;
-  font-size: 1.3rem;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    opacity var(--motion-fast),
+    box-shadow var(--motion-press-duration),
+    transform var(--motion-press-duration);
+}
+[data-slot="data-pages"] button:active:not(:disabled) {
+  box-shadow: var(--raised-down);
+  transform: translateY(1px);
+}
+[data-slot="data-pages"] svg {
+  width: 16px;
+  height: 16px;
+}
+[dir="rtl"] [data-slot="data-pages"] svg {
+  scale: -1 1;
 }
 [data-slot="data-pages"] button:disabled {
-  opacity: 0.55;
-  cursor: default;
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@media (hover: hover) {
+  [data-slot="data-table"] th button:hover {
+    color: var(--ink);
+  }
+  [data-slot="data-table"] th:not([aria-sort]) button:hover svg {
+    opacity: 0.55;
+  }
+  [data-slot="data-pages"] button:not(:disabled, :active):hover {
+    background: color-mix(in oklab, var(--ink) 7%, var(--raised));
+  }
+}
+@media (pointer: coarse) {
+  [data-slot="data-table"] th button,
+  [data-slot="data-pages"] button {
+    min-height: 44px;
+  }
+  [data-slot="data-pages"] button {
+    width: 44px;
+  }
+  /* Without a pointer to try them, all of them say that they order. */
+  [data-slot="data-table"] th:not([aria-sort]) svg {
+    opacity: 0.4;
+  }
 }

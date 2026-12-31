@@ -1,8 +1,25 @@
 [data-slot="separator"]:not(:has([data-slot="separator-label"])),
 [data-slot="separator-line"] {
-  background-color: var(--line);
+  border-radius: 1px;
+  background-color: color-mix(in oklab, var(--ink) 14%, transparent);
+}
+:is([data-slot="separator"], [data-slot="separator-line"])[data-variant="strong"]:not(
+    :has([data-slot="separator-label"])
+  ) {
+  background-color: color-mix(in oklab, var(--ink) 30%, transparent);
 }
 [data-slot="separator"][aria-orientation="vertical"] {
-  height: 100%;
   width: 1px;
+  height: 100%;
+}
+[data-slot="separator-label"] {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+@media (forced-colors: active) {
+  [data-slot="separator"]:not(:has([data-slot="separator-label"])),
+  [data-slot="separator-line"] {
+    background-color: CanvasText;
+  }
 }

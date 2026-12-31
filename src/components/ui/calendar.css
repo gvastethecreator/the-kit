@@ -1,100 +1,172 @@
 [data-slot="calendar"] {
-  color: var(--ink);
-  background: var(--panel);
-  max-width: 100%;
-  width: min(100%, 308px);
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 6px;
+  width: min(100%, 312px);
+  max-width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+  box-shadow: var(--surface-shadow);
+  color: var(--ink);
+}
+[data-slot="calendar"] > div:first-child {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
 }
 [data-slot="calendar"] :is([data-slot="calendar-heading"], h2) {
-  text-align: center;
-  text-transform: none;
-  font-weight: 600;
   min-width: 0;
+  font-size: 1rem;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  text-align: center;
+}
+[data-slot="calendar-heading"]::first-letter {
+  text-transform: uppercase;
+}
+/* The arrows of the months. The base draws them with letters. */
+:is([data-slot="calendar-previous"], [data-slot="calendar-next"]) {
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m10 3.5-4.5 4.5 4.5 4.5'/%3E%3C/svg%3E");
+  display: inline-grid;
+  place-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  font-size: 0;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast);
+}
+:is([data-slot="calendar-previous"], [data-slot="calendar-next"])::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: var(--arrow) center / contain no-repeat;
+  transition: translate var(--motion-press-duration);
+}
+[data-slot="calendar-next"]::before {
+  rotate: 180deg;
+}
+[dir="rtl"] :is([data-slot="calendar-previous"], [data-slot="calendar-next"])::before {
+  scale: -1 1;
+}
+[data-slot="calendar-previous"]:active::before {
+  translate: calc(-2px * var(--way, 1)) 0;
+}
+[data-slot="calendar-next"]:active::before {
+  translate: calc(2px * var(--way, 1)) 0;
+}
+:is([data-slot="calendar-previous"], [data-slot="calendar-next"]):disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 [data-slot="calendar"] :is([role="grid"], table, [data-slot="calendar-grid"]) {
-  grid-column: 1/-1;
+  grid-column: 1 / -1;
   width: 100%;
   border-spacing: 1px;
   font-size: 0.9rem;
+  table-layout: fixed;
 }
 [data-slot="calendar"] :is([role="columnheader"], th) {
-  font-size: 0.8rem;
+  height: 28px;
   color: var(--muted);
+  font-size: 0.8125rem;
   font-weight: 500;
   text-align: center;
 }
-[data-slot="calendar"] button {
+[data-slot="calendar"] :is(td, [role="gridcell"]) {
+  text-align: center;
+}
+[data-slot="calendar"] :is(td, [role="gridcell"]) button {
   display: inline-grid;
   place-items: center;
   width: clamp(28px, 9vw, 38px);
   min-height: 36px;
   border-radius: 7px;
-  cursor: pointer;
   font-variant-numeric: tabular-nums;
-}
-[data-slot="calendar"] :is(td, [role="gridcell"]) {
-  text-align: center;
-}
-[data-slot="calendar"] button:hover {
-  background: var(--well);
-}
-[data-slot="calendar"] [aria-current="date"] {
-  outline: 1px solid var(--edge);
-  outline-offset: -2px;
-}
-[data-slot="calendar"] :is([data-outside], :disabled, [aria-disabled="true"]) {
-  opacity: 0.55;
-}
-[data-slot="calendar"]
-  :is([aria-selected="true"], button[data-selected], button[aria-pressed="true"]) {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: transparent;
-}
-[data-slot="calendar"] > div:first-child {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  grid-column: 1/-1;
+  cursor: pointer;
 }
 [data-slot="calendar-day"] {
+  position: relative;
   height: 38px;
-  vertical-align: middle;
   border-radius: 7px;
   font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast);
 }
 [data-slot="calendar-day"][tabindex]:not([aria-disabled="true"]) {
   cursor: pointer;
 }
-[data-slot="calendar-day"][tabindex]:not([aria-disabled="true"], [aria-selected="true"]):hover {
-  background: var(--well);
+[data-slot="calendar"] :is([data-outside], :disabled, [aria-disabled="true"]) {
+  color: color-mix(in oklab, var(--muted) 62%, transparent);
+}
+/* Today has a point under its number. */
+[data-slot="calendar"] [aria-current="date"] {
+  font-weight: 700;
+}
+[data-slot="calendar"] [aria-current="date"]::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 4px;
+  inset-inline: 0;
+  width: 4px;
+  height: 4px;
+  margin-inline: auto;
+  border-radius: 50%;
+  background: currentColor;
+}
+[data-slot="calendar"]
+  :is([aria-selected="true"], button[data-selected], button[aria-pressed="true"]) {
+  background: var(--accent);
+  box-shadow: var(--key-shadow);
+  color: var(--on-accent);
+  font-weight: 620;
+}
+/* The days between the two ends of a range. */
+[data-slot="calendar"] [data-range-middle] {
+  background: color-mix(in oklab, var(--accent) 17%, transparent);
+  box-shadow: none;
+  color: var(--ink);
 }
 [data-slot="calendar-day"]:focus-visible {
-  outline-offset: -3px;
   outline: 2px solid var(--signal);
+  outline-offset: 1px;
 }
-[data-slot="calendar-day"][aria-selected="true"]:focus-visible {
-  outline-color: var(--on-accent);
+[data-slot="calendar-day"]:active:not([aria-disabled="true"], [aria-selected="true"]) {
+  background: color-mix(in oklab, var(--ink) 13%, transparent);
+}
+@media (hover: hover) {
+  [data-slot="calendar-day"][tabindex]:not(
+      [aria-disabled="true"],
+      [aria-selected="true"],
+      :active
+    ):hover,
+  :is([data-slot="calendar-previous"], [data-slot="calendar-next"]):not(:disabled):hover {
+    background: var(--hover-tint);
+    color: var(--ink);
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="calendar"] {
+    border: 1px solid;
+  }
 }
 @media (pointer: coarse) {
   [data-slot="calendar-day"] {
     height: 44px;
   }
-}
-[data-slot="calendar"] [data-slot="calendar-heading"] {
-  font-size: 1rem;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-}
-[data-slot="calendar-grid"] {
-  table-layout: fixed;
-}
-[data-slot="calendar-heading"]::first-letter {
-  text-transform: uppercase;
+  :is([data-slot="calendar-previous"], [data-slot="calendar-next"]) {
+    width: 44px;
+    height: 44px;
+  }
 }

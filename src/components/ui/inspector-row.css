@@ -146,6 +146,13 @@
   }
 }
 @media (pointer: coarse) {
+  /* A finger also reaches it from above, from below and from the label. */
+  [data-slot="inspector-row-reset"]::before {
+    content: "";
+    position: absolute;
+    inset-block: -10px;
+    inset-inline: -12px 0;
+  }
   [data-slot="inspector-section-trigger"] {
     min-height: 44px;
   }

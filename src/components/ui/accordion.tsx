@@ -303,11 +303,11 @@ function useSectionGlide(
   const runtimes = useEngineRuntimes(engine, timing);
   React.useLayoutEffect(() => {
     const root = rootRef.current;
-    if (!root || typeof ResizeObserver === "undefined") return;
+    // In a column the height of each panel moves the rows.
+    if (!root || !horizontal || typeof ResizeObserver === "undefined") return;
     const items = () =>
       Array.from(root.querySelectorAll<HTMLElement>(":scope > [data-slot=accordion-item]"));
-    const axis = horizontal ? "x" : "y";
-    const placeOf = (item: HTMLElement) => (horizontal ? item.offsetLeft : item.offsetTop);
+    const placeOf = (item: HTMLElement) => item.offsetLeft;
     const places = new Map<HTMLElement, number>();
     const read = () => {
       places.clear();
@@ -332,8 +332,8 @@ function useSectionGlide(
           engine,
           runtimes,
           item,
-          { ...now, [axis]: before - place + readFrame(item)[axis] },
-          { ...rest, [axis]: 0 },
+          { ...now, x: before - place + readFrame(item).x },
+          { ...rest, x: 0 },
           { ease: "spring" },
         );
       }
@@ -592,7 +592,9 @@ function AccordionContent({
       {...props}
       data-feedback-state={loading ? "loading" : hasError ? "error" : hasEmpty ? "empty" : "ready"}
       className={cn(
-        "overflow-hidden transition-[clip-path] duration-(--motion-duration) ease-(--motion-ease-out) [clip-path:inset(0)] data-ending-style:duration-(--motion-duration-fast) data-ending-style:[clip-path:inset(0_0_100%_0)] data-starting-style:[clip-path:inset(0_0_100%_0)] motion-reduce:transition-none",
+        "overflow-hidden",
+        context.horizontal &&
+          "transition-[clip-path] duration-(--motion-duration) ease-(--motion-ease-out) [clip-path:inset(0)] data-ending-style:duration-(--motion-duration-fast) data-ending-style:[clip-path:inset(0_0_100%_0)] data-starting-style:[clip-path:inset(0_0_100%_0)] motion-reduce:transition-none",
         reduceMotion && "transition-none",
       )}
       render={(panelProps, state) => (

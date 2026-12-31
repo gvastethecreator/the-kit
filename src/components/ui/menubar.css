@@ -1,18 +1,33 @@
 [data-name="menu-bar"] {
   display: flex;
-  gap: 4px;
-  align-items: center;
   flex-wrap: wrap;
-  border: 1px solid var(--line);
+  align-items: center;
+  gap: 2px;
   padding: 4px;
-  border-radius: 12px;
-  background: var(--panel);
+  border: 0;
+  border-radius: calc(var(--radius-control) + 4px);
+  background: var(--well);
+  box-shadow: none;
 }
 [data-name="menu-bar"] [data-slot="menu-trigger"] {
-  min-height: 38px;
-  padding: 6px 10px;
-  border-radius: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  font-weight: 560;
+  transition: background-color var(--motion-fast);
 }
-[data-name="menu-bar"] [data-slot="menu-trigger"]:is(:hover, [aria-expanded="true"]) {
-  background: var(--tint);
+[data-name="menu-bar"] [data-slot="menu-trigger"][aria-expanded="true"] {
+  background: var(--raised);
+  box-shadow: var(--raised-shadow);
+}
+@media (hover: hover) {
+  [data-name="menu-bar"] [data-slot="menu-trigger"]:not([aria-expanded="true"]):hover {
+    background: var(--hover-tint);
+  }
+}
+@media (pointer: coarse) {
+  [data-name="menu-bar"] [data-slot="menu-trigger"] {
+    min-height: 44px;
+  }
 }

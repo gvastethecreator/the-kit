@@ -1,34 +1,170 @@
 [data-slot="navigation-menu-list"] {
   display: flex;
-  align-items: center;
+  position: relative;
   flex-wrap: wrap;
+  align-items: center;
   gap: 4px;
 }
 :is([data-slot="navigation-menu-link"], [data-slot="navigation-menu-trigger"]) {
   display: inline-flex;
+  position: relative;
   align-items: center;
-  min-height: 44px;
+  gap: 6px;
+  min-height: 40px;
   padding: 8px 14px;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  font-weight: 560;
   cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast);
 }
 :is([data-slot="navigation-menu-link"], [data-slot="navigation-menu-trigger"]):is(
-  :hover,
   [aria-expanded="true"],
   [aria-current="page"]
 ) {
-  background: var(--tint);
-  color: var(--signal);
+  background: var(--well);
+  color: var(--ink);
+}
+[data-slot="navigation-menu-trigger"] svg {
+  transition: rotate var(--motion-duration) var(--motion-ease);
+}
+[data-slot="navigation-menu-trigger"][aria-expanded="true"] svg {
+  rotate: 180deg;
 }
 [data-slot="navigation-menu-content"] {
-  background: var(--panel);
-  color: var(--ink);
-  border-radius: var(--radius-surface);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-overlay);
-  overflow-wrap: anywhere;
-  margin: 0;
   width: min(22rem, 92vw);
-  padding: 12px;
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--radius-surface);
+  background: var(--popup);
+  box-shadow: var(--popup-shadow);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--motion-duration),
+    translate var(--motion-duration) var(--motion-ease);
   z-index: var(--layer-popup);
+}
+[data-slot="navigation-menu-content"]:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  translate: 0 -6px;
+}
+[data-slot="navigation-menu-content"][data-ending-style] {
+  transition-duration: var(--motion-fast);
+}
+/* One panel for all of them, which takes the size of the open one. */
+[data-slot="navigation-menu-viewport"] {
+  --panel-height: var(--available-height);
+  width: var(--viewport-width);
+  max-width: 94vw;
+  height: var(--viewport-height);
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-surface);
+  background: var(--popup);
+  box-shadow: var(--popup-shadow);
+  color: var(--ink);
+  transition:
+    width 260ms var(--motion-ease),
+    height 260ms var(--motion-ease),
+    left 260ms var(--motion-ease),
+    top 260ms var(--motion-ease),
+    opacity var(--motion-duration),
+    translate var(--motion-duration) var(--motion-ease);
+  z-index: var(--layer-popup);
+}
+[data-slot="navigation-menu-viewport"]:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  translate: 0 -6px;
+}
+[data-slot="navigation-menu-viewport"] > [data-slot="navigation-menu-content"] {
+  position: absolute;
+  top: 0;
+  max-height: var(--available-height, var(--panel-height));
+  overflow-y: auto;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  inset-inline-start: 0;
+}
+[data-slot="navigation-menu-content"]:is(
+  [data-motion="from-end"][data-starting-style],
+  [data-motion="to-end"][data-ending-style]
+) {
+  translate: calc(40px * var(--way, 1)) 0;
+}
+[data-slot="navigation-menu-content"]:is(
+  [data-motion="from-start"][data-starting-style],
+  [data-motion="to-start"][data-ending-style]
+) {
+  translate: calc(-40px * var(--way, 1)) 0;
+}
+[data-slot="navigation-menu-indicator"] {
+  position: absolute;
+  bottom: var(--active-item-bottom);
+  left: var(--active-item-left);
+  width: var(--active-item-width);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--signal);
+  opacity: 0;
+  transition:
+    left 260ms var(--motion-ease),
+    width 260ms var(--motion-ease),
+    opacity var(--motion-fast);
+}
+[data-slot="navigation-menu-indicator"][data-visible] {
+  opacity: 1;
+}
+@media (hover: hover) {
+  :is([data-slot="navigation-menu-link"], [data-slot="navigation-menu-trigger"]):not(
+      [aria-expanded="true"],
+      [aria-current="page"]
+    ):hover {
+    background: var(--hover-tint);
+    color: var(--ink);
+  }
+}
+/* The plate of the page one is in travels to the next one. */
+@supports (anchor-scope: --nav-on) {
+  [data-slot="navigation-menu-list"] {
+    anchor-scope: --nav-on;
+  }
+  [data-slot="navigation-menu-list"]:has(> * > [aria-current="page"])::before {
+    content: "";
+    position: absolute;
+    position-anchor: --nav-on;
+    top: anchor(top);
+    left: anchor(left);
+    width: anchor-size(width);
+    height: anchor-size(height);
+    border-radius: var(--radius-control);
+    background: var(--well);
+    transition:
+      top 260ms var(--motion-ease),
+      left 260ms var(--motion-ease),
+      width 260ms var(--motion-ease);
+  }
+  [data-slot="navigation-menu-list"] > * > [aria-current="page"] {
+    background: transparent;
+    anchor-name: --nav-on;
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="navigation-menu-content"] {
+    border: 1px solid;
+  }
+  [data-slot="navigation-menu-link"][aria-current="page"] {
+    outline: 2px solid Highlight;
+  }
+}
+@media (pointer: coarse) {
+  :is([data-slot="navigation-menu-link"], [data-slot="navigation-menu-trigger"]) {
+    min-height: 44px;
+  }
 }

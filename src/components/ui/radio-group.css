@@ -1,16 +1,21 @@
 [data-choice="radio"] {
+  display: inline-grid;
+  position: relative;
+  flex: none;
+  place-items: center;
   width: 22px;
   height: 22px;
-  flex: none;
-  border: 1px solid var(--edge);
-  background: var(--panel);
-  border-radius: 100%;
-  display: inline-grid;
-  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--slot);
+  box-shadow: inset 0 1px 2px #0000002e;
   vertical-align: middle;
-  position: relative;
+  transition:
+    background-color var(--motion-fast),
+    box-shadow var(--motion-fast),
+    scale var(--motion-fast) var(--motion-ease);
 }
-[data-choice="radio"]:before {
+[data-choice="radio"]::before {
   content: "";
   position: absolute;
   inset: -10px;
@@ -24,25 +29,153 @@
   height: 26px;
 }
 [data-choice="radio"][aria-checked="true"] {
-  border: 2px solid var(--signal);
+  background: var(--accent);
+  box-shadow: var(--key-shadow);
 }
+[data-choice="radio"]:active:not([data-disabled]) {
+  scale: 0.92;
+}
+/* The point grows from the middle. */
 .tk-radio-mark {
   display: block;
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: var(--signal);
+  background: var(--on-accent);
   transform: scale(0);
-  transition: transform var(--motion-fast);
+  transition: transform var(--motion-duration) var(--motion-ease);
 }
-[aria-checked="true"] .tk-radio-mark {
+[data-size="sm"] > .tk-radio-mark {
+  width: 7px;
+  height: 7px;
+}
+[data-size="lg"] > .tk-radio-mark {
+  width: 11px;
+  height: 11px;
+}
+[aria-checked="true"] > .tk-radio-mark {
   transform: scale(1);
 }
-
 [data-choice="radio"][data-variant="outline"] {
+  background: var(--hover-tint);
+  box-shadow: none;
+}
+[data-choice="radio"][data-variant="outline"][aria-checked="true"] {
+  background: color-mix(in oklab, var(--accent) 20%, transparent);
+}
+[data-choice="radio"][data-variant="outline"] > .tk-radio-mark {
+  background: var(--signal);
+}
+[data-choice="radio"][aria-invalid="true"]:not([aria-checked="true"]) {
+  background: color-mix(in oklab, var(--destructive) 45%, var(--well));
+}
+[data-name="radio-group-item"][data-disabled] {
+  opacity: var(--disabled-opacity);
+}
+/* The group as buttons, as cards or as one bar. */
+[data-slot="radio-group"][data-appearance="segmented"] {
+  gap: 2px;
+  padding: 3px;
+  border-radius: calc(var(--radius-control) + 3px);
+  background: var(--well);
+  box-shadow: var(--sunk-shadow);
+}
+[data-name="radio-group-item"][data-appearance] {
+  min-height: 42px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  box-shadow: var(--raised-shadow);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 560;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast),
+    box-shadow var(--motion-press-duration),
+    transform var(--motion-press-duration);
+}
+[data-name="radio-group-item"][data-appearance]:active:not([data-disabled]) {
+  box-shadow: var(--raised-down);
+  transform: translateY(1px);
+}
+[data-name="radio-group-item"][data-appearance][aria-checked="true"] {
+  background: var(--accent);
+  box-shadow: var(--key-shadow);
+  color: var(--on-accent);
+}
+[data-name="radio-group-item"][data-appearance="segmented"] {
+  min-height: 38px;
+}
+[data-name="radio-group-item"][data-appearance="segmented"]:not([aria-checked="true"]) {
   background: transparent;
-  border-color: var(--signal);
-  color: var(--signal);
+  box-shadow: none;
+  color: var(--muted);
+}
+[data-name="radio-group-item"]:is(
+    [data-appearance="segmented"],
+    [data-appearance="buttons"],
+    [data-appearance="icons"]
+  )
+  > .tk-radio-mark {
+  display: none;
+}
+[data-name="radio-group-item"][data-appearance="cards"] {
+  align-items: flex-start;
+  min-width: 128px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--well);
+  box-shadow: none;
+  color: var(--ink);
+  text-align: start;
+}
+[data-name="radio-group-item"][data-appearance="cards"] > .tk-radio-mark {
+  width: 18px;
+  height: 18px;
+  background: radial-gradient(circle, var(--on-accent) 0 22%, transparent 26%) var(--slot);
+  transform: none;
+  transition: background-color var(--motion-fast);
+}
+[data-name="radio-group-item"][data-appearance="cards"][aria-checked="true"] {
+  background: color-mix(in oklab, var(--accent) 16%, var(--well));
+  box-shadow: none;
+  color: var(--ink);
+}
+[data-name="radio-group-item"][data-appearance="cards"]:not([aria-checked="true"])
+  > .tk-radio-mark {
+  background: var(--slot);
+}
+[data-name="radio-group-item"][data-appearance="cards"][aria-checked="true"] > .tk-radio-mark {
+  background-color: var(--accent);
+}
+@media (hover: hover) {
+  [data-choice="radio"]:not(
+      [aria-checked="true"],
+      [aria-invalid="true"],
+      [data-disabled],
+      [data-variant="outline"]
+    ):is(:hover, label:hover *) {
+    background: color-mix(in oklab, var(--ink) 9%, var(--slot));
+  }
+  [data-name="radio-group-item"]:is([data-appearance="buttons"], [data-appearance="icons"]):not(
+      [aria-checked="true"],
+      [data-disabled]
+    ):hover {
+    background: color-mix(in oklab, var(--ink) 7%, var(--raised));
+  }
+  [data-name="radio-group-item"][data-appearance="segmented"]:not(
+      [aria-checked="true"],
+      [data-disabled]
+    ):hover {
+    color: var(--ink);
+  }
+  [data-name="radio-group-item"][data-appearance="cards"]:not(
+      [aria-checked="true"],
+      [data-disabled]
+    ):hover {
+    background: var(--well-hover);
+  }
 }
 @media (forced-colors: active) {
   [role="radio"][aria-checked="true"] .tk-radio-mark {

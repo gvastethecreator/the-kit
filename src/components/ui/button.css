@@ -1,23 +1,25 @@
 .tk-button {
   display: inline-flex;
+  position: relative;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  position: relative;
-  vertical-align: middle;
   min-height: var(--h, 44px);
   padding: 0 17px;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: var(--radius-control);
   font-size: 1rem;
-  line-height: 1.25;
   font-weight: 620;
+  line-height: 1.25;
   text-align: center;
+  vertical-align: middle;
   cursor: pointer;
   transition:
     background-color var(--motion-fast),
-    transform var(--motion-press-duration),
-    box-shadow var(--motion-fast);
+    color var(--motion-fast),
+    opacity var(--motion-fast),
+    box-shadow var(--motion-press-duration),
+    transform var(--motion-press-duration);
 }
 .tk-button > [data-slot="key-content"] {
   display: inline-flex;
@@ -32,44 +34,56 @@
 }
 .tk-button.tk-primary {
   background: var(--accent);
+  box-shadow: var(--key-shadow);
   color: var(--on-accent);
-  box-shadow:
-    inset 0 1px 0 #ffffff42,
-    0 2px 0 var(--lift);
 }
 .tk-button.tk-secondary {
   background: var(--well);
   color: var(--ink);
 }
 .tk-button.tk-outline {
-  background: var(--panel);
+  background: var(--raised);
+  box-shadow: var(--raised-shadow);
   color: var(--ink);
-  border-color: var(--line);
-  box-shadow: var(--control-shadow);
-  font-weight: 550;
+  font-weight: 560;
 }
 .tk-button.tk-destructive {
-  color: var(--panel);
   background: var(--destructive);
+  box-shadow:
+    inset 0 1px 0 #ffffff42,
+    0 1px 0 color-mix(in oklab, var(--destructive) 68%, #000),
+    0 2px 3px #0003;
+  color: var(--panel);
 }
 .tk-button.tk-ghost {
+  background: transparent;
   color: inherit;
 }
 .tk-button.tk-link {
-  color: var(--signal);
-  text-underline-offset: 4px;
-  text-decoration: underline;
   padding-inline: 0;
+  color: var(--signal);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--motion-fast);
 }
 .tk-button.tk-xs {
   --h: 32px;
-  font-size: 0.8125rem;
   padding-inline: 9px;
+  font-size: 0.8125rem;
 }
 .tk-button.tk-sm {
   --h: 36px;
-  font-size: 0.875rem;
   padding-inline: 12px;
+  font-size: 0.875rem;
+}
+.tk-button:is(.tk-xs, .tk-sm) > [data-slot="key-content"] {
+  gap: 7px;
+}
+.tk-button:is(.tk-xs, .tk-sm) svg {
+  width: 16px;
+  height: 16px;
 }
 .tk-button.tk-lg {
   --h: 52px;
@@ -98,45 +112,98 @@
   font-weight: 600;
 }
 .tk-button[aria-disabled="true"]:not([aria-busy="true"]) {
-  opacity: 0.6;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 @media (hover: hover) {
-  .tk-button:not([aria-disabled="true"]):hover {
-    box-shadow: inset 0 0 0 100px #7772;
+  .tk-button.tk-primary:not([aria-disabled="true"]):hover {
+    background: color-mix(in oklab, var(--on-accent) 13%, var(--accent));
+  }
+  .tk-button.tk-secondary:not([aria-disabled="true"]):hover {
+    background: color-mix(in oklab, var(--ink) 9%, var(--well));
+  }
+  .tk-button.tk-outline:not([aria-disabled="true"]):hover {
+    background: color-mix(in oklab, var(--ink) 7%, var(--raised));
+  }
+  .tk-button.tk-destructive:not([aria-disabled="true"]):hover {
+    background: color-mix(in oklab, var(--panel) 13%, var(--destructive));
+  }
+  .tk-button.tk-ghost:not([aria-disabled="true"]):hover {
+    background: var(--hover-tint);
+  }
+  .tk-button.tk-link:not([aria-disabled="true"]):hover {
+    text-decoration-color: currentColor;
   }
 }
-.tk-button:not([aria-disabled="true"]):active {
+/* It goes down and its edge goes in. */
+.tk-button:not(.tk-link, [aria-disabled="true"]):active {
   transform: translateY(1px);
+}
+.tk-button:is(.tk-primary, .tk-destructive):not([aria-disabled="true"]):active {
+  box-shadow: var(--key-down);
+}
+.tk-button.tk-destructive:not([aria-disabled="true"]):active {
+  box-shadow:
+    inset 0 1px 0 #ffffff24,
+    0 0 0 transparent,
+    0 1px 1px #0003;
+}
+.tk-button.tk-outline:not([aria-disabled="true"]):active {
+  box-shadow: var(--raised-down);
+}
+.tk-button.tk-secondary:not([aria-disabled="true"]):active {
+  background: color-mix(in oklab, var(--ink) 14%, var(--well));
+}
+.tk-button.tk-ghost:not([aria-disabled="true"]):active {
+  background: color-mix(in oklab, var(--ink) 13%, transparent);
 }
 .tk-button[aria-busy="true"] {
   cursor: progress;
 }
-.tk-button[aria-busy="true"]::before {
+.tk-button[data-status="pending"] {
+  white-space: normal;
+}
+/* What it is doing, before its text. */
+.tk-button[aria-busy="true"]::before,
+.tk-button:is([data-status="success"], [data-status="error"])::before {
   content: "";
+  flex: none;
   width: 16px;
   height: 16px;
-  border: 2px solid;
-  border-top-color: transparent;
+}
+.tk-button[aria-busy="true"]::before {
+  border: 2px solid color-mix(in oklab, currentColor 26%, transparent);
+  border-top-color: currentColor;
   border-radius: 50%;
-  animation: tk-spin calc(4 * var(--motion-duration)) linear infinite;
+  animation: tk-spin 720ms linear infinite;
 }
 @keyframes tk-spin {
   to {
     transform: rotate(360deg);
   }
 }
-
-.tk-button[data-status="success"]:before,
-.tk-button[data-status="error"]:before {
-  font-weight: 700;
+.tk-button:is([data-status="success"], [data-status="error"])::before {
+  background: currentColor;
+  mask: var(--mark) center / contain no-repeat;
+  animation: tk-mark var(--motion-duration) var(--motion-ease);
 }
-.tk-button[data-status="success"]:before {
-  content: "✓";
+.tk-button[data-status="success"]::before {
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 8.5 3.6 3.6 7.4-8'/%3E%3C/svg%3E");
 }
-.tk-button[data-status="error"]:before {
-  content: "!";
+.tk-button[data-status="error"]::before {
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2.5v7M8 13.4v.1'/%3E%3C/svg%3E");
 }
-.tk-button[data-status="pending"] {
-  white-space: normal;
+@keyframes tk-mark {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+@media (pointer: coarse) {
+  /* A small button takes a whole finger, without growing. */
+  .tk-button:is(.tk-xs, .tk-sm)::after {
+    content: "";
+    position: absolute;
+    inset: calc(50% - 22px) 0;
+  }
 }

@@ -18,7 +18,23 @@ export function Attachment({
 }) {
   return (
     <div data-slot="attachment" {...props}>
-      {src ? <img loading="lazy" src={src} alt="" /> : <span aria-hidden="true">↳</span>}
+      {src ? (
+        <img loading="lazy" src={src} alt="" />
+      ) : (
+        <span data-part="file" aria-hidden="true">
+          <svg
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M11.5 2.5h-5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-9z" />
+            <path d="M11.5 2.5v4h4M7.5 10.5h5M7.5 13.5h3" />
+          </svg>
+        </span>
+      )}
       <div>
         <strong>{name}</strong>
         {meta && <small>{meta}</small>}

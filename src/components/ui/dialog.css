@@ -1,46 +1,18 @@
-:is(
-  [data-slot="dialog-backdrop"],
-  [data-name="dialog-overlay"],
-  [data-slot="overlay-backdrop"],
-  [data-slot="dialog-backdrop"],
-  [data-slot="drawer-backdrop"]
-) {
-  background: #10101066;
+:is([data-name="dialog-overlay"], [data-name="overlay-backdrop"]) {
   position: fixed;
   inset: 0;
+  background: var(--overlay-color);
 }
-:is(
-  [data-name="dialog-content"],
-  [data-slot="dialog-content"],
-  [data-slot="dialog-popup"],
-  [data-slot="overlay-content"]
-) {
-  background: var(--panel);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-overlay);
-  max-height: 92dvh;
+:is([data-name="dialog-content"], [data-slot="dialog-popup"], [data-slot="overlay-content"]) {
   max-width: calc(100vw - 24px);
+  max-height: 92dvh;
   overflow: auto;
-  border-radius: 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--popup);
+  box-shadow: var(--popup-shadow);
+  color: var(--ink);
 }
-:is([data-name="dialog-title"], [data-slot="dialog-title"]) {
-  font-size: 1.375rem;
-  font-weight: 620;
-  letter-spacing: -0.03em;
-}
-:is([data-name="dialog-description"], [data-slot="dialog-description"]) {
-  color: var(--muted);
-  font-size: 1rem;
-}
-[data-slot="dialog-footer"],
-[data-slot="overlay-footer"] {
-  display: flex;
-  justify-content: end;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
 [data-name="dialog-content"] {
   width: min(480px, calc(100vw - 32px));
   padding: 24px;
@@ -48,16 +20,37 @@
 }
 [data-slot="dialog-header"] {
   display: grid;
-  gap: 8px;
-  padding-inline-end: 24px;
+  gap: 6px;
+  padding-inline-end: 32px;
+  text-align: start;
 }
-[data-name="dialog-overlay"],
-[data-name="overlay-backdrop"] {
-  background: #10101066;
+[data-name="dialog-title"] {
+  font-size: 1.375rem;
+  font-weight: 640;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-wrap: balance;
 }
-[data-slot="dialog-footer"] {
+[data-name="dialog-description"] {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+[data-slot="dialog-footer"],
+[data-slot="overlay-footer"] {
   display: flex;
-  justify-content: end;
-  gap: 12px;
   flex-wrap: wrap;
+  justify-content: end;
+  gap: 10px;
+  margin-top: 4px;
+}
+@media (forced-colors: active) {
+  [data-name="dialog-content"] {
+    border: 1px solid;
+  }
+}
+@media (max-width: 30rem) {
+  [data-slot="dialog-footer"] > * {
+    flex: 1 1 auto;
+  }
 }

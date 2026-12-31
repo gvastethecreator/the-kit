@@ -7,11 +7,17 @@
 [data-slot="typography"] > * + * {
   margin-block-start: 1em;
 }
+[data-slot="typography"] > * + :is(h2, h3, h4) {
+  margin-block-start: 1.5em;
+}
+[data-slot="typography"] > :is(h1, h2, h3, h4) + * {
+  margin-block-start: 0.6em;
+}
 :is([data-slot="typography"] :is(h1, h2, h3, h4), [data-slot^="typography-h"]) {
+  font-family: var(--font-heading, "Funnel Display Variable", sans-serif);
+  font-weight: 640;
+  letter-spacing: -0.035em;
   line-height: 1.12;
-  font-family: "Funnel Display Variable", sans-serif;
-  font-weight: 650;
-  letter-spacing: -0.032em;
   text-wrap: balance;
 }
 :is([data-slot="typography"] h1, [data-slot="typography-h1"]) {
@@ -22,23 +28,48 @@
 }
 :is([data-slot="typography"] h3, [data-slot="typography-h3"]) {
   font-size: 1.3rem;
+  line-height: 1.2;
 }
 [data-slot="typography-lead"] {
-  font-size: 1.15rem;
   color: var(--muted);
+  font-size: 1.15rem;
+  line-height: 1.5;
+}
+[data-slot="typography"] a {
+  border-radius: 3px;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color var(--motion-fast);
 }
 :is([data-slot="typography-quote"], [data-slot="typography"] blockquote) {
-  padding-inline-start: 1em;
-  border-inline-start: 3px solid var(--accent);
+  padding: 0.85em 1.1em;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--ink) 6%, transparent);
+  color: var(--ink);
 }
 :is([data-slot="typography-code"], [data-slot="typography"] code) {
-  background: var(--well);
-  font-family: "Commit Mono", monospace;
-  font-size: 0.9em;
   padding: 2px 5px;
   border-radius: 5px;
+  background: color-mix(in oklab, var(--ink) 9%, transparent);
+  font-family: "Commit Mono", monospace;
+  font-size: 0.88em;
+  letter-spacing: 0;
 }
 :is([data-slot="typography-list"], [data-slot="typography"] ul) {
-  list-style: disc;
   padding-inline-start: 1.2em;
+  list-style: disc;
+}
+:is([data-slot="typography-list"], [data-slot="typography"] :is(ul, ol)) > li + li {
+  margin-block-start: 0.3em;
+}
+:is([data-slot="typography-list"], [data-slot="typography"] :is(ul, ol)) > li::marker {
+  color: var(--muted);
+}
+@media (hover: hover) {
+  [data-slot="typography"] a:hover {
+    text-decoration-color: currentColor;
+  }
 }

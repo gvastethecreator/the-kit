@@ -8,7 +8,24 @@ type Column<T> = {
   label: string;
   value: (row: T) => string | number;
   render?: (row: T) => React.ReactNode;
+  /** Aligned as numbers. Without it, a column of plain numbers already is. */
+  numeric?: boolean;
 };
+function Arrow({ d }: { d: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={d} />
+    </svg>
+  );
+}
 export function DataTable<T>({
   rows,
   columns,
@@ -55,6 +72,9 @@ export function DataTable<T>({
           : collator.compare(String(x), String(y)))
       );
     });
+  const first = rows[0],
+    numeric = (c: Column<T>) =>
+      c.numeric ?? (!c.render && first !== undefined && typeof c.value(first) === "number");
   const size = Math.max(1, Math.floor(pageSize)),
     last = Math.max(0, Math.ceil(found.length / size) - 1),
     index = Math.min(page, last);
@@ -75,6 +95,7 @@ export function DataTable<T>({
             {columns.map((c) => (
               <TableHead
                 key={c.id}
+                numeric={numeric(c)}
                 aria-sort={c === col ? (order.desc ? "descending" : "ascending") : undefined}
               >
                 <button
@@ -85,7 +106,17 @@ export function DataTable<T>({
                   }}
                 >
                   {c.label}
-                  <span aria-hidden="true">{c === col ? (order.desc ? " ↓" : " ↑") : " ↕"}</span>
+                  <svg
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M8 13V3M4 7l4-4 4 4" />
+                  </svg>
                 </button>
               </TableHead>
             ))}
@@ -96,7 +127,9 @@ export function DataTable<T>({
             found.slice(index * size, (index + 1) * size).map((r) => (
               <TableRow key={rowKey(r)}>
                 {columns.map((c) => (
-                  <TableCell key={c.id}>{c.render ? c.render(r) : c.value(r)}</TableCell>
+                  <TableCell key={c.id} numeric={numeric(c)}>
+                    {c.render ? c.render(r) : c.value(r)}
+                  </TableCell>
                 ))}
               </TableRow>
             ))
@@ -114,7 +147,7 @@ export function DataTable<T>({
           disabled={!index}
           onClick={() => go(index - 1)}
         >
-          ‹
+          <Arrow d="m10 3.5-4.5 4.5 4.5 4.5" />
         </button>
         <output>
           {found.length ? index + 1 : 0} / {found.length ? last + 1 : 0}
@@ -125,7 +158,7 @@ export function DataTable<T>({
           disabled={index >= last}
           onClick={() => go(index + 1)}
         >
-          ›
+          <Arrow d="m6 3.5 4.5 4.5L6 12.5" />
         </button>
       </div>
     </div>

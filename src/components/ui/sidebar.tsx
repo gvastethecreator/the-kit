@@ -7,6 +7,7 @@ const State = React.createContext<{
   toggle: () => void;
   mobile: boolean;
   id: string;
+  moved: boolean;
   close: () => void;
 } | null>(null);
 export function useSidebar() {
@@ -20,7 +21,8 @@ export function SidebarProvider({
 }: React.PropsWithChildren<{ defaultOpen?: boolean }>) {
   const [wide, expand] = React.useState(defaultOpen),
     [narrow, show] = React.useState(false),
-    [mobile, set] = React.useState(false);
+    [mobile, set] = React.useState(false),
+    [moved, move] = React.useState(false);
   const id = React.useId();
   React.useEffect(() => {
     const query = matchMedia("(max-width: 48rem)");
@@ -37,12 +39,19 @@ export function SidebarProvider({
       value={{
         id,
         mobile,
+        moved,
         open: mobile ? narrow : wide,
         close: () => show(false),
-        toggle: () => (mobile ? show(!narrow) : expand(!wide)),
+        toggle: () => {
+          move(true);
+          if (mobile) show(!narrow);
+          else expand(!wide);
+        },
       }}
     >
-      <div data-slot="sidebar-layout">{children}</div>
+      <div data-slot="sidebar-layout" data-moved={moved || undefined}>
+        {children}
+      </div>
     </State.Provider>
   );
 }
@@ -70,6 +79,7 @@ export function Sidebar({ label, children }: React.PropsWithChildren<{ label: st
     <nav
       data-slot="sidebar"
       id={id}
+      hidden={!open}
       aria-label={label}
       onClick={(e) => {
         if (e.target instanceof Element && e.target.closest("a")) close();
@@ -78,7 +88,7 @@ export function Sidebar({ label, children }: React.PropsWithChildren<{ label: st
       {children}
     </nav>
   );
-  if (!mobile) return open ? body : null;
+  if (!mobile) return body;
   return (
     <Sheet
       side="left"

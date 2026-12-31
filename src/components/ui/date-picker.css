@@ -1,8 +1,9 @@
 [data-slot="date-picker"] {
-  position: relative;
   display: inline-block;
+  position: relative;
   max-width: 100%;
 }
+/* The one the form reads. It is under the button, so its notice appears in its place. */
 [data-slot="date-picker"] > input {
   position: absolute;
   inset: 0;
@@ -10,11 +11,25 @@
   opacity: 0;
   pointer-events: none;
 }
+[data-slot="date-picker"] .tk-button {
+  font-variant-numeric: tabular-nums;
+}
+[data-slot="date-picker"] .tk-button svg {
+  width: 16px;
+  height: 16px;
+  margin-inline-start: -3px;
+  color: var(--muted);
+}
+[data-slot="date-picker"] .tk-button[data-empty] {
+  color: var(--muted);
+}
 [data-name="date-panel"] {
-  width: min(330px, calc(100vw - 16px));
+  width: min(328px, calc(100vw - 16px));
   max-width: calc(100vw - 16px);
-  padding: 6px;
+  padding: 4px;
 }
 [data-name="date-panel"] [data-slot="calendar"] {
-  border: 0;
+  width: 100%;
+  background: transparent;
+  box-shadow: none;
 }

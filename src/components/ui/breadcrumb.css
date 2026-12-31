@@ -2,21 +2,44 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: 2px 8px;
   color: var(--muted);
-  gap: 10px;
   font-size: 0.9375rem;
+}
+[data-slot="breadcrumb-item"] {
+  display: inline-flex;
+  align-items: center;
 }
 [data-slot="breadcrumb-link"] {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
+  min-height: 34px;
+  border-radius: 4px;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition:
+    color var(--motion-fast),
+    text-decoration-color var(--motion-fast);
+}
+[data-slot="breadcrumb-separator"] {
+  color: color-mix(in oklab, var(--muted) 55%, transparent);
+  user-select: none;
 }
 [data-slot="breadcrumb-page"] {
   color: var(--ink);
-  font-weight: 550;
+  font-weight: 600;
 }
-[data-slot="breadcrumb-link"]:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+@media (hover: hover) {
+  [data-slot="breadcrumb-link"]:hover {
+    color: var(--ink);
+    text-decoration-color: color-mix(in oklab, currentColor 55%, transparent);
+  }
+}
+@media (pointer: coarse) {
+  [data-slot="breadcrumb-link"] {
+    min-height: 44px;
+  }
 }

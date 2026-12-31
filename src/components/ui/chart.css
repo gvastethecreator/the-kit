@@ -5,26 +5,101 @@
 [data-slot="chart"] figcaption {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
   justify-content: space-between;
-  font-weight: 650;
+  gap: 4px 12px;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+}
+[data-slot="chart"] output {
+  color: var(--muted);
+  font-weight: 500;
 }
 [data-slot="chart"] svg {
+  display: block;
   width: 100%;
+  margin-block: 14px 8px;
   overflow: visible;
-  margin-block: 12px;
 }
-[data-slot="chart"] g:focus-visible {
-  outline: 2px solid var(--signal);
+[data-slot="chart"] svg > path {
+  fill: none;
+  stroke: color-mix(in oklab, var(--ink) 9%, transparent);
+  vector-effect: non-scaling-stroke;
 }
+[data-slot="chart"] svg > path[data-part="base"] {
+  stroke: color-mix(in oklab, var(--ink) 24%, transparent);
+}
+[data-slot="chart"] svg > path[data-part="line"] {
+  stroke: var(--signal);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5px;
+}
+[data-slot="chart"] svg > path[data-part="area"] {
+  fill: color-mix(in oklab, var(--signal) 11%, transparent);
+  stroke: none;
+}
+[data-slot="chart"] g {
+  outline: 0;
+}
+[data-slot="chart"] :is([data-part="bar"], [data-part="dot"]) {
+  fill: var(--accent);
+  transition:
+    x 320ms var(--motion-ease),
+    y 320ms var(--motion-ease),
+    width 320ms var(--motion-ease),
+    height 320ms var(--motion-ease),
+    cx 320ms var(--motion-ease),
+    cy 320ms var(--motion-ease),
+    r var(--motion-duration) var(--motion-ease),
+    opacity var(--motion-fast),
+    scale 420ms var(--motion-ease) calc(var(--i) * 22ms);
+}
+[data-slot="chart"] [data-part="bar"] {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+[data-slot="chart"] [data-part="bar"][data-under] {
+  transform-origin: 50% 0;
+}
+[data-slot="chart"] [data-part="dot"] {
+  stroke: var(--panel);
+  stroke-width: 2px;
+}
+/* The bars grow from their line. */
+@starting-style {
+  [data-slot="chart"] [data-part="bar"] {
+    scale: 1 0;
+  }
+}
+[data-slot="chart"] svg:has([data-current]) g:not([data-current]) [data-part="bar"] {
+  opacity: 0.42;
+}
+[data-slot="chart"] g:focus-visible [data-part="bar"] {
+  stroke: var(--signal);
+  stroke-width: 2px;
+  paint-order: stroke;
+}
+/* In the order of the drawing. */
 [data-slot="chart"] dl {
-  display: flex;
-  gap: 8px;
-  justify-content: space-around;
+  direction: ltr;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(max-content, 1fr);
   overflow: auto;
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
   text-align: center;
+  scrollbar-width: none;
 }
 [data-slot="chart"] dt {
   color: var(--muted);
+}
+[data-slot="chart"] :is(dt, dd) {
+  transition: color var(--motion-fast);
+}
+[data-slot="chart"] dd {
+  font-weight: 560;
+}
+[data-slot="chart"] [data-current] dt {
+  color: var(--ink);
 }

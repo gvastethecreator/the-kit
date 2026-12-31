@@ -1,3 +1,10 @@
-[data-slot="menu-trigger"][aria-expanded="true"] {
-  border-color: var(--signal);
+/* The arrow of the button turns when its menu is open. */
+[data-slot="menu-trigger"] .lucide-chevron-down,
+.tk-button[aria-haspopup="menu"] .lucide-chevron-down {
+  margin-inline-end: -4px;
+  transition: rotate var(--motion-duration) var(--motion-ease);
+}
+:is([data-slot="menu-trigger"], .tk-button[aria-haspopup="menu"])[aria-expanded="true"]
+  .lucide-chevron-down {
+  rotate: 180deg;
 }

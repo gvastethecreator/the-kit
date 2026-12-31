@@ -5,33 +5,22 @@
   [data-slot="textarea-well"]
 ) {
   box-sizing: border-box;
+  width: 100%;
   min-width: 0;
   max-width: 100%;
-  width: 100%;
   min-height: var(--control-height);
   padding: 0 14px;
-  background: var(--panel);
-  border-radius: 8px;
-  border: 1px solid var(--edge);
-  box-shadow: inset 0 1px 2px var(--shade);
-  font-size: 1rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--well);
+  box-shadow: var(--sunk-shadow);
   color: var(--ink);
+  font-size: 1rem;
+  transition: background-color var(--motion-fast);
 }
 :where(input, textarea)::placeholder {
   color: var(--muted);
   opacity: 1;
-}
-:where([data-slot="input-well"], [data-slot="textarea-well"]) :is(input, textarea) {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  outline: 0;
-  min-width: 0;
-  flex: 1;
-}
-:where([data-slot="input-well"], [data-slot="textarea-well"]):focus-within {
-  outline: 2px solid var(--signal);
-  outline-offset: 3px;
 }
 [data-slot="input-well"],
 [data-slot="textarea-well"] {
@@ -39,28 +28,68 @@
   align-items: center;
   gap: 8px;
 }
-[data-slot="input-clear"],
-[data-slot="input-reveal"],
-[data-slot="input-copy"] {
-  min-height: 36px;
-  min-width: 36px;
-  display: grid;
-  place-items: center;
-}
-
-[data-slot="input"][data-size="sm"],
-[data-slot="input-well"][data-size="sm"] {
-  min-height: 36px;
-}
-[data-slot="input"][data-size="lg"],
-[data-slot="input-well"][data-size="lg"] {
-  min-height: 52px;
+:where([data-slot="input-well"], [data-slot="textarea-well"]) :is(input, textarea) {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
 }
 [data-slot="input-well"] input {
   width: 100%;
-  padding-inline: 0;
   height: auto;
   min-height: 40px;
+  padding-inline: 0;
+}
+:is(input[data-slot="input"], textarea[data-slot="textarea"]):focus-visible,
+:is([data-slot="input-well"], [data-slot="textarea-well"]):has(:is(input, textarea):focus-visible) {
+  outline: 2px solid var(--signal);
+  outline-offset: 1px;
+}
+[data-slot="input-well"] :is(input, textarea):focus-visible {
+  outline: 0;
+}
+[data-slot="input-leading"] {
+  color: var(--muted);
+  transition: color var(--motion-fast);
+}
+[data-slot="input-well"]:focus-within [data-slot="input-leading"] {
+  color: var(--ink);
+}
+[data-slot="input-trailing"] {
+  margin-inline-end: -9px;
+}
+[data-slot="input-clear"],
+[data-slot="input-reveal"],
+[data-slot="input-copy"] {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+:is([data-slot="input-clear"], [data-slot="input-reveal"], [data-slot="input-copy"]):active {
+  background: color-mix(in oklab, var(--ink) 13%, transparent);
+}
+:is([data-slot="input"], [data-slot="input-well"])[data-size="sm"] {
+  min-height: 36px;
+  padding-inline: 11px;
+  font-size: 0.875rem;
+}
+[data-slot="input-well"][data-size="sm"] input {
+  min-height: 32px;
+  font-size: 0.875rem;
+}
+[data-slot="input-well"][data-size="sm"]
+  :is([data-slot="input-clear"], [data-slot="input-reveal"], [data-slot="input-copy"]) {
+  min-width: 28px;
+  min-height: 28px;
+}
+:is([data-slot="input"], [data-slot="input-well"])[data-size="lg"] {
+  min-height: 52px;
+  padding-inline: 16px;
 }
 :where(
   [data-slot="input"],
@@ -70,16 +99,74 @@
 )[data-variant="ghost"] {
   background: transparent;
   box-shadow: none;
-  border-color: transparent;
 }
 [data-field-surface="outline"] {
+  background: var(--hover-tint);
+  box-shadow: none;
+}
+[data-field-surface="ghost"] {
   background: transparent;
   box-shadow: none;
 }
 [data-field-surface="raised"] {
-  box-shadow: var(--shadow-raised);
+  background: var(--raised);
+  box-shadow: var(--raised-shadow);
 }
 [data-field-surface="display"] {
   background: var(--well);
   font-variant-numeric: tabular-nums;
+}
+[data-field-surface][data-readonly] {
+  background: transparent;
+  box-shadow: none;
+}
+/* Wrong: the well takes the color, and so does its ring. */
+:is(
+  [data-slot="input"],
+  [data-slot="input-well"],
+  [data-slot="textarea"],
+  [data-slot="textarea-well"]
+):is([aria-invalid="true"], [data-invalid]) {
+  background: color-mix(in oklab, var(--destructive) 17%, var(--well));
+}
+:is([data-slot="input"], [data-slot="textarea"])[aria-invalid="true"]:focus-visible,
+:is([data-slot="input-well"], [data-slot="textarea-well"])[data-invalid]:has(:focus-visible) {
+  outline-color: var(--destructive);
+}
+/* The browser paints what it fills in. */
+:is([data-slot="input"], [data-slot="input-well"] input):autofill {
+  box-shadow: inset 0 0 0 100vmax color-mix(in oklab, var(--signal) 9%, var(--well));
+  caret-color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+}
+@media (hover: hover) {
+  :is(
+      input[data-slot="input"],
+      textarea[data-slot="textarea"],
+      [data-slot="input-well"],
+      [data-slot="textarea-well"]
+    ):not(
+      [aria-invalid="true"],
+      [data-invalid],
+      [data-disabled],
+      [data-readonly],
+      :disabled,
+      [data-field-surface="raised"]
+    ):hover {
+    background: var(--well-hover);
+  }
+  :is([data-slot="input-clear"], [data-slot="input-reveal"], [data-slot="input-copy"]):hover {
+    background: var(--hover-tint);
+    color: var(--ink);
+  }
+}
+@media (forced-colors: active) {
+  :is(
+    input[data-slot="input"],
+    textarea[data-slot="textarea"],
+    [data-slot="input-well"],
+    [data-slot="textarea-well"]
+  ) {
+    border: 1px solid;
+  }
 }

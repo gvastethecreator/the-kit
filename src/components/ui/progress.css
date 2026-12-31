@@ -1,41 +1,64 @@
+[data-slot="progress-header"] {
+  margin-bottom: 2px;
+}
+[data-slot="progress-label"] {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+/* A space of a fixed width font is too wide before a sign. */
+[data-slot="progress-value"] {
+  font-size: 0.8125rem;
+  word-spacing: -0.3em;
+}
 [data-slot="progress-track"] {
   position: relative;
-  overflow: hidden;
-  border-radius: 8px;
-  background: var(--well);
-  height: 7px;
   width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--rail);
+  box-shadow: none;
 }
-[data-slot="progress-header"] {
-  margin-bottom: 9px;
+[data-slot="progress"][data-size="sm"] [data-slot="progress-track"] {
+  height: 4px;
+}
+[data-slot="progress"][data-size="lg"] [data-slot="progress-track"] {
+  height: 10px;
 }
 [data-slot="progress-indicator"] {
   position: absolute;
   inset: 0;
-  transform-origin: left;
-  background-color: var(--accent);
   border-radius: inherit;
+  background-color: var(--accent);
   box-shadow: none;
-}
-[data-slot="progress-indicator"]:dir(rtl) {
   transform-origin: left;
+}
+[data-slot="progress-buffer"] {
+  background: color-mix(in oklab, var(--ink) 16%, transparent);
 }
 [data-slot="progress-sweep"] {
   position: absolute;
   inset-block: 0;
   width: 38%;
-  background-color: var(--accent);
   border-radius: inherit;
-  animation: tk-sweep calc(var(--motion-duration) * 6) ease-in-out infinite;
+  background-color: var(--accent);
+  box-shadow: none;
+  animation: tk-sweep 1.2s ease-in-out infinite;
+}
+[data-slot="progress-sweep"][data-striped] {
+  background-image: repeating-linear-gradient(135deg, transparent 0 5px, #ffffff80 5px 7px);
 }
 [data-mode="circular"][data-indeterminate] svg {
-  animation: tk-roll calc(var(--motion-duration) * 5) linear infinite;
+  animation: tk-roll 1s linear infinite;
+}
+[data-mode="circular"] svg circle:first-child {
+  stroke: var(--rail);
 }
 @keyframes tk-sweep {
-  0% {
+  from {
     transform: translateX(-100%);
   }
-  100% {
+  to {
     transform: translateX(285%);
   }
 }
@@ -44,21 +67,21 @@
     transform: rotate(360deg);
   }
 }
-
-[data-slot="progress"][data-size="sm"] [data-slot="progress-track"] {
-  height: 4px;
-}
-[data-slot="progress"][data-size="lg"] [data-slot="progress-track"] {
-  height: 10px;
-}
-[data-slot="progress"][data-variant="destructive"] [data-slot="progress-indicator"] {
+[data-slot="progress"][data-variant="destructive"]
+  :is([data-slot="progress-indicator"], [data-slot="progress-sweep"]) {
   background-color: var(--destructive);
 }
 [data-slot="progress"][data-orientation="vertical"] [data-slot="progress-track"] {
   width: 140px;
-  rotate: -90deg;
   margin-block: 72px;
+  rotate: -90deg;
 }
-[data-slot="progress-sweep"][data-striped] {
-  background-image: repeating-linear-gradient(135deg, transparent 0 5px, #ffffff80 5px 7px);
+@media (forced-colors: active) {
+  [data-slot="progress-track"] {
+    outline: 1px solid;
+  }
+  [data-slot="progress-indicator"] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
 }

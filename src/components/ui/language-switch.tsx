@@ -70,24 +70,30 @@ export type LanguageSwitchProps = Omit<React.ComponentProps<"nav">, "children"> 
   languages: readonly Language[];
   value: string;
   onValueChange?: (code: string) => void;
+  /** "quiet" is one more link of a footer or a menu: the other languages, by their name. "segmented" shows them all. */
+  variant?: "quiet" | "segmented";
   /** Remembers the choice of a link there. */
   storageKey?: string;
 };
 
+/** The browser already chooses the language, so this goes where nobody has to look at it: the footer, or the options of an app. */
 export function LanguageSwitch({
   languages,
   value,
   onValueChange,
+  variant = "quiet",
   storageKey,
   className,
   style,
   "aria-label": label = "Language",
   ...props
 }: LanguageSwitchProps) {
+  const quiet = variant === "quiet";
   return (
     <nav
       {...props}
       data-slot="language-switch"
+      data-variant={variant}
       aria-label={label}
       className={className}
       style={
@@ -98,13 +104,20 @@ export function LanguageSwitch({
         } as React.CSSProperties
       }
     >
-      {languages.map(({ code, label: name, short, href }) => {
+      {(quiet ? languages.filter(({ code }) => code !== value) : languages).map((one, i) => {
+        const { code, label: name, short, href } = one;
+        // A quiet one turns into the language it leaves, so its place in the row is what stays.
+        const key = quiet ? i : code;
         const shared = {
           lang: code,
-          "aria-label": name,
-          title: name,
           "data-name": "language",
-          children: short ?? code.slice(0, 2).toUpperCase(),
+          ...(quiet
+            ? { children: name }
+            : {
+                "aria-label": name,
+                title: name,
+                children: short ?? code.slice(0, 2).toUpperCase(),
+              }),
         };
         const choose = () => {
           if (storageKey) store(storageKey, code);
@@ -113,7 +126,7 @@ export function LanguageSwitch({
         return href ? (
           <a
             {...shared}
-            key={code}
+            key={key}
             href={href}
             hrefLang={code}
             aria-current={code === value ? "page" : undefined}
@@ -122,9 +135,9 @@ export function LanguageSwitch({
         ) : (
           <button
             {...shared}
-            key={code}
+            key={key}
             type="button"
-            aria-pressed={code === value}
+            aria-pressed={quiet ? undefined : code === value}
             onClick={choose}
           />
         );

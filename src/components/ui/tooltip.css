@@ -1,10 +1,26 @@
 [data-slot="tooltip-popup"],
 [data-slot="tooltip-content"] {
-  color: var(--panel);
-  background: var(--ink);
-  padding: 8px 12px;
-  font-size: 0.875rem;
-  border-radius: 8px;
   max-width: min(300px, 90vw);
-  box-shadow: var(--shadow-overlay);
+  padding: 6px 11px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--ink);
+  box-shadow: 0 4px 14px #0004;
+  color: var(--panel);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+[data-slot="tooltip-content"]
+  :is([data-slot="tooltip-shortcut"], [data-slot="tooltip-description"]) {
+  color: color-mix(in oklab, var(--panel) 68%, var(--ink));
+}
+[data-slot="tooltip-content"][data-variant="rich"] {
+  padding: 12px;
+  border-radius: 10px;
+}
+@media (forced-colors: active) {
+  [data-slot="tooltip-content"] {
+    border: 1px solid;
+  }
 }

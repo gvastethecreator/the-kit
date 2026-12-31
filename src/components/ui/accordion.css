@@ -1,36 +1,125 @@
 [data-slot="accordion"] {
-  border-block: 1px solid var(--line);
+  gap: 4px;
+  border: 0;
 }
-[data-slot="accordion-item"] + [data-slot="accordion-item"] {
-  border-top: 1px solid var(--line);
+[data-slot="accordion-item"] {
+  overflow: clip;
+  border: 0;
+  border-radius: 5px;
+  background: color-mix(in oklab, var(--ink) 5%, transparent);
+  box-shadow: none;
+  transition: background-color var(--motion-duration);
+}
+/* The group has the round corners, not each of its rows. */
+[data-slot="accordion-item"]:first-child {
+  border-start-start-radius: 12px;
+  border-start-end-radius: 12px;
+}
+[data-slot="accordion-item"]:last-child {
+  border-end-start-radius: 12px;
+  border-end-end-radius: 12px;
+}
+[data-slot="accordion-item"][data-open] {
+  background: color-mix(in oklab, var(--ink) 9%, transparent);
+}
+[data-slot="accordion"][data-variant="separated"] {
+  gap: 10px;
+}
+[data-slot="accordion"][data-variant="separated"] > [data-slot="accordion-item"] {
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--surface-shadow);
+}
+[data-slot="accordion"][data-variant="card"] {
+  gap: 2px;
+  padding: 5px;
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+  box-shadow: var(--surface-shadow);
+}
+[data-slot="accordion"][data-variant="card"] > [data-slot="accordion-item"] {
+  border-radius: 9px;
+}
+[data-slot="accordion"][data-variant="card"] > [data-slot="accordion-item"]:not([data-open]) {
+  background: transparent;
+}
+/* The question reads as text, also inside its heading. */
+[data-slot="accordion-item"] > :is(h1, h2, h3, h4, h5, h6) {
+  font-family: inherit;
 }
 [data-slot="accordion-trigger"] {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 14px;
   width: 100%;
-  gap: 16px;
-  min-height: 54px;
-  text-align: start;
+  min-height: 48px;
+  padding: 11px 14px;
+  border-radius: inherit;
+  color: var(--ink);
+  font-family: inherit;
   font-size: 1rem;
   font-weight: 600;
-  color: var(--ink);
-  padding-block: 12px;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  text-align: start;
+  transition: background-color var(--motion-fast);
+}
+[data-slot="accordion-trigger"][data-size="sm"] {
+  min-height: 42px;
+  padding-block: 8px;
+  font-size: 0.9375rem;
+}
+[data-slot="accordion-trigger"][data-size="lg"] {
+  min-height: 56px;
+  padding-block: 15px;
+  font-size: 1.0625rem;
+}
+[data-slot="accordion-trigger"]:focus-visible {
+  outline-offset: -2px;
+}
+[data-slot="accordion-trigger"]:active {
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
 }
 [data-slot="accordion-trigger-content"] {
   flex: 1;
 }
+[data-slot="accordion-title"] {
+  font: inherit;
+  letter-spacing: inherit;
+}
+/* It opens from its height, so the rows below go with it. */
+[data-orientation="vertical"] > [data-slot="accordion-item"] > [data-slot="accordion-panel"] {
+  height: var(--accordion-panel-height);
+  overflow: hidden;
+  transition: height 280ms var(--motion-ease);
+}
+[data-orientation="vertical"]
+  > [data-slot="accordion-item"]
+  > [data-slot="accordion-panel"]:is([data-starting-style], [data-ending-style]) {
+  height: 0;
+}
 [data-slot="accordion-content-body"] {
-  font:
-    400 1rem/1.55 "Funnel Sans Variable",
-    sans-serif;
+  padding: 0 14px 16px;
   color: var(--muted);
-  padding: 0 24px 20px 0;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
 }
 [data-slot="accordion-chevron"] {
   width: 16px;
-  transition: transform var(--motion-duration) var(--motion-ease);
 }
 [aria-expanded="true"] [data-slot="accordion-chevron"] {
   transform: rotate(180deg);
+}
+@media (hover: hover) {
+  [data-slot="accordion-trigger"]:not([data-disabled], :active):hover {
+    background: color-mix(in oklab, var(--ink) 4%, transparent);
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="accordion-item"] {
+    border: 1px solid;
+  }
 }

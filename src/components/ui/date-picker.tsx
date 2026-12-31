@@ -55,8 +55,20 @@ export function DatePicker({
               variant="outline"
               ref={ref}
               disabled={disabled}
+              data-empty={!date || undefined}
               aria-label={label + ", " + text}
             >
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <rect x="2" y="3" width="12" height="11" rx="2.5" />
+                <path d="M2 6.8h12M5.3 1.6v2.6M10.7 1.6v2.6" />
+              </svg>
               {text}
             </Button>
           }

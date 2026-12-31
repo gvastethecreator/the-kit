@@ -1,12 +1,12 @@
 [data-slot="field"] {
+  gap: 7px;
   min-width: 0;
-  gap: 6px;
 }
 [data-slot="field-label"],
 [data-slot="field-legend"] {
-  font-weight: 550;
-  line-height: 1.35;
   font-size: 0.9375rem;
+  font-weight: 560;
+  line-height: 1.35;
 }
 [data-slot="field-error"],
 [data-slot="field-required-mark"] {
@@ -19,4 +19,15 @@
 }
 [data-slot="field-description"] {
   color: var(--muted);
+}
+[data-slot="field-error"] {
+  transition:
+    opacity var(--motion-duration),
+    translate var(--motion-duration) var(--motion-ease);
+}
+@starting-style {
+  [data-slot="field-error"] {
+    opacity: 0;
+    translate: 0 -5px;
+  }
 }

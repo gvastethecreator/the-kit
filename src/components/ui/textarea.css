@@ -1,28 +1,53 @@
 textarea[data-slot="textarea"] {
   display: block;
-  resize: vertical;
   min-height: 76px;
   padding: 10px 14px;
+  line-height: 1.45;
+  resize: vertical;
 }
-[data-slot="textarea-count"] {
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
+/* The text goes to the edges, and what is counted is over its last line. */
 [data-slot="textarea-well"] {
+  position: relative;
   flex-direction: column;
   align-items: stretch;
+  gap: 0;
   padding: 0;
-}
-[data-slot="textarea-well"] > span {
-  padding: 0 12px 8px;
+  overflow: hidden;
 }
 [data-slot="textarea-well"] textarea {
-  min-height: 72px;
   width: 100%;
-  padding: 10px 12px;
+  min-height: 104px;
+  padding: 11px 14px 32px;
+  line-height: 1.45;
+  resize: vertical;
+  scroll-padding-bottom: 32px;
+}
+[data-slot="textarea-well"] > span {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0 20px;
+  min-height: 30px;
+  padding: 0 14px 8px;
+  background: linear-gradient(transparent, var(--well) 45%);
+  pointer-events: none;
+}
+[data-slot="textarea-count"] {
+  margin-inline-end: auto;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
 }
 [data-slot="textarea-count"][data-state="near-limit"] {
   color: var(--warning);
+}
+:is(textarea[data-slot="textarea"], [data-slot="textarea-well"] textarea)::-webkit-resizer {
+  background: linear-gradient(
+      135deg,
+      transparent 50%,
+      color-mix(in oklab, var(--muted) 60%, transparent) 50% 56%,
+      transparent 56% 68%,
+      color-mix(in oklab, var(--muted) 60%, transparent) 68% 74%,
+      transparent 74%
+    )
+    center / 13px 13px no-repeat;
 }

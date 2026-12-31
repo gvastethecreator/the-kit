@@ -1,4 +1,28 @@
-[data-slot="language-switch"] {
+/* One more word of the footer: it takes the letter and the color of what is around. */
+[data-slot="language-switch"][data-variant="quiet"] {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+[data-slot="language-switch"][data-variant="quiet"] > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: underline transparent;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition:
+    color var(--motion-fast),
+    text-decoration-color var(--motion-fast);
+}
+[data-slot="language-switch"][data-variant="segmented"] {
   position: relative;
   display: inline-grid;
   grid-template-columns: repeat(var(--count), minmax(38px, 1fr));
@@ -10,7 +34,7 @@
   font-weight: 620;
   letter-spacing: 0.01em;
 }
-[data-slot="language-switch"]::before {
+[data-slot="language-switch"][data-variant="segmented"]::before {
   content: "";
   position: absolute;
   inset-block: 3px 4px;
@@ -21,7 +45,7 @@
   box-shadow: var(--key-shadow);
   transition: inset-inline-start 260ms var(--motion-ease);
 }
-[data-slot="language-switch"] > * {
+[data-slot="language-switch"][data-variant="segmented"] > * {
   position: relative;
   display: grid;
   place-items: center;
@@ -35,24 +59,35 @@
   letter-spacing: inherit;
   text-decoration: none;
 }
-[data-slot="language-switch"] > :is([aria-current], [aria-pressed="true"]) {
+[data-slot="language-switch"][data-variant="segmented"]
+  > :is([aria-current], [aria-pressed="true"]) {
   color: var(--on-accent);
   /* Its letters turn when the plate is under them. The ones it leaves turn at once. */
   transition: color 60ms 40ms;
 }
 @media (hover: hover) {
-  [data-slot="language-switch"] > :not([aria-current], [aria-pressed="true"]):hover {
+  [data-slot="language-switch"][data-variant="quiet"] > :hover {
+    color: var(--ink);
+    text-decoration-color: currentColor;
+  }
+  [data-slot="language-switch"][data-variant="segmented"]
+    > :not([aria-current], [aria-pressed="true"]):hover {
     color: var(--ink);
     transition: color var(--motion-fast);
   }
 }
 @media (forced-colors: active) {
-  [data-slot="language-switch"] > :is([aria-current], [aria-pressed="true"]) {
+  [data-slot="language-switch"][data-variant="segmented"]
+    > :is([aria-current], [aria-pressed="true"]) {
     outline: 2px solid Highlight;
   }
 }
 @media (pointer: coarse) {
-  [data-slot="language-switch"] > * {
+  [data-slot="language-switch"][data-variant="quiet"] > * {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  [data-slot="language-switch"][data-variant="segmented"] > * {
     min-width: 44px;
     min-height: 44px;
   }

@@ -28,7 +28,7 @@ export function Save({ saving }: { saving: boolean }) {
 }
 ```
 
-Use the same URL with a [different component name](COMPONENTS.md). The last 21 names there, from number-field on, are not at that URL yet: [copy them from a checkout](#change-the-source). Read the CLI diff before replacing files you have edited. Set the dark class on the document element for dark mode. Remove it for light mode. Override --accent, --signal and --radius-control on :root and .dark. Keep the action text and focus ring readable in both modes.
+Use the same URL with a [different component name](COMPONENTS.md). The last 21 names there, from number-field on, are not at that URL yet: [copy them from a checkout](#change-the-source). Read the CLI diff before replacing files you have edited. Set the dark class on the document element for dark mode. Remove it for light mode. Override --accent, --signal and --radius-control on :root and .dark. Set --font-heading there to change the typeface of the titles. Keep the action text and focus ring readable in both modes.
 
 ## Change the accent
 

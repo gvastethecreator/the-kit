@@ -1,16 +1,83 @@
+/* As wide as its buttons, unless a class or a style says another thing. */
+@layer base {
+  [data-slot="toggle-group"] {
+    width: fit-content;
+  }
+}
 [data-slot="toggle-group"] {
   display: inline-flex;
+  position: relative;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  background: var(--soft);
-  padding: 4px;
-  border-radius: 12px;
+  gap: 2px;
+  padding: 3px;
+  border-radius: calc(var(--radius-control) + 3px);
+  background: var(--well);
+  box-shadow: var(--sunk-shadow);
 }
 [data-slot="toggle-group"] [data-slot="toggle"] {
-  border-color: transparent;
+  position: relative;
+  min-height: 38px;
+}
+[data-slot="toggle-group"]
+  [data-slot="toggle"]:not([aria-pressed="true"], [aria-checked="true"], [data-pressed]) {
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
 }
 [data-slot="toggle-group"][data-orientation="vertical"] {
   flex-direction: column;
   align-items: stretch;
+}
+@media (hover: hover) {
+  [data-slot="toggle-group"]
+    [data-slot="toggle"]:not(
+      [aria-pressed="true"],
+      [aria-checked="true"],
+      [data-pressed],
+      :disabled
+    ):hover {
+    color: var(--ink);
+  }
+}
+/* With only one chosen, its plate travels to the next one. */
+@supports (anchor-scope: --toggle-on) {
+  [data-slot="toggle-group"] {
+    anchor-scope: --toggle-on;
+  }
+  [data-slot="toggle-group"]:has(> [data-pressed]):not(:has(> [data-pressed] ~ [data-pressed])) {
+    &::before {
+      content: "";
+      position: absolute;
+      position-anchor: --toggle-on;
+      top: anchor(top);
+      left: anchor(left);
+      width: anchor-size(width);
+      height: anchor-size(height);
+      border-radius: var(--radius-control);
+      background: var(--accent);
+      box-shadow: var(--key-shadow);
+      transition:
+        top 260ms var(--motion-ease),
+        left 260ms var(--motion-ease),
+        width 260ms var(--motion-ease),
+        height 260ms var(--motion-ease);
+    }
+    > [data-slot="toggle"][data-pressed] {
+      background: transparent;
+      box-shadow: none;
+      anchor-name: --toggle-on;
+      transition: color 60ms 40ms;
+    }
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="toggle-group"]::before {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  [data-slot="toggle-group"] [data-slot="toggle"] {
+    min-height: 44px;
+  }
 }

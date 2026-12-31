@@ -4,27 +4,83 @@
   height: 22rem;
 }
 [data-slot="message-scroller"] > [role="log"] {
+  position: relative;
   height: 100%;
+  padding: 4px;
   overflow: auto;
   overflow-anchor: none;
   overscroll-behavior: contain;
-  padding: 4px;
+  scrollbar-color: color-mix(in oklab, var(--ink) 28%, transparent) transparent;
+  scrollbar-width: thin;
+}
+[data-slot="message-scroller"] > [role="log"]:focus-visible {
+  border-radius: 6px;
+  outline-offset: 2px;
+}
+[data-slot="message-scroller"][data-live] > [role="log"] > div > * {
+  transition: opacity var(--motion-duration);
+}
+/* A new one appears while the others make room. */
+@starting-style {
+  [data-slot="message-scroller"][data-live] > [role="log"] > div > * {
+    opacity: 0;
+  }
 }
 [data-slot="message-scroller"] > button {
   display: inline-flex;
+  position: absolute;
+  bottom: 10px;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 42px;
-  padding: 6px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  cursor: pointer;
-  font-weight: 560;
-  background: var(--panel);
+  width: fit-content;
+  min-height: 38px;
+  margin-inline: auto;
+  padding: 6px 12px 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--popup);
+  box-shadow: var(--popup-shadow);
   color: var(--ink);
-  position: absolute;
-  bottom: 10px;
-  inset-inline-end: 18px;
-  box-shadow: var(--shadow-overlay);
+  font-weight: 560;
+  inset-inline: 0;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    display var(--motion-duration) allow-discrete,
+    opacity var(--motion-duration),
+    translate var(--motion-duration) var(--motion-ease);
+}
+[data-slot="message-scroller"] > button[hidden] {
+  display: none;
+  opacity: 0;
+  translate: 0 10px;
+}
+@starting-style {
+  [data-slot="message-scroller"] > button:not([hidden]) {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+[data-slot="message-scroller"] > button svg {
+  width: 16px;
+  height: 16px;
+}
+[data-slot="message-scroller"] > button:active svg {
+  translate: 0 2px;
+}
+@media (hover: hover) {
+  [data-slot="message-scroller"] > button:hover {
+    background: color-mix(in oklab, var(--ink) 9%, var(--popup));
+  }
+}
+@media (pointer: coarse) {
+  [data-slot="message-scroller"] > button {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="message-scroller"] > button {
+    border: 1px solid;
+  }
 }

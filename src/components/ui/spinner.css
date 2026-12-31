@@ -1,11 +1,16 @@
+/* A tail that ends in nothing. */
 [data-slot="spinner"] {
   display: inline-block;
-  vertical-align: middle;
   flex: none;
-  border: 2px solid currentColor;
-  border-inline-end-color: transparent;
   border-radius: 50%;
-  animation: tk-spinner 0.75s linear infinite;
+  background: conic-gradient(from 20deg, transparent 12%, currentColor);
+  vertical-align: middle;
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - max(2px, 12%) - 0.5px),
+    #000 calc(100% - max(2px, 12%))
+  );
+  animation: tk-spinner 0.8s linear infinite;
 }
 @keyframes tk-spinner {
   to {
@@ -14,7 +19,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   [data-slot="spinner"] {
+    background: repeating-conic-gradient(currentColor 0 24deg, transparent 0 45deg);
     animation: none;
-    border-style: dotted;
   }
 }

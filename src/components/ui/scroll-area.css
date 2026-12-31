@@ -1,34 +1,66 @@
 [data-slot="scroll-area"] {
-  min-width: 0;
   position: relative;
+  min-width: 0;
   overflow: hidden;
 }
+/* What goes on past an edge fades there. */
 [data-slot="scroll-area-viewport"] {
   width: 100%;
   height: 100%;
-  overscroll-behavior: contain;
   border-radius: inherit;
+  mask:
+    linear-gradient(
+      transparent,
+      #000 min(22px, var(--scroll-area-overflow-y-start, 0px)),
+      #000 calc(100% - min(22px, var(--scroll-area-overflow-y-end, 0px))),
+      transparent
+    ),
+    linear-gradient(
+      to right,
+      transparent,
+      #000 min(22px, var(--scroll-area-overflow-x-start, 0px)),
+      #000 calc(100% - min(22px, var(--scroll-area-overflow-x-end, 0px))),
+      transparent
+    );
+  mask-composite: intersect;
+  overscroll-behavior: contain;
 }
 [data-slot="scroll-area-viewport"]:focus-visible {
-  outline-offset: -2px;
+  outline: 0;
+}
+[data-slot="scroll-area"]:has(> [data-slot="scroll-area-viewport"]:focus-visible) {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 [data-slot="scroll-area-content"] {
-  padding-inline-end: 12px;
   min-width: 100%;
+  padding-inline-end: 14px;
 }
 [data-slot="scroll-area-scrollbar"] {
-  background: transparent;
-  padding: 2px;
   width: 10px;
+  padding: 2px;
+  background: transparent;
 }
 [data-slot="scroll-area-scrollbar"][data-orientation="horizontal"] {
   width: auto;
   height: 10px;
 }
 [data-slot="scroll-area-thumb"] {
-  background: var(--edge);
-  border-radius: 5px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--ink) 28%, transparent);
+  transition: background-color var(--motion-fast);
 }
-[data-slot="scroll-area-thumb"]:hover {
+[data-slot="scroll-area-thumb"]:active {
   background: var(--signal);
+}
+@media (hover: hover) {
+  [data-slot="scroll-area-thumb"]:not(:active):hover {
+    background: color-mix(in oklab, var(--ink) 48%, transparent);
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="scroll-area-thumb"] {
+    background: ButtonText;
+  }
 }

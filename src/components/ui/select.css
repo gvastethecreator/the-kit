@@ -5,52 +5,138 @@
   gap: 8px;
   width: 100%;
   min-height: 44px;
-  padding: 0 14px;
-  border-radius: 8px;
-  border: 1px solid var(--edge);
-  background: var(--panel);
+  padding: 0 12px 0 14px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--well);
+  box-shadow: var(--sunk-shadow);
   color: var(--ink);
   font-size: 1rem;
-  box-shadow: inset 0 1px 2px var(--shade);
   text-align: start;
+  transition: background-color var(--motion-fast);
+}
+[data-slot="select-trigger"]:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 1px;
 }
 [data-slot="select-trigger"][data-size="sm"] {
   min-height: 36px;
+  padding: 0 9px 0 11px;
+  font-size: 0.875rem;
+}
+[data-slot="select-trigger"][data-size="lg"] {
+  min-height: 52px;
+}
+[data-slot="select-trigger"][data-variant="raised"] {
+  background: var(--raised);
+  box-shadow: var(--raised-shadow);
+}
+[data-slot="select-trigger"][data-variant="outline"] {
+  background: var(--hover-tint);
+  box-shadow: none;
 }
 [data-slot="select-trigger"][data-variant="ghost"] {
-  border-color: transparent;
-  box-shadow: none;
   background: transparent;
+  box-shadow: none;
+}
+[data-slot="select-trigger"]:is([aria-invalid="true"], [data-invalid]) {
+  background: color-mix(in oklab, var(--destructive) 17%, var(--well));
+}
+[data-slot="select-trigger"][data-open]:not([data-variant="raised"]) {
+  background: var(--well-hover);
+}
+[data-slot="select-trigger"][data-disabled] {
+  opacity: var(--disabled-opacity);
 }
 [data-slot="select-value"] {
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-slot="select-trigger"] [data-field-chevron] {
+  transition: rotate var(--motion-duration) var(--motion-ease);
+}
+[data-slot="select-trigger"][data-open] [data-field-chevron] {
+  rotate: 180deg;
 }
 [data-slot="select-content"],
 [data-slot="select-popup"] {
-  background: var(--panel);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: var(--shadow-overlay);
-  padding: 5px;
   max-width: calc(100vw - 24px);
   max-height: min(360px, var(--available-height, 360px));
+  padding: 6px;
   overflow: auto;
+  border: 0;
+  border-radius: var(--radius-popup);
+  background: var(--popup);
+  box-shadow: var(--popup-shadow);
+  color: var(--ink);
 }
+[data-slot="select-item"],
 [role="option"][data-slot] {
-  border-radius: 6px;
-  padding: 10px 12px;
-  min-height: 40px;
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 38px;
+  padding: 7px 10px;
+  border-radius: 6px;
 }
-[role="option"][data-highlighted] {
-  background: var(--well);
+[data-slot="select-item"][data-highlighted] {
+  background: var(--hover-tint);
 }
-[role="option"][aria-selected="true"] {
+[data-slot="select-item"][data-selected] {
+  background: transparent;
   color: var(--signal);
   font-weight: 620;
+}
+[data-slot="select-item"][data-selected][data-highlighted] {
+  background: var(--hover-tint);
+}
+[data-slot="select-item"]:active {
+  background: color-mix(in oklab, var(--ink) 13%, transparent);
+}
+/* The mark of the chosen one, at the end. */
+[data-slot="select-item-mark"] {
+  order: 9;
+  width: 14px;
+  height: 14px;
+  margin-inline-start: auto;
+  border-radius: 0;
+  background: currentColor;
+  box-shadow: none;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 8.5 3.6 3.6 7.4-8'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+[data-slot="select-group-label"] {
+  padding: 8px 10px 4px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+[data-slot="select-separator"] {
+  height: 1px;
+  margin: 6px 10px;
+  background: color-mix(in oklab, var(--ink) 13%, transparent);
+}
+@media (hover: hover) {
+  [data-slot="select-trigger"]:not(
+      [data-disabled],
+      [data-invalid],
+      [aria-invalid="true"],
+      [data-variant="raised"]
+    ):hover {
+    background: var(--well-hover);
+  }
+  [data-slot="select-trigger"][data-variant="raised"]:not([data-disabled]):hover {
+    background: color-mix(in oklab, var(--ink) 7%, var(--raised));
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="select-trigger"],
+  [data-slot="select-content"] {
+    border: 1px solid;
+  }
+}
+@media (pointer: coarse) {
+  [data-slot="select-item"] {
+    min-height: 44px;
+  }
 }

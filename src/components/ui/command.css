@@ -1,43 +1,95 @@
 [data-slot="command"] {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--panel);
-  padding: 6px;
+  position: relative;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+  box-shadow: var(--surface-shadow);
 }
 [data-slot="command-input"] {
-  min-height: 44px;
-  padding: 8px 10px;
   width: 100%;
-  border-bottom: 1px solid var(--line);
+  min-height: 48px;
+  padding: 8px 16px 8px 42px;
+  border: 0;
+  outline: 0 !important;
+  background: color-mix(in oklab, var(--ink) 5%, transparent);
+  font-size: 1rem;
+}
+[dir="rtl"] [data-slot="command"] [data-slot="command-input"] {
+  padding: 8px 42px 8px 16px;
+}
+/* What it is for, in the color of its text. */
+[data-slot="command"]::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 16px;
+  inset-inline-start: 16px;
+  width: 16px;
+  height: 16px;
+  background: var(--muted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='7' cy='7' r='4.6'/%3E%3Cpath d='m13.6 13.6-3.2-3.2'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  pointer-events: none;
+  transition: background-color var(--motion-fast);
+}
+[data-slot="command"]:focus-within::before {
+  background: var(--ink);
+}
+[data-slot="command"]:has([data-slot="command-input"]:focus-visible) {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
 }
 [data-slot="command-list"] {
-  overflow: auto;
   max-height: 22rem;
-  padding: 5px;
+  padding: 6px;
+  overflow: auto;
 }
 [data-slot="command-item"] {
   display: flex;
   align-items: center;
-  gap: 12px;
   justify-content: space-between;
-  padding: 10px;
+  gap: 12px;
   min-height: 42px;
+  padding: 8px 10px;
+  border-radius: var(--radius-control);
+  font-weight: 450;
   cursor: pointer;
-  border-radius: 6px;
 }
-[data-slot="command-item"]:is(:hover, [data-highlighted], [aria-selected="true"]) {
-  background: var(--tint);
-  color: var(--signal);
+[data-slot="command-item"] > svg {
+  color: var(--muted);
+}
+[data-slot="command-item"][data-highlighted] {
+  background: var(--hover-tint);
+  color: var(--ink);
+}
+[data-slot="command-item"]:active:not([aria-disabled="true"]) {
+  background: color-mix(in oklab, var(--ink) 13%, transparent);
 }
 [data-slot="command-item"][aria-disabled="true"] {
-  opacity: 0.55;
+  opacity: var(--disabled-opacity);
 }
 [data-slot="command-empty"],
 [data-slot="command-group-label"] {
-  padding: 10px;
+  padding: 9px 10px 5px;
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: 0.8125rem;
 }
-[data-slot="command-empty"]:empty {
+[data-slot="command-empty"] {
+  padding: 18px 16px 24px;
+  font-size: 0.9375rem;
+  text-align: center;
+}
+[data-slot="command-empty"]:empty,
+[data-slot="command-list"]:empty {
   display: none;
+}
+@media (hover: hover) {
+  [data-slot="command-item"]:not([aria-disabled="true"]):hover {
+    background: var(--hover-tint);
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="command"] {
+    border: 1px solid;
+  }
 }

@@ -173,7 +173,8 @@ function TabsIndicator({
       const width = line && vertical ? 2 : tabWidth;
       const height = line && !vertical ? 2 : tabHeight;
       if (!host.hasAttribute("data-visible") || width <= 0 || height <= 0) return;
-      const x = read("left");
+      const end = line && vertical && style.direction === "rtl" ? tabWidth - 2 : 0;
+      const x = read("left") + end;
       const y = read("top") + (line && !vertical ? tabHeight - 2 : 0);
       travel(
         effectiveAnimationEngine,

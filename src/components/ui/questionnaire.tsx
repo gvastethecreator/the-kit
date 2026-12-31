@@ -27,12 +27,26 @@ export function Questionnaire({
   pending?: boolean;
 }) {
   const [answers, set] = React.useState<Answers>({}),
-    [step, go] = React.useState(0);
+    [step, go] = React.useState(0),
+    [way, turn] = React.useState<"next" | "back">();
   const name = React.useId(),
     legend = React.useRef<HTMLLegendElement>(null),
-    moved = React.useRef(false);
+    foot = React.useRef<HTMLDivElement>(null),
+    slide = React.useRef<Animation>(null),
+    // Where the buttons were before the question changed.
+    place = React.useRef<number>(null);
   React.useLayoutEffect(() => {
-    if (moved.current) legend.current?.focus();
+    const row = foot.current;
+    if (!row || place.current === null) return;
+    slide.current?.cancel();
+    const far = place.current - row.getBoundingClientRect().top;
+    place.current = null;
+    legend.current?.focus();
+    if (far && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      slide.current = row.animate(
+        { translate: [`0 ${far}px`, "0 0"] },
+        { duration: 260, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+      );
   }, [step]);
   const q = questions[step];
   if (!q) return null;
@@ -42,32 +56,39 @@ export function Questionnaire({
   function change(v: string[]) {
     set({ ...answers, [id]: v });
   }
+  function move(to: number) {
+    place.current = foot.current!.getBoundingClientRect().top;
+    turn(to > step ? "next" : "back");
+    go(to);
+  }
   function advance(skipped: boolean) {
     if (pending) return;
     const result = skipped ? { ...answers, [id]: [] } : answers;
     set(result);
-    moved.current = true;
-    if (!done) go(step + 1);
+    if (!done) move(step + 1);
     else onComplete(result);
   }
   return (
     <form
       data-slot="questionnaire"
+      data-way={way}
       onSubmit={(e) => {
         e.preventDefault();
         if (values.some((v) => v.trim())) advance(false);
       }}
     >
-      <fieldset key={q.id} disabled={pending}>
+      <fieldset disabled={pending}>
         <legend ref={legend} tabIndex={-1}>
           <small>
             {step + 1} / {questions.length}
           </small>
-          {q.title}
+          <span key={q.id} data-from={way}>
+            {q.title}
+          </span>
         </legend>
         {q.options?.length ? (
           q.options.map((option) => (
-            <label key={option}>
+            <label key={`${q.id} ${option}`} data-from={way}>
               <input
                 type={q.multiple ? "checkbox" : "radio"}
                 name={name}
@@ -88,29 +109,21 @@ export function Questionnaire({
           ))
         ) : (
           <textarea
+            key={q.id}
+            data-from={way}
             aria-label={q.title}
             rows={3}
             value={values[0] ?? ""}
             onChange={(e) => change([e.target.value])}
           />
         )}
-        <div>
-          {step > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                moved.current = true;
-                go(step - 1);
-              }}
-            >
-              {back}
-            </button>
-          )}
-          {q.optional && (
-            <button type="button" onClick={() => advance(true)}>
-              {skip}
-            </button>
-          )}
+        <div ref={foot}>
+          <button type="button" hidden={!step} onClick={() => move(step - 1)}>
+            {back}
+          </button>
+          <button type="button" hidden={!q.optional} onClick={() => advance(true)}>
+            {skip}
+          </button>
           <button type="submit" disabled={!values.some((v) => v.trim())}>
             {done ? submit : next}
           </button>

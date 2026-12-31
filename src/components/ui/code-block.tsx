@@ -39,7 +39,26 @@ export function CodeBlock({
     <figure data-slot="code-block" {...rest}>
       <figcaption>
         <span>{filename ?? language}</span>
-        <button type="button" onClick={copy}>
+        <button
+          type="button"
+          data-state={result === "" ? "idle" : result === copiedLabel ? "copied" : "failed"}
+          onClick={copy}
+        >
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <g data-part="sheets">
+              <rect x="5.5" y="5.5" width="8.5" height="8.5" rx="2" />
+              <path d="M10.5 5.5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v4.5a2 2 0 0 0 2 2h1.5" />
+            </g>
+            <path data-part="check" pathLength="1" strokeWidth="2" d="m3 8.5 3.3 3.3L13 4.5" />
+          </svg>
           <span aria-live="polite">{result || copyLabel}</span>
         </button>
       </figcaption>

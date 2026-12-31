@@ -1,24 +1,5 @@
-[data-slot="toast-surface"],
-[data-slot="toast-panel"] {
-  color: var(--ink);
-  border-radius: 12px;
-}
-[data-slot="toast-surface"] {
-  background: var(--panel);
-  box-shadow: var(--shadow-overlay);
-  border: 1px solid var(--line);
-  padding: 16px;
-}
-[data-slot="toast-title"] {
-  font-weight: 620;
-}
-[data-slot="toast-description"] {
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
 [data-slot="toast-region"] {
-  --panel-space: 16px;
+  --panel-space: 15px;
   pointer-events: none;
 }
 [data-slot="toast-region"]:has([data-slot="toast"]) {
@@ -28,16 +9,76 @@
   height: 0;
 }
 [data-slot="toast"] {
+  border-radius: var(--radius-surface);
+  background: transparent;
+  box-shadow: none;
   color: var(--ink);
-  background: var(--panel);
-  border-radius: 12px;
-  box-shadow: var(--shadow-overlay);
   overflow-wrap: anywhere;
+}
+[data-slot="toast-surface"],
+[data-slot="toast-panel"] {
+  border-radius: var(--radius-surface);
+  color: var(--ink);
+}
+[data-slot="toast-surface"] {
+  padding: 16px;
+  border: 0;
+  background: var(--popup);
+  box-shadow: var(--popup-shadow);
 }
 [data-slot="toast-fade"] > div {
   padding: var(--panel-space);
 }
+[data-slot="toast-title"] {
+  position: relative;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 620;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+[data-slot="toast-description"] {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+/* What it is about, by its color. */
+[data-slot="toast"]:is([data-type="success"], [data-type="warning"], [data-type="error"])
+  :is([data-slot="toast-title"], [data-slot="toast-description"]) {
+  padding-inline-start: 18px;
+}
+[data-slot="toast"]:is([data-type="success"], [data-type="warning"], [data-type="error"])
+  [data-slot="toast-title"]::before {
+  content: "";
+  position: absolute;
+  top: calc(0.675em - 4px);
+  inset-inline-start: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+}
+/* How far it got, on the line of the title. */
+[data-slot="toast-title"]
+  + [data-slot="progress"]
+  > [data-slot="progress-header"]:not(
+    :has([data-slot="progress-eta"], [data-slot="progress-label"])
+  ) {
+  margin-top: -2.05rem;
+  margin-bottom: 4px;
+}
+[data-slot="toast"][data-type="warning"] [data-slot="toast-title"]::before {
+  background: var(--warning);
+}
+[data-slot="toast"][data-type="error"] [data-slot="toast-title"]::before {
+  background: var(--destructive);
+}
 [data-slot="toast"] button {
   min-width: 28px;
   min-height: 28px;
+}
+@media (forced-colors: active) {
+  [data-slot="toast-surface"] {
+    border: 1px solid;
+  }
 }

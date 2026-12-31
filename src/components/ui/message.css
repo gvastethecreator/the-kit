@@ -1,28 +1,43 @@
 [data-slot="message"] {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 10px;
   max-width: 100%;
-  padding: 8px 0;
+  padding: 6px 0;
 }
 [data-slot="message"][data-side="end"] {
   flex-direction: row-reverse;
 }
 [data-slot="message-content"] {
   display: grid;
-  gap: 6px;
+  flex: 1;
+  justify-items: start;
+  gap: 5px;
   min-width: 0;
+  padding-inline-end: 28px;
   overflow-wrap: anywhere;
+}
+[data-slot="message-content"] > [data-slot="bubble"] {
+  max-width: 100%;
+}
+[data-slot="message"][data-side="end"] [data-slot="message-content"] {
+  justify-items: end;
+  padding-inline: 28px 0;
 }
 :is([data-slot="message-header"], [data-slot="message-footer"], [data-slot="message-actions"]) {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
   align-items: center;
-  font-size: 0.875rem;
+  gap: 8px;
   color: var(--muted);
+  font-size: 0.875rem;
 }
 [data-slot="message-header"] {
-  font-weight: 620;
   color: var(--ink);
+  font-weight: 620;
+  letter-spacing: -0.01em;
+}
+[data-slot="message-footer"] {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
 }

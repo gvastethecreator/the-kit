@@ -1,19 +1,52 @@
 [data-slot="hover-card-content"] {
-  background: var(--panel);
-  color: var(--ink);
-  border-radius: var(--radius-surface);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-overlay);
-  overflow-wrap: anywhere;
   width: min(19rem, calc(100vw - 24px));
-  padding: 16px;
-  z-index: var(--layer-popup);
   margin: 0;
-  font-size: 0.95rem;
+  padding: 16px;
+  border: 0;
+  border-radius: var(--radius-surface);
+  background: var(--popup);
+  box-shadow: var(--popup-shadow);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--motion-duration),
+    translate var(--motion-duration) var(--motion-ease),
+    scale var(--motion-duration) var(--motion-ease);
+  z-index: var(--layer-popup);
+}
+[data-slot="hover-card-content"]:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  scale: 0.97;
+  translate: 0 -5px;
+}
+[data-slot="hover-card-content"][data-side="top"]:is([data-starting-style], [data-ending-style]) {
+  translate: 0 5px;
+}
+[data-slot="hover-card-content"][data-ending-style] {
+  transition-duration: var(--motion-fast);
 }
 [data-slot="hover-card-trigger"] {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  border-radius: 3px;
   color: var(--signal);
-  font-weight: 540;
+  font-weight: 560;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--motion-fast);
+}
+[data-slot="hover-card-trigger"]:is([data-open], :focus-visible) {
+  text-decoration-color: currentColor;
+}
+@media (hover: hover) {
+  [data-slot="hover-card-trigger"]:hover {
+    text-decoration-color: currentColor;
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="hover-card-content"] {
+    border: 1px solid;
+  }
 }

@@ -1,52 +1,121 @@
 [data-slot="code-block"] {
-  background: var(--well);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  overflow: hidden;
   min-width: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: var(--well);
+  box-shadow: var(--sunk-shadow);
 }
 [data-slot="code-block"] figcaption {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-inline: 16px;
-  min-height: 44px;
-  border-bottom: 1px solid var(--line);
+  min-height: 42px;
+  padding-inline: 16px 6px;
+  background: color-mix(in oklab, var(--ink) 5%, transparent);
+  color: var(--muted);
   font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
 [data-slot="code-block"] button {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding-inline: 10px;
+  border-radius: 6px;
+  color: var(--ink);
+  font-weight: 580;
   cursor: pointer;
-  color: var(--signal);
-  min-height: 44px;
-  font-weight: 620;
+  transition: background-color var(--motion-fast);
 }
+[data-slot="code-block"] button::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+[data-slot="code-block"] button:focus-visible {
+  outline-offset: -2px;
+}
+[data-slot="code-block"] button:active svg {
+  translate: 0 1px;
+}
+[data-slot="code-block"] svg {
+  width: 15px;
+  height: 15px;
+}
+/* The two sheets give way to a check that draws itself. */
+[data-slot="code-block"] [data-part="sheets"] {
+  transition:
+    opacity var(--motion-fast),
+    scale var(--motion-duration) var(--motion-ease);
+  transform-origin: 8px 8px;
+}
+[data-slot="code-block"] [data-part="check"] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: opacity var(--motion-fast);
+}
+[data-slot="code-block"] [data-state="copied"] [data-part="sheets"] {
+  opacity: 0;
+  scale: 0.7;
+}
+[data-slot="code-block"] [data-state="copied"] [data-part="check"] {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    opacity 1ms,
+    stroke-dashoffset 260ms var(--motion-ease) 60ms;
+}
+/* Code reads to the right in every language. */
 [data-slot="code-block"] pre {
+  direction: ltr;
   padding: 14px 0;
   overflow: auto;
-  line-height: 1.7;
-  font-size: 0.85rem;
   font-family: "Commit Mono", monospace;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  letter-spacing: 0;
+  scrollbar-color: color-mix(in oklab, var(--ink) 28%, transparent) transparent;
+  scrollbar-width: thin;
+}
+[data-slot="code-block"] pre:focus-visible {
+  border-radius: 0 0 12px 12px;
+  outline-offset: -2px;
 }
 [data-slot="code-block"] code > span {
   display: block;
-  min-width: 100%;
   width: fit-content;
+  min-width: 100%;
   padding-inline: 16px;
 }
 [data-slot="code-block"] i {
   display: inline-block;
-  min-width: 3ch;
-  margin-inline-end: 8px;
-  color: var(--muted);
-  user-select: none;
+  min-width: 2ch;
+  margin-inline-end: 16px;
+  color: color-mix(in oklab, var(--muted) 72%, transparent);
   font-style: normal;
+  text-align: end;
+  user-select: none;
 }
 [data-slot="code-block"] [data-change="+"] {
-  background: var(--tint);
-  color: var(--signal);
+  background: color-mix(in oklab, var(--success) 15%, transparent);
+  color: var(--success);
 }
 [data-slot="code-block"] [data-change="-"] {
+  background: color-mix(in oklab, var(--destructive) 13%, transparent);
   color: var(--destructive);
+}
+@media (hover: hover) {
+  [data-slot="code-block"] button:hover {
+    background: var(--hover-tint);
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="code-block"] {
+    border: 1px solid;
+  }
 }

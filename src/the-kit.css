@@ -60,6 +60,16 @@
   }
 }
 @layer base {
+  /* 1 reads to the right and -1 to the left, for what moves sideways. */
+  :root,
+  [dir="ltr"] {
+    --way: 1;
+  }
+  [dir="rtl"] {
+    --way: -1;
+  }
+}
+@layer base {
   :root {
     --paper: #f6f6f6;
     --panel: #fff;
@@ -77,6 +87,7 @@
     --bright: #fff;
     --lift: #191919;
     --thumb: #fff;
+    --knob-rest: #fff;
   }
   .dark {
     color-scheme: dark;
@@ -96,6 +107,7 @@
     --bright: #383838;
     --lift: #aaa;
     --thumb: #151515;
+    --knob-rest: #dedede;
   }
 
   :root {
@@ -192,7 +204,7 @@
   h2,
   h3,
   .type-heading {
-    font-family: "Funnel Display Variable", system-ui, sans-serif;
+    font-family: var(--font-heading);
     letter-spacing: -0.045em;
     line-height: 1.12;
     font-weight: 650;
@@ -239,11 +251,12 @@
   :focus-visible {
     outline: 2px solid Highlight !important;
   }
-  :is(button, [role="radio"], [role="switch"], [role="checkbox"]) {
+  :is(button, [role="radio"], [role="switch"], [role="checkbox"]):not(.tk-link) {
     border: 1px solid ButtonText !important;
   }
   [aria-checked="true"],
-  [aria-selected="true"] {
+  [aria-selected="true"],
+  [data-slot][aria-current="page"] {
     outline: 2px solid Highlight;
   }
 }
@@ -260,7 +273,7 @@
 @layer base {
   :root,
   .dark {
-    --overlay-color: #10101066;
+    --overlay-color: #0000007a;
     --overlay-blur: 0px;
     --motion-duration-fast: var(--motion-fast);
     --motion-ease-out: var(--motion-ease);
@@ -285,7 +298,7 @@
     --field-ghost-wash: transparent;
     --control-top: var(--panel);
     --control-bottom: var(--panel);
-    --card-header-background: var(--panel);
+    --card-header-background: transparent;
     --card-header-gradient: none;
     --surface-button-shadow: var(--control-shadow);
     --floating-opacity: 1;
@@ -303,6 +316,9 @@
     --well-shadow: inset 0 1px 2px var(--shade);
     --custom-popup-inset: 8px;
 
+    /* The letter of the titles. The rest of the text takes the one of the page. */
+    --font-heading: "Funnel Display Variable", system-ui, sans-serif;
+
     /* Pieces without a border. All of it comes out of the colors above, so it follows the ones of an app. */
     --well-hover: color-mix(in oklab, var(--ink) 6%, var(--well));
     --sunk-shadow:
@@ -310,11 +326,36 @@
       inset 0 -1px 0 oklch(from var(--well) calc(l + 0.035) c h);
     --raised: oklch(from var(--well) calc(l + 0.09) c h);
     --raised-shadow:
-      inset 0 1px 0 oklch(from var(--well) calc(l + 0.17) c h), 0 1px 2px #0003, 0 2px 0 #0000001f;
+      inset 0 1px 0 oklch(from var(--well) calc(l + 0.17) c h), 0 0 2px #0000003b, 0 1px 2px #0003,
+      0 2px 0 #0000001f;
     --key-shadow: inset 0 1px 0 #ffffff42, 0 1px 0 var(--lift), 0 2px 3px #0003;
     --popup: oklch(from var(--panel) calc(l + 0.045) c h);
-    --popup-shadow: 0 2px 6px #0002, 0 16px 40px #0005;
+    /* A light panel needs less shadow than a dark one. */
+    --popup-shade: oklch(from var(--panel) 0 0 0 / calc(0.4 - 0.24 * l));
+    --popup-shadow: 0 0 2px #00000024, 0 2px 6px #0002, 0 16px 40px var(--popup-shade);
+    /* The same two keys, pressed. */
+    --raised-down:
+      inset 0 1px 0 oklch(from var(--well) calc(l + 0.12) c h), 0 0 2px #0000003b, 0 0 1px #0003,
+      0 0 0 #0000001f;
+    --key-down: inset 0 1px 0 #ffffff24, 0 0 0 var(--lift), 0 1px 1px #0003;
+    /* What is under the pointer in a list, over any color. */
+    --hover-tint: color-mix(in oklab, var(--ink) 8%, transparent);
+    /* An empty box to choose: it has to be seen without an outline. */
+    --slot: color-mix(in oklab, var(--ink) 21%, var(--well));
+    /* What is not filled of a bar. */
+    --rail: color-mix(in oklab, var(--ink) 9%, var(--well));
+    /* A plate that holds other things. */
+    --surface: oklch(from var(--panel) calc(l + 0.03) c h);
+    --surface-shadow:
+      inset 0 1px 0 oklch(from var(--panel) calc(l + 0.075) c h), 0 0 2px #00000024,
+      0 1px 2px #00000014, 0 6px 20px #00000012;
+    --interaction-press-translate: 1px;
+    --interaction-press-scale: 1;
   }
+}
+/* What is hidden stays hidden, whatever the display of its piece. */
+[data-slot][hidden]:not([hidden="until-found"]) {
+  display: none;
 }
 :where([data-slot])[style*="--motion-duration: 0ms"],
 :where([data-slot])[style*="--motion-duration: 0ms"] *,
@@ -341,7 +382,7 @@
     --field-ghost-wash: 12%;
     --field-outline-wash: 6%;
     --radius-popup: 12px;
-    --overlay-color: #10101066;
+    --overlay-color: #0000007a;
   }
 }
 @media (prefers-reduced-motion: reduce) {

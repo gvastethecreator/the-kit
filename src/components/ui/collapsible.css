@@ -1,22 +1,57 @@
 [data-slot="collapsible-trigger"]:not(.tk-button) {
-  font-weight: 590;
-  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   width: 100%;
-  cursor: pointer;
+  min-height: 44px;
+  font-weight: 600;
   text-align: start;
+  cursor: pointer;
 }
-[data-slot="collapsible-trigger"]:not(.tk-button):after {
-  content: "+";
+/* A plus that turns and loses its upright bar. */
+[data-slot="collapsible-trigger"]:not(.tk-button)::after {
+  --bar: linear-gradient(currentColor 0 0) center;
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-inline-end: 3px;
+  background:
+    var(--bar) / 13px 1.75px no-repeat,
+    var(--bar) / 1.75px 13px no-repeat;
+  color: var(--muted);
+  transition:
+    background-size var(--motion-duration) var(--motion-ease),
+    rotate 260ms var(--motion-ease),
+    color var(--motion-fast);
 }
-[data-slot="collapsible-trigger"][aria-expanded="true"]:not(.tk-button):after {
-  content: "−";
+[data-slot="collapsible-trigger"][aria-expanded="true"]:not(.tk-button)::after {
+  background-size:
+    13px 1.75px,
+    1.75px 0;
+  rotate: 180deg;
 }
 [data-slot="collapsible-panel"] {
-  padding-block: 8px;
+  height: var(--collapsible-panel-height);
+  padding-block: 6px 8px;
+  overflow: clip;
+  overflow-clip-margin: 4px;
   color: var(--muted);
   overflow-wrap: anywhere;
+  transition:
+    height 260ms var(--motion-ease),
+    padding-block 260ms var(--motion-ease),
+    opacity var(--motion-duration);
+}
+[data-slot="collapsible-panel"]:is([data-starting-style], [data-ending-style]) {
+  height: 0;
+  padding-block: 0;
+  overflow-clip-margin: 0;
+  opacity: 0;
+}
+@media (hover: hover) {
+  [data-slot="collapsible-trigger"]:not(.tk-button):hover::after {
+    color: var(--ink);
+  }
 }
