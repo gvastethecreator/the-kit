@@ -84,7 +84,7 @@ Replace button in the install URL with a name from the first column. Import from
 | status-bar       | Put StatusFact elements in StatusBar and actions in end. What does not fit is left out whole, so the most useful goes first. StatusNote says what is going on, also to screen readers.                                                              |
 | filter-bar       | Combine SearchField and FilterChips in FilterBar. The value of the chips is a list. Set single for one at a time and count to say how many each one shows.                                                                                          |
 | tile-library     | Put Tile elements with an image and a name in TileLibrary, one tab stop with arrow keys. Set --tile-size and --tile-ratio to change the grid.                                                                                                       |
-| xy-pad           | Give XYPad xAxis and yAxis with a label, min and max; y grows up, or down with flip. taper, detents, quantize, origin and returnTo change an axis. Choose surfaceStyle and puckStyle, or a skin. It takes an image inside and typed numbers.         |
+| xy-pad           | Give XYPad xAxis and yAxis with a label, min and max; y grows up, or down with flip. taper, detents, quantize, origin and returnTo change an axis. Choose surfaceStyle and puckStyle, or a skin. It takes an image inside and typed numbers.        |
 | inspector-row    | Put InspectorRow elements in InspectorSection, which folds. Give a row onReset only while its value has changed. Set --inspector-label on the panel to line up every name.                                                                          |
 | canvas-viewport  | Give CanvasViewport the size of its content to pan, zoom and fit it. Wheel moves, Ctrl and wheel zooms, Space drags. Its ref has toContent for the pointer. Set panOnDrag to look without editing.                                                  |
 | timeline         | Put TimelineTrack rows with TimelineClip elements in Timeline. Every time is in seconds, and fps makes them fall on a frame. Set --timeline-label on the timeline for the width of the names, and --clip and --clip-ink on a clip for its colors.   |
@@ -92,3 +92,13 @@ Replace button in the install URL with a name from the first column. Import from
 | inline-edit      | InlineEdit turns a text into a field in the same place. Enter or leaving it saves, Escape goes back. Set multiline for several lines and allowEmpty when it can be empty.                                                                           |
 | confirm-popover  | Wrap a button in ConfirmPopover to ask next to it before acting. Set destructive for what cannot be undone. onConfirm can return a promise.                                                                                                         |
 | image-compare    | ImageCompare shows two versions of one picture with a line to drag between them. Set side for one next to the other.                                                                                                                                |
+
+## Looks
+
+`flat` is the look of the-kit and the default. `instrument`, `hardware`, `neon` and `minimal` draw the same component as a real control, in the colors of the app. Set `skin` on one component, or `<ControlSkinProvider skin="instrument">` from `@/lib/control-skin` around a zone. The one of the component wins.
+
+- Button, Toggle: `keyStyle` picks how the key is drawn (`sculpted`, `flat`, `backlit`, `latch`, `touch`, `membrane`, `edge`, `ring`) and `appearance` a switch of a device (`tact`, `arcade`, `rubber`, `keycap`). `tone`, `light`, `led`, `glow`, `surface` and `travel` adjust it.
+- Toggle: `indicator` says that it is on with the `fill`, a `led`, `both` or a `bar`.
+- ButtonGroup, ToggleGroup: what they get reaches every item. `attached={false}` sets the items apart. `required` keeps one toggle on.
+- Switch: `appearance` makes it a `lever`, a `rocker`, a `slide` or a `key`. `indicator` and `led` add a light.
+- Slider: `capStyle` picks the handle of `instrument`, with its `material`. `marks`, `detents`, `quantize`, `origin`, `returnTo`, `modulation`, `pickup` and `wheel` work with every skin. `appearance="panel"` puts `label` and the value inside.
