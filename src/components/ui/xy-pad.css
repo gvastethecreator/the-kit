@@ -1,135 +1,2232 @@
+/* Where the handle is, from 0 to 1, and how far it is pulled past an edge. Everything that goes with it (its lines,
+   the lit dots, the rubber of the joystick, the values) is drawn from these, so one transition moves it all. */
+@property --xy-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --xy-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --xy-past-x {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --xy-past-y {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 [data-slot="xy-pad"] {
-  display: grid;
+  display: inline-flex;
+  flex-direction: column;
   gap: 8px;
+  max-width: 100%;
   min-width: 0;
+  padding-inline: var(--xy-gutter);
   color: var(--ink);
-  font-size: 0.875rem;
+  -webkit-user-select: none;
+  user-select: none;
+}
+[data-slot="xy-pad"][data-state="disabled"] {
+  opacity: var(--disabled-opacity);
+  pointer-events: none;
 }
 [data-slot="xy-pad-label"] {
-  color: var(--label, var(--ink));
-  font-weight: var(--label-weight, 550);
-}
-[data-slot="xy-pad-surface"] {
-  position: relative;
-  aspect-ratio: var(--pad-ratio, 16 / 10);
-  border-radius: var(--radius-control);
-  background: var(--well);
-  cursor: crosshair;
-  touch-action: none;
-}
-/* Its corners cut the picture. The handle can stand over the edge. */
-[data-slot="xy-pad-picture"] {
-  position: absolute;
-  inset: 0;
+  width: 0;
+  min-width: 100%;
   overflow: hidden;
-  border-radius: inherit;
+  color: var(--label, var(--muted));
+  font-size: 0.8125rem;
+  font-weight: var(--label-weight, 550);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-[data-slot="xy-pad-picture"]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px #ffffff14;
+[data-slot="xy-pad-value"] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  width: 0;
+  min-width: 100%;
+  color: var(--muted);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
 }
-/* Nothing in it: a grid to measure by eye. */
-[data-slot="xy-pad-picture"]:empty {
-  background: radial-gradient(
-      circle,
-      color-mix(in oklab, var(--ink) 26%, transparent) 1px,
-      transparent 1.4px
-    )
-    50% 50% / 10% 16%;
+[data-slot="xy-pad-value"] b {
+  color: var(--signal);
+  font-weight: inherit;
 }
-[data-slot="xy-pad-picture"]:empty::after {
-  box-shadow: var(--sunk-shadow);
-}
-[data-slot="xy-pad-picture"] > :is(img, canvas, svg, video) {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-}
-/* Its lines, to see where it is on each side. White and black, for any picture. */
-[data-slot="xy-pad-surface"]::before,
-[data-slot="xy-pad-surface"]::after {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  background: #fff;
-  box-shadow: 0 0 0 0.5px #000;
-  opacity: 0.32;
-  pointer-events: none;
-}
-[data-slot="xy-pad-surface"]::before {
-  inset-block: 0;
-  left: calc(var(--x) * 100%);
-  width: 1px;
-  translate: -50% 0;
-}
-[data-slot="xy-pad-surface"]::after {
-  inset-inline: 0;
-  top: calc(var(--y) * 100%);
-  height: 1px;
-  translate: 0 -50%;
-}
-[data-slot="xy-pad-surface"][data-held]::before,
-[data-slot="xy-pad-surface"][data-held]::after {
-  opacity: 0.75;
-}
-[data-slot="xy-pad-handle"] {
-  position: absolute;
-  z-index: 2;
-  left: calc(100% * var(--x));
-  top: calc(100% * var(--y));
-  width: 18px;
-  height: 18px;
-  translate: -50% -50%;
-  border: 2px solid var(--knob, var(--signal));
-  border-radius: 50%;
-  background: var(--knob, var(--panel));
-  box-shadow: 0 1px 4px #0007;
-  pointer-events: none;
+[data-slot="xy-pad-area"] {
+  position: relative;
+  margin-block: var(--xy-gutter-y);
+  container-type: size;
+  touch-action: none;
+  --_left: calc(var(--xy-x) * 100cqw + var(--xy-past-x, 0px));
+  --_top: calc(var(--xy-y) * 100cqh + var(--xy-past-y, 0px));
+  --_travel: calc(var(--motion-duration) * 1.4)
+    linear(
+      0,
+      0.0244,
+      0.087,
+      0.1738,
+      0.274,
+      0.3791,
+      0.4828,
+      0.5807,
+      0.6699,
+      0.7489,
+      0.8168,
+      0.8736,
+      0.92,
+      0.9567,
+      0.9848,
+      1.0055,
+      1.02,
+      1.0292,
+      1.0344,
+      1.0364,
+      1.0361,
+      1.0341,
+      1.031,
+      1.0272,
+      1.0232,
+      1.0191,
+      1.0153,
+      1.0117,
+      1.0085,
+      1.0058,
+      1.0034,
+      1.0015,
+      1
+    );
   transition:
-    background-color var(--motion-fast),
-    box-shadow var(--motion-fast);
+    --xy-x var(--_travel),
+    --xy-y var(--_travel),
+    --xy-past-x var(--_travel),
+    --xy-past-y var(--_travel);
 }
-[data-slot="xy-pad-surface"][data-held] [data-slot="xy-pad-handle"] {
-  background: var(--knob, var(--signal));
-  box-shadow:
-    0 1px 4px #0007,
-    0 0 0 7px color-mix(in srgb, var(--knob, var(--signal)) 24%, transparent);
+/* In a hand it is where the finger is. */
+[data-slot="xy-pad"][data-dragging] [data-slot="xy-pad-area"] {
+  transition: none;
 }
-[data-slot="xy-pad-surface"][data-glide]::before,
-[data-slot="xy-pad-surface"][data-glide]::after,
-[data-slot="xy-pad-surface"][data-glide] [data-slot="xy-pad-handle"] {
-  transition:
-    left var(--motion-fast) var(--motion-ease),
-    top var(--motion-fast) var(--motion-ease),
-    opacity var(--motion-fast),
-    background-color var(--motion-fast),
-    box-shadow var(--motion-fast);
+[data-slot="xy-pad"][data-state="ready"] [data-slot="xy-pad-area"] {
+  cursor: crosshair;
 }
-[data-slot="xy-pad-surface"]:focus-visible {
-  outline: 2px solid var(--signal);
-  outline-offset: 2px;
-}
-[data-slot="xy-pad-numbers"] {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-[data-slot="xy-pad-numbers"] [data-slot="number-field"] {
-  --label: var(--muted);
-  --label-weight: 450;
-}
-[data-slot="xy-pad"][data-disabled] [data-slot="xy-pad-surface"] {
-  opacity: var(--disabled-opacity);
-  cursor: default;
-}
-@media (forced-colors: active) {
+
+/* Its material, its light and its drawing. In a layer, so that a class of the app wins on the square and the handle. */
+@layer components {
+  :where([data-slot="xy-pad"]) {
+    /* What it is made of, from the colors around it: black for the shadows, white for the light, a deep well and the
+       face of a control. */
+    --shadow-color: #000;
+    --highlight-color: #fff;
+    --well-solid: var(--well);
+    --control-bottom: oklch(from var(--panel) calc(l * 0.955) c h);
+    --signal-glow: color-mix(in oklab, var(--signal) 40%, transparent);
+    --light-angle: 180deg;
+    --specular-x: 50%;
+    --mat-metal-fill: color-mix(in oklab, var(--control-bottom) 97%, var(--ink));
+    --mat-metal-specular: linear-gradient(
+      var(--light-angle),
+      color-mix(in oklab, var(--highlight-color) 3%, transparent) 0%,
+      color-mix(in oklab, var(--highlight-color) 8%, transparent) 18%,
+      transparent 45%
+    );
+    --mat-plastic-fill: color-mix(in oklab, var(--accent) 8%, var(--control-bottom));
+    --mat-plastic-specular: radial-gradient(
+      ellipse 70% 55% at var(--specular-x) 22%,
+      color-mix(in oklab, var(--highlight-color) 32%, transparent),
+      transparent 72%
+    );
+    --mat-rubber-fill: color-mix(in oklab, var(--well-solid) 55%, var(--control-bottom));
+    --mat-rubber-specular: linear-gradient(
+      var(--light-angle),
+      color-mix(in oklab, var(--highlight-color) 5%, transparent),
+      transparent 40%,
+      color-mix(in oklab, var(--shadow-color) 14%, transparent)
+    );
+    --mat-glass-fill: color-mix(in oklab, var(--ink) 6%, transparent);
+    --mat-glass-specular: linear-gradient(
+      calc(var(--light-angle) - 35deg),
+      color-mix(in oklab, var(--highlight-color) 22%, transparent) 0%,
+      color-mix(in oklab, var(--highlight-color) 12%, transparent) 18%,
+      transparent 46%
+    );
+    --mat-control-fill: var(--mat-metal-fill);
+    --mat-control-specular: var(--mat-metal-specular);
+    /* XY Pad: surfaces, grid, crosshair, pucks, halo and trail. */
+    --xy-glow: 1;
+    --xy-backlight: 1;
+    --xy-highlight: 1;
+    --xy-backlight-tint: var(--signal);
+    --xy-glare: 1;
+    --xy-glass-depth: 1;
+    --xy-panel-depth: 1;
+    --xy-glass: color-mix(in oklab, var(--well-solid) 72%, var(--highlight-color));
+    --xy-panel: color-mix(in oklab, var(--control-bottom) 90%, var(--foreground));
+    --xy-ink: var(--foreground);
+    --xy-ink-strength: 18%;
+    --xy-hardware-surface: color-mix(in oklab, var(--shadow-color) 24%, var(--control-bottom));
+    --xy-grid-strength: 0.18;
+    --xy-grid-minor: 4;
+    --xy-grid-width: 1px;
+    --xy-tick-length: 8px;
+    --xy-crosshair-rest: 0.55;
+    --xy-crosshair-active: 1;
+    --xy-crosshair-width: 1px;
+    --xy-crosshair-glow: 4px;
+    --xy-rim-width: 2px;
+    --xy-hot-spot: 0.6;
+    --xy-halo-size: 56px;
+    --xy-halo-spread: 1;
+    --xy-halo-strength: 1;
+    --xy-halo-mix: 18%;
+    --xy-bloom-mix: 5%;
+    --xy-rim: 1;
+    --xy-dish: 1;
+    --xy-cast: 1;
+    --xy-trail-dot: 8px;
+    --xy-trail-step: 48ms;
+    --xy-trail-fade: 260ms;
+    --xy-trail-strength: 0.85;
+    --xy-press-scale: 1.25;
+    --xy-ring-width: 2px;
+    --xy-stick-press: 0.92;
+    --xy-led-face: color-mix(in oklab, var(--shadow-color) 80%, var(--well-solid));
+    --xy-led-pitch: 16px;
+    --xy-led-dot: 4px;
+    --xy-led-spread: 56px;
+    --xy-led-lines: 0.6;
+    --xy-led-unlit: 0.2;
+    --xy-scope-face: color-mix(
+      in oklab,
+      oklch(from var(--signal) max(l, 0.78) c h) 7%,
+      var(--shadow-color)
+    );
+    --xy-scope-ink: oklch(from var(--signal) max(l, 0.78) c h);
+    --xy-scope-graticule: 0.2;
+    --xy-scope-scanlines: 0.5;
+    --xy-scope-vignette: 1;
+    --xy-scope-step: 24ms;
+    --xy-plugin-face: color-mix(in oklab, var(--control-bottom) 60%, var(--highlight-color));
+    --xy-plugin-fill: 0.2;
+    --xy-plugin-tags: 1;
+    --xy-gimbal-face: color-mix(in oklab, var(--control-bottom) 93%, var(--foreground));
+    --xy-gate-inset: 16px;
+    --xy-boot-size: 1;
+    --xy-boot-strength: 1;
+    --xy-grip: 1;
+    --xy-led-falloff: 0.5;
+    --xy-scope-rings: 1;
+    --xy-plugin-grid: 0.09;
+    --xy-plugin-scale: 4px;
+    --xy-plugin-collar: 4px;
+    /* XY Pad hardware skin: rubber slab, molded rim and nubs, rubber ring over an LED. */
+    --xy-hw-round: 1;
+    --xy-hw-depth: 1;
+    --xy-hw-bezel: 4px;
+    --xy-hw-texture: 1;
+    --xy-hw-sheen: 1;
+    --xy-hw-grid: 0.16;
+    --xy-hw-nub: 6px;
+    --xy-hw-cross: 0.55;
+    --xy-hw-ring: 6px;
+    --xy-hw-lip: 1;
+    --xy-hw-press: 0.92;
+    --xy-hw-cast: 1;
+    --xy-hw-led: 1;
+    --xy-hw-label: 0.72;
+    /* XY Pad flat skin: solid face, ink lines, a handle cut out of them. */
+    --xy-flat-face: var(--soft);
+    --xy-flat-round: 1;
+    --xy-flat-border: 0px;
+    --xy-flat-lift: 0;
+    --xy-flat-grid: 0.1;
+    --xy-flat-dash: 0px;
+    --xy-flat-dots: 0px;
+    --xy-flat-knockout: 3px;
+    --xy-flat-hole: 0px;
+    --xy-flat-accent: 0;
+    --xy-flat-press: 1.1;
+    --xy-flat-wash: 0.06;
+    --xy-flat-shadow: 0;
+    --xy-flat-label: 0.7;
+    /* XY Pad minimal skin: hairline frame or corner marks, edge ticks, a dot. */
+    --xy-min-round: 1;
+    --xy-min-frame: 1;
+    --xy-min-corners: 0;
+    --xy-min-bracket: 12px;
+    --xy-min-ticks: 4px;
+    --xy-min-center: 0px;
+    --xy-min-cross: 0.4;
+    --xy-min-dash: 0px;
+    --xy-min-markers: 1;
+    --xy-min-ring: 0px;
+    --xy-min-accent: 0;
+    --xy-min-press: 1.33;
+    --xy-min-shadow: 0;
+    --xy-min-label: 0.6;
+  }
+  :where(.dark) :where([data-slot="xy-pad"]) {
+    --well-solid: oklch(from var(--paper) calc(l * 0.68) c h);
+    --control-bottom: var(--panel);
+    --mat-metal-fill: color-mix(in oklab, var(--control-bottom) 88%, var(--ink));
+    --xy-glass: color-mix(in oklab, var(--shadow-color) 78%, var(--well-solid));
+    --xy-panel: color-mix(in oklab, var(--well-solid) 55%, var(--control-bottom));
+    --xy-ink-strength: 16%;
+    --xy-hardware-surface: color-mix(in oklab, var(--shadow-color) 30%, var(--control-bottom));
+    --xy-halo-mix: 42%;
+    --xy-bloom-mix: 14%;
+    --xy-scope-face: color-mix(in oklab, var(--signal) 7%, var(--shadow-color));
+    --xy-scope-ink: var(--signal);
+    --xy-plugin-face: var(--well-solid);
+    --xy-gimbal-face: color-mix(in oklab, var(--well-solid) 55%, var(--control-bottom));
+  }
+
+  /* ── Where each thing goes ─────────────────────────────────────────────────────────────── */
+  [data-slot="xy-pad-area"] {
+    width: var(--_side);
+    max-width: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--radius-control);
+  }
+  [data-slot="xy-pad"][data-surface="plugin"] [data-slot="xy-pad-area"] {
+    border-radius: var(--radius-control-sm);
+  }
+  [data-slot="xy-pad"]:is([data-surface="scope"], [data-surface="gimbal"])
+    [data-slot="xy-pad-area"] {
+    border-radius: 16px;
+  }
+  [data-slot="xy-pad"][data-skin="neon"] [data-slot="xy-pad-area"] {
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--signal) 50%, transparent);
+  }
+  /* One slider for each axis, for the keyboard and screen readers. The handle shows their focus. */
+  [data-slot="xy-pad-axis"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  [data-slot="xy-pad-area"] > [aria-hidden] {
+    pointer-events: none;
+  }
+  :is(
+    [data-slot="xy-pad-drawing"],
+    [data-slot="xy-pad-boot"],
+    [data-slot="xy-pad-led"],
+    [data-slot="xy-pad-led-light"],
+    [data-slot="xy-pad-wash"],
+    [data-slot="xy-pad-grid-minor"],
+    [data-slot="xy-pad-plugin-light"],
+    [data-slot="xy-pad-crosshair-clip"],
+    [data-slot="xy-pad-tags"],
+    [data-slot="xy-pad-trail"]
+  ) {
+    position: absolute;
+    inset: 0;
+  }
+  [data-slot="xy-pad-drawing"] {
+    overflow: hidden;
+    border-radius: inherit;
+  }
+  [data-slot="xy-pad-crosshair-clip"] {
+    overflow: clip;
+    border-radius: inherit;
+  }
+  :is([data-slot="xy-pad-grid"], [data-slot="xy-pad-crosshair"], [data-slot="xy-pad-origin-axis"]) {
+    position: absolute;
+  }
+  :is(
+    [data-slot="xy-pad-grid"],
+    [data-slot="xy-pad-crosshair"],
+    [data-slot="xy-pad-origin-axis"]
+  )[data-axis="x"] {
+    inset-block: 0;
+  }
+  :is(
+    [data-slot="xy-pad-grid"],
+    [data-slot="xy-pad-crosshair"],
+    [data-slot="xy-pad-origin-axis"]
+  )[data-axis="y"] {
+    left: 0;
+    right: 0;
+  }
+  /* On whole pixels: a line between two of them is drawn on both, and pale. */
+  [data-slot="xy-pad-crosshair"][data-axis="x"] {
+    left: 0;
+    transform: translateX(round(var(--_left) - var(--xy-crosshair-width) / 2, 1px));
+  }
+  [data-slot="xy-pad-crosshair"][data-axis="y"] {
+    top: 0;
+    transform: translateY(round(var(--_top) - var(--xy-crosshair-width) / 2, 1px));
+  }
+  [data-slot="xy-pad-origin-axis"] {
+    background: color-mix(in oklab, var(--foreground) 25%, transparent);
+  }
+  [data-slot="xy-pad-origin-axis"][data-axis="x"] {
+    width: 1px;
+    translate: -50%;
+  }
+  [data-slot="xy-pad-origin-axis"][data-axis="y"] {
+    height: 1px;
+    translate: 0 50%;
+  }
+  /* From where it starts to the value, to either side. */
+  [data-slot="xy-pad-origin-fill"] {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in oklab, var(--signal) 15%, transparent);
+    transform-origin: 0 0;
+    transform: translate(
+        calc(min(var(--_from-x), var(--xy-x)) * 100cqw),
+        calc(min(var(--_from-y), var(--xy-y)) * 100cqh)
+      )
+      scale(
+        calc(max(var(--_from-x), var(--xy-x)) - min(var(--_from-x), var(--xy-x))),
+        calc(max(var(--_from-y), var(--xy-y)) - min(var(--_from-y), var(--xy-y)))
+      );
+  }
+  [data-slot="xy-pad-modulation"] {
+    position: absolute;
+    border: 1px dashed color-mix(in oklab, var(--_tone) 60%, transparent);
+    border-radius: 2px;
+    background: color-mix(in oklab, var(--_tone) 12%, transparent);
+  }
+  [data-slot="xy-pad-modulation-value"] {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    translate: -50% 50%;
+    border-radius: 50%;
+    background: var(--_tone);
+  }
+  /* A mark on the edge, and its light when a value lands on it. */
+  [data-slot="xy-pad-detent"] {
+    position: absolute;
+    background: color-mix(in oklab, var(--foreground) 35%, transparent);
+  }
+  [data-slot="xy-pad-detent"][data-axis="x"] {
+    bottom: 0;
+    width: 1px;
+    height: 8px;
+    translate: -50%;
+  }
+  [data-slot="xy-pad-detent"][data-axis="y"] {
+    left: 0;
+    width: 8px;
+    height: 1px;
+    translate: 0 50%;
+  }
+  [data-slot="xy-pad-detent"] > span {
+    position: absolute;
+    inset: -1px;
+    border-radius: 1px;
+    background: var(--signal);
+    box-shadow: 0 0 6px var(--signal-glow);
+    opacity: 0;
+  }
+  /* The lit dots are seen through windows that go with the handle. The dots go back as much, so they stay in place. */
+  [data-slot="xy-pad-led-window"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    translate: -50% -50%;
+    transform: translate(var(--_left), var(--_top));
+  }
+  [data-slot="xy-pad-led-dots"] {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(calc(var(--_left) * -1), calc(var(--_top) * -1));
+  }
+  [data-slot="xy-pad-gate"] {
+    position: absolute;
+  }
+  [data-slot="xy-pad-boot"] {
+    transform: translate(
+      calc((var(--_left) - 50cqw) * var(--_follow)),
+      calc((var(--_top) - 50cqh) * var(--_follow))
+    );
+  }
+  [data-slot="xy-pad-boot-ring"] {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+  }
+  [data-slot="xy-pad-axis-label"] {
+    position: absolute;
+    max-width: calc(100% - 16px);
+    overflow: hidden;
+    font-size: 0.6875rem;
+    font-weight: 550;
+    letter-spacing: 0.05em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  [data-slot="xy-pad-tag"] {
+    position: absolute;
+    display: inline-flex;
+    gap: 4px;
+    padding: 0 4px;
+    border-radius: 4px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 16px;
+    white-space: nowrap;
+  }
+  /* Each value goes along its edge with the line, and stays inside. */
+  [data-slot="xy-pad-tag"][data-axis="x"] {
+    bottom: 4px;
+    left: 0;
+    transform: translateX(
+      clamp(var(--xy-tag-from, 4px), calc(var(--_left) - 50%), calc(100cqw - 100% - 4px))
+    );
+  }
+  [data-slot="xy-pad-tag"][data-axis="y"] {
+    top: 0;
+    left: 4px;
+    transform: translateY(clamp(4px, calc(var(--_top) - 50%), calc(100cqh - 100% - 4px)));
+  }
+  [data-slot="xy-pad-trail"] > span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    opacity: 0;
+  }
+  [data-slot="xy-pad-trail-dot"] {
+    position: absolute;
+    translate: -50% -50%;
+    border-radius: 50%;
+  }
   [data-slot="xy-pad-handle"] {
-    forced-color-adjust: none;
-    background: Highlight;
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 0;
+    height: 0;
+    transform: translate(var(--_left), var(--_top));
+  }
+  [data-slot="xy-pad-halo"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    translate: -50% -50%;
+  }
+  [data-slot="xy-pad-halo-light"] {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+  [data-slot="xy-pad-handle-face"] {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    pointer-events: auto;
+  }
+  [data-slot="xy-pad"][data-state="ready"] [data-slot="xy-pad-handle-face"] {
+    cursor: grab;
+  }
+  [data-slot="xy-pad"][data-dragging]
+    :is([data-slot="xy-pad-area"], [data-slot="xy-pad-handle-face"]) {
+    cursor: grabbing;
+  }
+  [data-slot="xy-pad-handle-face"][data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--signal);
+    outline-offset: var(--focus-ring-offset);
+  }
+  [data-slot="xy-pad"][data-skin="neon"] [data-slot="xy-pad-handle-face"] {
+    width: var(--xy-puck-size, 20px);
+    height: var(--xy-puck-size, 20px);
+    box-shadow:
+      inset 0 0 0 2px var(--signal),
+      0 0 8px var(--signal-glow),
+      inset 0 0 6px var(--signal-glow);
+  }
+  :is(
+    [data-slot="xy-pad-handle-cast"],
+    [data-slot="xy-pad-handle-sheen"],
+    [data-slot="xy-pad-handle-shade"]
+  ) {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  [data-slot="xy-pad-handle-dot"] {
+    position: relative;
+    border-radius: 50%;
+  }
+  [data-slot="xy-pad-lock"] {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--well);
+    box-shadow: var(--well-shadow);
+    color: var(--muted-foreground);
+  }
+  [data-slot="xy-pad-lock"] svg {
+    width: 12px;
+    height: 12px;
+  }
+  @media (hover: hover) {
+    [data-slot="xy-pad-area"]:not(:hover, :has([data-focus-visible])) [data-slot="xy-pad-lock"] {
+      opacity: 0;
+    }
+  }
+
+  /* Light comes in faster under a finger than it leaves. */
+  [data-slot="xy-pad"] {
+    --_fade: calc(var(--motion-duration) * 1.1) var(--motion-ease);
+  }
+  [data-slot="xy-pad"][data-hot] {
+    --_fade: calc(var(--motion-duration) * 0.9) var(--motion-ease);
+  }
+  [data-slot="xy-pad"][data-dragging] {
+    --_fade: calc(var(--motion-duration) * 0.6) var(--motion-ease);
+  }
+  :is(
+    [data-slot="xy-pad-led-light"],
+    [data-slot="xy-pad-wash"],
+    [data-slot="xy-pad-plugin-light"],
+    [data-slot="xy-pad-crosshair-clip"],
+    [data-slot="xy-pad-tags"],
+    [data-slot="xy-pad-halo-light"],
+    [data-slot="xy-pad-handle-face"],
+    [data-slot="xy-pad-handle-cast"],
+    [data-slot="xy-pad-handle-sheen"],
+    [data-slot="xy-pad-handle-shade"],
+    [data-slot="xy-pad-lock"]
+  ) {
+    transition:
+      opacity var(--_fade),
+      transform var(--_fade);
+  }
+
+  [data-slot="xy-pad"] {
+    --_xy-face: var(--background);
+    /* On light glass a whiter center washes out, so the hot spot takes half the highlight. */
+    --_xy-hot: 50%;
+    /* The light of the `led` and `scope` surfaces and their pucks. */
+    --_tint: var(--xy-backlight-tint);
+    --_tint-glow: color-mix(in oklab, var(--_tint) 60%, transparent);
+    /* Scanlines need far less ink on a pale screen. */
+    --_scan-mix: 5%;
+    /* On a pale face an LED is a solid ink dot: a white core or a wide glow reads as dirt. */
+    --_bloom: 7%;
+    --_led-core: 0%;
+    --_led-halo: 22%;
+    /* The joystick's rubber stays dark on a pale plate, like the real part. */
+    --_rubber: color-mix(in oklab, var(--shadow-color) 56%, var(--control-bottom));
+    /* A satin socket ring; a whiter one reads as a separate white part. */
+    --_bezel: 62%;
+    --_edge: 48%;
+    /* A pale scope needs a heavier graticule than a dark tube. */
+    --_grat: 1.6;
+    /* Screw heads: bright steel on a pale plate, lifted off a dark one so they never read as holes. */
+    --_screw-head: 92%;
+    --_screw-body: color-mix(in oklab, var(--shadow-color) 30%, var(--xy-gimbal-face));
+  }
+  .dark [data-slot="xy-pad"] {
+    --_xy-hot: 100%;
+    --_scan-mix: 56%;
+    --_bloom: 30%;
+    --_led-core: 80%;
+    --_led-halo: 48%;
+    --_rubber: color-mix(in oklab, var(--shadow-color) 6%, var(--control-bottom));
+    --_bezel: 22%;
+    --_edge: 0%;
+    --_grat: 1;
+    --_screw-head: 56%;
+    --_screw-body: color-mix(in oklab, var(--highlight-color) 22%, var(--xy-gimbal-face));
+  }
+  /* The LED panel and the scope tube are dark glass in every theme, like the real parts on a pale
+     case: their light keeps the theme's hue but never gets darker than a lit diode can be. */
+  [data-slot="xy-pad"]:is([data-surface="led"], [data-surface="scope"]) {
+    --_tint: oklch(from var(--xy-backlight-tint) max(l, 0.78) c h);
+    --_ink: var(--highlight-color);
+    --_scan-mix: 56%;
+    --_bloom: 30%;
+    --_led-core: 80%;
+    --_led-halo: 48%;
+    --_edge: 0%;
+    --_grat: 1;
+  }
+  .dark [data-slot="xy-pad"]:is([data-surface="led"], [data-surface="scope"]) {
+    --_tint: var(--xy-backlight-tint);
+    --_ink: var(--foreground);
+  }
+  [data-slot="xy-pad"][data-surface="backlit"] {
+    --_xy-face: var(--xy-glass);
+  }
+  [data-slot="xy-pad"][data-surface="etched"] {
+    --_xy-face: var(--xy-panel);
+  }
+  [data-slot="xy-pad"][data-surface="led"] {
+    --_xy-face: var(--xy-led-face);
+  }
+  [data-slot="xy-pad"][data-surface="scope"] {
+    --_xy-face: var(--xy-scope-face);
+  }
+  [data-slot="xy-pad"][data-surface="plugin"] {
+    --_xy-face: var(--xy-plugin-face);
+  }
+  [data-slot="xy-pad"][data-surface="gimbal"] {
+    --_xy-face: var(--xy-gimbal-face);
+  }
+  [data-slot="xy-pad"][data-skin="hardware"] {
+    --_xy-face: var(--xy-hardware-surface);
+    /* The LED under the ring: a small halo, sized from the ring. */
+    --xy-halo-size: calc(var(--xy-puck-size, 28px) * 1.75);
+    /* The ring is the same rubber, a shade off the slab so it reads against it. */
+    --_hw-ring: var(
+      --xy-puck-fill,
+      color-mix(in oklab, var(--foreground) 12%, var(--xy-hardware-surface))
+    );
+  }
+  [data-slot="xy-pad"][data-skin="flat"] {
+    --_xy-face: var(--xy-flat-face);
+    --_flat-ink: color-mix(
+      in oklab,
+      var(--signal) calc(var(--xy-flat-accent) * 100%),
+      var(--foreground)
+    );
+    /* The band around the handle, grown with the press. */
+    --_reach: calc(
+      (var(--xy-half-width, 10px) + var(--xy-flat-knockout)) * max(1, var(--xy-flat-press))
+    );
+  }
+  [data-slot="xy-pad"][data-skin="minimal"] {
+    --_min-ink: color-mix(
+      in oklab,
+      var(--signal) calc(var(--xy-min-accent) * 100%),
+      var(--foreground)
+    );
+    /* The reticle ring around the dot, grown with the press. */
+    --_reach: calc(
+      (var(--xy-half-width, 6px) + var(--xy-min-ring) + 1px) * max(1, var(--xy-min-press))
+    );
+  }
+
+  /* ── Grid and crosshair (every skin) ─────────────────────────────────────────────────── */
+  [data-slot="xy-pad"] [data-slot="xy-pad-grid"] {
+    background: color-mix(
+      in oklab,
+      var(--foreground) calc(10% * var(--track-strength, 1)),
+      transparent
+    );
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-grid"][data-axis="x"] {
+    width: 1px;
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-grid"][data-axis="y"] {
+    height: 1px;
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-crosshair-clip"] {
+    overflow-clip-margin: calc(var(--xy-crosshair-glow) * var(--xy-glow));
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-crosshair-clip"] {
+    opacity: var(--xy-crosshair-rest);
+  }
+  [data-slot="xy-pad"][data-hot] [data-slot="xy-pad-crosshair-clip"] {
+    opacity: var(--xy-crosshair-active);
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-crosshair"] {
+    background: color-mix(in oklab, var(--foreground) 40%, transparent);
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-crosshair"][data-axis="x"] {
+    width: var(--xy-crosshair-width);
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-crosshair"][data-axis="y"] {
+    height: var(--xy-crosshair-width);
+  }
+  [data-slot="xy-pad"][data-skin="neon"] [data-slot="xy-pad-crosshair"] {
+    background: color-mix(in oklab, var(--signal) 60%, transparent);
+  }
+
+  /* ── Axis names: 8 px inset, X bottom right, Y top left. A name under the handle steps
+     to the other side (`data-dodge`). ─────────────────────────────────────────────────── */
+  [data-slot="xy-pad"] [data-slot="xy-pad-axis-label"] {
+    color: var(--muted-foreground);
+    line-height: 16px;
+    text-shadow:
+      0 0 2px var(--_xy-face),
+      0 0 4px var(--_xy-face),
+      0 0 4px var(--_xy-face);
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-axis-label"][data-axis="x"] {
+    right: 8px;
+    bottom: 8px;
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-axis-label"][data-axis="y"] {
+    top: 8px;
+    left: 8px;
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-axis-label"][data-axis="x"][data-dodge] {
+    right: auto;
+    left: 8px;
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-axis-label"][data-axis="y"][data-dodge] {
+    right: 8px;
+    left: auto;
+  }
+  /* The lock badge holds the top right corner (8 px inset, 20 px). */
+  [data-slot="xy-pad"][data-locked] [data-slot="xy-pad-axis-label"][data-axis="y"][data-dodge] {
+    right: 32px;
+  }
+
+  /* ── Backlit glass ───────────────────────────────────────────────────────────────────── */
+  [data-slot="xy-pad"][data-surface="backlit"] [data-slot="xy-pad-area"] {
+    background-color: color-mix(
+      in oklab,
+      var(--xy-glass) calc(min(1, var(--xy-glass-depth)) * 100%),
+      var(--well-solid)
+    );
+    background-image:
+      linear-gradient(
+        160deg,
+        color-mix(
+            in oklab,
+            var(--highlight-color) calc(7% * var(--xy-glare) * var(--xy-highlight)),
+            transparent
+          )
+          0%,
+        transparent 42%
+      ),
+      radial-gradient(
+        ellipse 78% 78% at 50% 55%,
+        color-mix(
+          in oklab,
+          var(--xy-backlight-tint) calc(var(--xy-bloom-mix) * var(--xy-backlight)),
+          transparent
+        ),
+        transparent 72%
+      ),
+      linear-gradient(
+        color-mix(
+          in oklab,
+          var(--shadow-color) calc(max(0, var(--xy-glass-depth) - 1) * 30%),
+          transparent
+        ),
+        color-mix(
+          in oklab,
+          var(--shadow-color) calc(max(0, var(--xy-glass-depth) - 1) * 30%),
+          transparent
+        )
+      );
+    box-shadow:
+      inset 0 calc(2px * var(--xy-glass-depth)) calc(6px * var(--xy-glass-depth))
+        color-mix(in oklab, var(--shadow-color) calc(24% * var(--xy-glass-depth)), transparent),
+      inset 0 0 0 1px
+        color-mix(
+          in oklab,
+          var(--shadow-color) calc(40% * min(1, var(--xy-glass-depth))),
+          transparent
+        ),
+      0 1px 0 color-mix(in oklab, var(--highlight-color) 8%, transparent);
+  }
+  [data-slot="xy-pad"][data-surface="backlit"] [data-slot="xy-pad-grid"] {
+    background: color-mix(
+      in oklab,
+      var(--signal) calc(var(--xy-grid-strength) * var(--track-strength, 1) * 100%),
+      transparent
+    );
+  }
+  [data-slot="xy-pad"]:is([data-surface], [data-skin="hardware"], [data-skin="flat"])
+    [data-slot="xy-pad-grid"][data-axis="x"] {
+    width: var(--xy-grid-width);
+  }
+  [data-slot="xy-pad"]:is([data-surface], [data-skin="hardware"], [data-skin="flat"])
+    [data-slot="xy-pad-grid"][data-axis="y"] {
+    height: var(--xy-grid-width);
+  }
+  /* Minor lines at 36 % of the major ones; a density of 1 draws none. */
+  [data-slot="xy-pad"][data-surface="backlit"] [data-slot="xy-pad-grid-minor"] {
+    --_line: color-mix(
+      in oklab,
+      var(--signal)
+        calc(
+          var(--xy-grid-strength) * var(--track-strength, 1) * 36% *
+            clamp(0, var(--xy-grid-minor) - 1, 1)
+        ),
+      transparent
+    );
+    --_cell: calc(100% / max(1, var(--xy-grid) * var(--xy-grid-minor)));
+    background-image:
+      linear-gradient(to right, var(--_line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--_line) 1px, transparent 1px);
+    background-size: var(--_cell) var(--_cell);
+  }
+  [data-slot="xy-pad"][data-surface="backlit"] [data-slot="xy-pad-crosshair"] {
+    background: var(--signal);
+    box-shadow: 0 0 calc(var(--xy-crosshair-glow) * var(--xy-glow)) var(--signal-glow);
+  }
+  [data-slot="xy-pad"][data-surface="backlit"] [data-slot="xy-pad-axis-label"] {
+    color: color-mix(in oklab, var(--signal) 80%, transparent);
+  }
+
+  /* ── Etched panel ────────────────────────────────────────────────────────────────────── */
+  [data-slot="xy-pad"][data-surface="etched"] [data-slot="xy-pad-area"] {
+    background-color: var(--xy-panel);
+    background-image: linear-gradient(
+      var(--light-angle),
+      color-mix(in oklab, var(--highlight-color) calc(6% * var(--xy-panel-depth)), transparent),
+      transparent 60%
+    );
+    box-shadow:
+      inset 0 calc(1px * var(--xy-panel-depth)) calc(3px * var(--xy-panel-depth))
+        color-mix(in oklab, var(--shadow-color) calc(24% * var(--xy-panel-depth)), transparent),
+      inset 0 0 0 1px
+        color-mix(
+          in oklab,
+          var(--shadow-color) calc(18% * min(1, var(--xy-panel-depth))),
+          transparent
+        ),
+      0 1px 0
+        color-mix(
+          in oklab,
+          var(--highlight-color) calc(10% * min(1, var(--xy-panel-depth))),
+          transparent
+        );
+  }
+  [data-slot="xy-pad"][data-surface="etched"] [data-slot="xy-pad-grid"] {
+    background: color-mix(
+      in oklab,
+      var(--xy-ink) calc(var(--xy-ink-strength) * var(--track-strength, 1)),
+      transparent
+    );
+  }
+  /* Ruler ticks along the bottom and left edges, one per minor division. */
+  [data-slot="xy-pad"][data-surface="etched"] [data-slot="xy-pad-grid-minor"] {
+    --_ink: color-mix(
+      in oklab,
+      var(--xy-ink) calc(var(--xy-ink-strength) * var(--track-strength, 1) * 1.4),
+      transparent
+    );
+    --_cell: calc(100% / max(1, var(--xy-grid) * var(--xy-grid-minor)));
+    background-image:
+      linear-gradient(to right, var(--_ink) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--_ink) 1px, transparent 1px);
+    background-size:
+      var(--_cell) var(--xy-tick-length),
+      var(--xy-tick-length) var(--_cell);
+    background-position:
+      0 100%,
+      0 0;
+    background-repeat: repeat-x, repeat-y;
+  }
+  [data-slot="xy-pad"][data-surface="etched"] [data-slot="xy-pad-crosshair"] {
+    background: color-mix(in oklab, var(--signal) 70%, transparent);
+  }
+  [data-slot="xy-pad"][data-surface="etched"] [data-slot="xy-pad-axis-label"] {
+    color: color-mix(in oklab, var(--foreground) 62%, transparent);
+  }
+
+  /* ── LED matrix: recessed LEDs under smoked glass, and a lit copy of them seen through three
+     windows that ride with the handle (its column, its row, a pool of light under it). ──── */
+  [data-slot="xy-pad"][data-surface="led"] [data-slot="xy-pad-area"] {
+    background-color: var(--xy-led-face);
+    background-image: radial-gradient(
+      ellipse 78% 78% at 50% 55%,
+      color-mix(
+        in oklab,
+        var(--_tint) calc(var(--xy-bloom-mix) * var(--xy-backlight)),
+        transparent
+      ),
+      transparent 72%
+    );
+    box-shadow:
+      inset 0 2px 6px color-mix(in oklab, var(--shadow-color) 24%, transparent),
+      inset 0 0 0 1px color-mix(in oklab, var(--shadow-color) 32%, transparent),
+      0 0 0 1px color-mix(in oklab, var(--shadow-color) 16%, transparent),
+      0 1px 0 1px color-mix(in oklab, var(--highlight-color) 10%, transparent);
+  }
+  /* Each LED sits in a hole: the dot, then a thin dark rim. */
+  [data-slot="xy-pad"][data-surface="led"] [data-slot="xy-pad-led"] {
+    background-image: radial-gradient(
+      circle,
+      color-mix(
+          in oklab,
+          var(--_ink) calc(var(--xy-led-unlit) * var(--track-strength, 1) * 100%),
+          transparent
+        )
+        calc(var(--xy-led-dot) / 2),
+      color-mix(in oklab, var(--shadow-color) calc(var(--_scan-mix) * 1.6), transparent)
+        calc(var(--xy-led-dot) / 2 + 0.5px) calc(var(--xy-led-dot) / 2 + 1px),
+      transparent calc(var(--xy-led-dot) / 2 + 1.5px)
+    );
+    background-size: var(--xy-led-pitch) var(--xy-led-pitch);
+    background-repeat: round;
+  }
+  /* A lit LED: hot core, body in the light's color, and a short glow. */
+  [data-slot="xy-pad"][data-surface="led"] [data-slot="xy-pad-led-dots"] {
+    width: 100cqw;
+    height: 100cqh;
+    background-image: radial-gradient(
+      circle,
+      color-mix(in oklab, var(--highlight-color) var(--_led-core), var(--_tint)) 0
+        calc(var(--xy-led-dot) / 4),
+      var(--_tint) calc(var(--xy-led-dot) / 2),
+      color-mix(in oklab, var(--_tint) calc(var(--_led-halo) * var(--xy-glow)), transparent)
+        calc(var(--xy-led-dot) / 2 + 1px),
+      transparent calc(var(--xy-led-dot) / 2 + 1px + 4px * var(--xy-glow))
+    );
+    background-size: var(--xy-led-pitch) var(--xy-led-pitch);
+    background-repeat: round;
+  }
+  /* The column and row are twice the area long, centred on the finger, and fade with the distance from
+     it by `--xy-led-falloff` (at the far edge of the pad). */
+  [data-slot="xy-pad"]
+    [data-slot="xy-pad-led-window"]:is([data-window="column"], [data-window="row"]) {
+    --_far: color-mix(in oklab, black calc((1 - var(--xy-led-falloff)) * 100%), transparent);
+    opacity: var(--xy-led-lines);
+    mask-composite: intersect;
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-led-window"][data-window="column"] {
+    width: calc(var(--xy-led-pitch) * 2);
+    height: calc(100cqh * 2);
+    mask-image:
+      linear-gradient(to right, transparent, black 50%, transparent),
+      linear-gradient(var(--_far), black 50%, var(--_far));
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-led-window"][data-window="row"] {
+    width: calc(100cqw * 2);
+    height: calc(var(--xy-led-pitch) * 2);
+    mask-image:
+      linear-gradient(transparent, black 50%, transparent),
+      linear-gradient(to right, var(--_far), black 50%, var(--_far));
+  }
+  /* The pool also lights the glass between the LEDs. */
+  [data-slot="xy-pad"] [data-slot="xy-pad-led-window"][data-window="pool"] {
+    width: calc(var(--xy-led-spread) * 2);
+    height: calc(var(--xy-led-spread) * 2);
+    background: radial-gradient(
+      circle closest-side,
+      color-mix(in oklab, var(--_tint) calc(var(--_bloom) * var(--xy-glow)), transparent),
+      transparent
+    );
+    mask-image: radial-gradient(circle closest-side, var(--shadow-color) 45%, transparent);
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-led-light"] {
+    opacity: 0.68;
+  }
+  [data-slot="xy-pad"][data-hot] [data-slot="xy-pad-led-light"] {
+    opacity: 0.86;
+  }
+  [data-slot="xy-pad"][data-dragging] [data-slot="xy-pad-led-light"] {
+    opacity: 1;
+  }
+  /* Grid divisions print as short marks on the frame, so no line crosses an LED or the
+     joystick's plate. */
+  [data-slot="xy-pad"]:is([data-surface="led"], [data-surface="gimbal"]) [data-slot="xy-pad-grid"] {
+    background: color-mix(
+      in oklab,
+      var(--foreground) calc(45% * var(--track-strength, 1)),
+      transparent
+    );
+  }
+  [data-slot="xy-pad"]:is([data-surface="led"], [data-surface="gimbal"])
+    [data-slot="xy-pad-grid"][data-axis="x"] {
+    mask-image: linear-gradient(
+      var(--shadow-color) 0 4px,
+      transparent 4px calc(100% - 4px),
+      var(--shadow-color) calc(100% - 4px)
+    );
+  }
+  [data-slot="xy-pad"]:is([data-surface="led"], [data-surface="gimbal"])
+    [data-slot="xy-pad-grid"][data-axis="y"] {
+    mask-image: linear-gradient(
+      to right,
+      var(--shadow-color) 0 4px,
+      transparent 4px calc(100% - 4px),
+      var(--shadow-color) calc(100% - 4px)
+    );
+  }
+  [data-slot="xy-pad"][data-surface="led"] [data-slot="xy-pad-grid"] {
+    background: color-mix(in oklab, var(--_ink) calc(45% * var(--track-strength, 1)), transparent);
+  }
+  /* The lit column and row are this surface's crosshair. */
+  [data-slot="xy-pad"][data-surface="led"] [data-slot="xy-pad-crosshair"] {
+    background: transparent;
+  }
+  [data-slot="xy-pad"][data-surface="led"] [data-slot="xy-pad-axis-label"] {
+    color: color-mix(in oklab, var(--_ink) 70%, transparent);
+  }
+  /* Glass over the LED panel and the scope tube: one reflection, lit from above. */
+  [data-slot="xy-pad"]:is([data-surface="led"], [data-surface="scope"])
+    [data-slot="xy-pad-area"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      168deg,
+      color-mix(in oklab, var(--highlight-color) 9%, transparent),
+      color-mix(in oklab, var(--highlight-color) 2%, transparent) 36%,
+      transparent 36.5%
+    );
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--highlight-color) 14%, transparent);
+  }
+
+  /* ── Vector scope: phosphor screen, graticule with centre ticks, scanlines, vignette ─── */
+  [data-slot="xy-pad"][data-surface="scope"] [data-slot="xy-pad-area"] {
+    background-color: var(--xy-scope-face);
+    background-image: radial-gradient(
+      ellipse 70% 70% at 50% 50%,
+      color-mix(in oklab, var(--_tint) calc(var(--xy-bloom-mix) * var(--xy-glow)), transparent),
+      transparent 75%
+    );
+    box-shadow:
+      inset 0 0 calc(32px * var(--xy-scope-vignette)) calc(4px * var(--xy-scope-vignette))
+        color-mix(in oklab, var(--shadow-color) calc(var(--_scan-mix) * 0.9), transparent),
+      inset 0 2px 6px color-mix(in oklab, var(--shadow-color) calc(var(--_edge) * 0.4), transparent),
+      inset 0 0 0 1px color-mix(in oklab, var(--shadow-color) 40%, transparent),
+      0 1px 0 color-mix(in oklab, var(--highlight-color) 10%, transparent);
+  }
+  /* Behind the graticule and the beam: two vectorscope rings and the tube's scanlines. */
+  [data-slot="xy-pad"][data-surface="scope"] [data-slot="xy-pad-area"]::before {
+    --_ring: color-mix(
+      in oklab,
+      var(--xy-scope-ink)
+        calc(
+          var(--xy-scope-graticule) * var(--xy-scope-rings) * var(--_grat) *
+            var(--track-strength, 1) * 150%
+        ),
+      transparent
+    );
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image:
+      radial-gradient(
+        circle closest-side,
+        transparent calc(46% - 1px),
+        var(--_ring) calc(46% - 0.5px),
+        transparent 46%,
+        transparent calc(92% - 1px),
+        var(--_ring) calc(92% - 0.5px),
+        transparent 92%
+      ),
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0 2px,
+        color-mix(
+            in oklab,
+            var(--shadow-color) calc(var(--_scan-mix) * var(--xy-scope-scanlines)),
+            transparent
+          )
+          2px 4px
+      );
+  }
+  [data-slot="xy-pad"][data-surface="scope"] [data-slot="xy-pad-grid"] {
+    background: color-mix(
+      in oklab,
+      var(--xy-scope-ink)
+        calc(var(--xy-scope-graticule) * var(--_grat) * var(--track-strength, 1) * 100%),
+      transparent
+    );
+  }
+  [data-slot="xy-pad"][data-surface="scope"] [data-slot="xy-pad-grid-minor"] {
+    --_line: color-mix(
+      in oklab,
+      var(--xy-scope-ink)
+        calc(var(--xy-scope-graticule) * var(--_grat) * var(--track-strength, 1) * 220%),
+      transparent
+    );
+    --_cell: calc(100% / max(1, var(--xy-grid) * var(--xy-grid-minor)));
+    background-image:
+      linear-gradient(to right, var(--_line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--_line) 1px, transparent 1px);
+    background-size:
+      var(--_cell) 8px,
+      8px var(--_cell);
+    background-position:
+      0 50%,
+      50% 0;
+    background-repeat: repeat-x, repeat-y;
+  }
+  [data-slot="xy-pad"][data-surface="scope"] [data-slot="xy-pad-crosshair"] {
+    background: color-mix(in oklab, var(--_tint) 36%, transparent);
+    box-shadow: 0 0 calc(var(--xy-crosshair-glow) * var(--xy-glow)) var(--_tint-glow);
+  }
+  [data-slot="xy-pad"][data-surface="scope"] [data-slot="xy-pad-axis-label"] {
+    color: color-mix(in oklab, var(--xy-scope-ink) 85%, transparent);
+  }
+
+  /* ── Plugin: flat DAW panel, fill from the origin, values riding the axes ────────────── */
+  [data-slot="xy-pad"][data-surface="plugin"] [data-slot="xy-pad-area"] {
+    background-color: var(--xy-plugin-face);
+    background-image: linear-gradient(
+      color-mix(in oklab, var(--foreground) 3%, transparent),
+      transparent 55%
+    );
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--foreground) 16%, transparent),
+      inset 0 2px 8px color-mix(in oklab, var(--shadow-color) 14%, transparent),
+      0 1px 0 color-mix(in oklab, var(--highlight-color) 10%, transparent);
+  }
+  /* A scale along the bottom and left edges: a mark per quarter of each grid cell. */
+  [data-slot="xy-pad"][data-surface="plugin"] [data-slot="xy-pad-grid-minor"] {
+    --_line: color-mix(
+      in oklab,
+      var(--foreground) calc(34% * var(--track-strength, 1)),
+      transparent
+    );
+    --_cell: calc((100% - 1px) / max(1, var(--xy-grid) * 4));
+    background-image:
+      linear-gradient(to right, var(--_line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--_line) 1px, transparent 1px);
+    background-size:
+      var(--_cell) var(--xy-plugin-scale),
+      var(--xy-plugin-scale) var(--_cell);
+    background-position:
+      0 100%,
+      0 0;
+    background-repeat: repeat-x, repeat-y;
+  }
+  [data-slot="xy-pad"][data-surface="plugin"] [data-slot="xy-pad-grid"] {
+    background: color-mix(
+      in oklab,
+      var(--foreground) calc(var(--xy-plugin-grid) * var(--track-strength, 1) * 100%),
+      transparent
+    );
+  }
+  [data-slot="xy-pad"][data-surface="plugin"] [data-slot="xy-pad-origin-fill"] {
+    background: linear-gradient(
+      to top right,
+      color-mix(in oklab, var(--signal) calc(var(--xy-plugin-fill) * 30%), transparent),
+      color-mix(in oklab, var(--signal) calc(var(--xy-plugin-fill) * 180%), transparent)
+    );
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-plugin-light"] {
+    opacity: 0.65;
+  }
+  [data-slot="xy-pad"][data-hot] [data-slot="xy-pad-plugin-light"] {
+    opacity: 0.85;
+  }
+  [data-slot="xy-pad"][data-dragging] [data-slot="xy-pad-plugin-light"] {
+    opacity: 1;
+  }
+  [data-slot="xy-pad"][data-surface="plugin"] [data-slot="xy-pad-crosshair"] {
+    background: color-mix(in oklab, var(--signal) 75%, transparent);
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-tags"] {
+    opacity: 0.84;
+  }
+  [data-slot="xy-pad"][data-hot] [data-slot="xy-pad-tags"] {
+    opacity: 1;
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-tag"] {
+    background: var(--signal);
+    color: var(--on-accent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--highlight-color) 28%, transparent),
+      0 1px 3px color-mix(in oklab, var(--shadow-color) 36%, transparent);
+    opacity: var(--xy-plugin-tags);
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-tag-name"] {
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+
+  /* ── Gimbal: a joystick seen from above. Gate, rubber boot, and the stick on top ─────── */
+  [data-slot="xy-pad"][data-surface="gimbal"] [data-slot="xy-pad-area"] {
+    background-color: var(--xy-gimbal-face);
+    background-image: linear-gradient(
+      var(--light-angle),
+      color-mix(in oklab, var(--highlight-color) 8%, transparent),
+      transparent 60%
+    );
+    box-shadow:
+      inset 0 1px 3px color-mix(in oklab, var(--shadow-color) 28%, transparent),
+      inset 0 0 0 1px color-mix(in oklab, var(--shadow-color) 20%, transparent),
+      0 1px 0 color-mix(in oklab, var(--highlight-color) 10%, transparent);
+  }
+  /* The lock badge clears the top right screw. */
+  [data-slot="xy-pad"][data-surface="gimbal"] [data-slot="xy-pad-lock"] {
+    top: 20px;
+    right: 20px;
+  }
+  /* Axis names sit between the screws. */
+  [data-slot="xy-pad"][data-surface="gimbal"] [data-slot="xy-pad-axis-label"][data-axis="x"] {
+    right: 20px;
+  }
+  [data-slot="xy-pad"][data-surface="gimbal"] [data-slot="xy-pad-axis-label"][data-axis="y"] {
+    left: 20px;
+  }
+  [data-slot="xy-pad"][data-surface="gimbal"]
+    [data-slot="xy-pad-axis-label"][data-axis="x"][data-dodge] {
+    right: auto;
+    left: 20px;
+  }
+  [data-slot="xy-pad"][data-surface="gimbal"]
+    [data-slot="xy-pad-axis-label"][data-axis="y"][data-dodge] {
+    right: 20px;
+    left: auto;
+  }
+  /* Four screws hold the plate. */
+  [data-slot="xy-pad"][data-surface="gimbal"] [data-slot="xy-pad-area"]::before {
+    --_screw:
+      color-mix(in oklab, var(--highlight-color) var(--_screw-head), var(--xy-gimbal-face)) 0,
+      var(--_screw-body) 2.5px, color-mix(in oklab, var(--shadow-color) 55%, transparent) 3.5px,
+      transparent 4px;
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle 4px at 10px 10px, var(--_screw)),
+      radial-gradient(circle 4px at calc(100% - 10px) 10px, var(--_screw)),
+      radial-gradient(circle 4px at 10px calc(100% - 10px), var(--_screw)),
+      radial-gradient(circle 4px at calc(100% - 10px) calc(100% - 10px), var(--_screw));
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-gate"] {
+    inset: var(--xy-gate-inset);
+    border-radius: 24px;
+    background: color-mix(in oklab, var(--shadow-color) 7%, transparent);
+    box-shadow:
+      inset 0 2px 4px color-mix(in oklab, var(--shadow-color) 30%, transparent),
+      0 1px 0 color-mix(in oklab, var(--highlight-color) 14%, transparent);
+  }
+  /* The socket: a machined ring, lit from above, holding the boot's outer fold. */
+  [data-slot="xy-pad"] [data-slot="xy-pad-gate"]::after {
+    content: "";
+    position: absolute;
+    inset: 5%;
+    border-radius: 50%;
+    background:
+      radial-gradient(
+        circle closest-side,
+        color-mix(in oklab, var(--shadow-color) calc(36% * var(--xy-boot-strength)), var(--_rubber))
+          66%,
+        color-mix(
+            in oklab,
+            var(--highlight-color) calc(11% * var(--xy-boot-strength)),
+            var(--_rubber)
+          )
+          calc(100% - 15px),
+        color-mix(in oklab, var(--shadow-color) calc(52% * var(--xy-boot-strength)), var(--_rubber))
+          calc(100% - 8px),
+        color-mix(in oklab, var(--shadow-color) 34%, var(--xy-gimbal-face)) calc(100% - 6px),
+        transparent calc(100% - 5px)
+      ),
+      linear-gradient(
+        color-mix(in oklab, var(--highlight-color) var(--_bezel), var(--xy-gimbal-face)),
+        color-mix(in oklab, var(--shadow-color) 26%, var(--xy-gimbal-face))
+      );
+    box-shadow:
+      0 2px 6px color-mix(in oklab, var(--shadow-color) 34%, transparent),
+      inset 0 1px 0 color-mix(in oklab, var(--highlight-color) 28%, transparent);
+  }
+  /* Opaque rubber folds, each lit from above and casting on the one below. */
+  [data-slot="xy-pad"] [data-slot="xy-pad-boot-ring"] {
+    width: calc(var(--_size) * var(--xy-boot-size));
+    background:
+      radial-gradient(
+        circle closest-side,
+        color-mix(in oklab, var(--shadow-color) calc(34% * var(--xy-boot-strength)), transparent)
+          52%,
+        transparent 74%,
+        color-mix(in oklab, var(--highlight-color) calc(9% * var(--xy-boot-strength)), transparent)
+          86%,
+        color-mix(in oklab, var(--shadow-color) calc(30% * var(--xy-boot-strength)), transparent)
+          98%
+      ),
+      linear-gradient(
+        color-mix(
+          in oklab,
+          var(--highlight-color) calc(13% * var(--xy-boot-strength)),
+          var(--_rubber)
+        ),
+        color-mix(in oklab, var(--shadow-color) calc(32% * var(--xy-boot-strength)), var(--_rubber))
+      );
+    box-shadow:
+      inset 0 1px 0
+        color-mix(in oklab, var(--highlight-color) calc(16% * var(--xy-boot-strength)), transparent),
+      0 3px 6px
+        color-mix(in oklab, var(--shadow-color) calc(40% * var(--xy-boot-strength)), transparent);
+  }
+  /* On the joystick the crosshair is a pair of position pointers at the plate's edges, so no line
+     ever cuts across the rubber. */
+  [data-slot="xy-pad"][data-surface="gimbal"] [data-slot="xy-pad-crosshair"] {
+    background: var(--signal);
+    box-shadow: 0 0 calc(var(--xy-crosshair-glow) * var(--xy-glow)) var(--signal-glow);
+  }
+  [data-slot="xy-pad"][data-surface="gimbal"] [data-slot="xy-pad-crosshair"][data-axis="x"] {
+    mask-image: linear-gradient(
+      to bottom,
+      black 12px,
+      transparent 12px calc(100% - 12px),
+      black calc(100% - 12px)
+    );
+  }
+  [data-slot="xy-pad"][data-surface="gimbal"] [data-slot="xy-pad-crosshair"][data-axis="y"] {
+    mask-image: linear-gradient(
+      to right,
+      black 12px,
+      transparent 12px calc(100% - 12px),
+      black calc(100% - 12px)
+    );
+  }
+  /* Marks over the dark rubber keep a lit edge, so they read in light themes too. */
+  [data-slot="xy-pad"][data-surface="gimbal"] [data-slot="xy-pad-modulation"] {
+    filter: drop-shadow(0 1px 0 color-mix(in oklab, var(--highlight-color) 56%, transparent));
+  }
+  [data-slot="xy-pad"][data-surface="gimbal"] [data-slot="xy-pad-modulation-value"] {
+    box-shadow:
+      0 0 0 2px color-mix(in oklab, var(--highlight-color) 88%, transparent),
+      0 2px 5px color-mix(in oklab, var(--shadow-color) 60%, transparent);
+  }
+  [data-slot="xy-pad"][data-surface="gimbal"] [data-slot="xy-pad-axis-label"] {
+    color: color-mix(in oklab, var(--foreground) 66%, transparent);
+  }
+
+  /* ── Hardware: a soft-touch rubber slab in a molded rim, printed grid with molded nubs, and a
+     rubber ring over an LED. Charcoal in dark themes, a mid grey in light ones. ─────────── */
+  [data-slot="xy-pad"][data-skin="hardware"] [data-slot="xy-pad-area"] {
+    --_d: var(--xy-hw-depth);
+    border-radius: calc(var(--radius-control) * var(--xy-hw-round));
+    background-color: var(--xy-hardware-surface);
+    /* Satin from the light, then the soft-touch grain: specks scattered over 5 px and 7 px tiles,
+       so the pattern repeats only every 35 px and reads as grain, not as a dot grid. */
+    --_lo: color-mix(in oklab, var(--shadow-color) calc(5% * var(--xy-hw-texture)), transparent);
+    --_hi: color-mix(in oklab, var(--highlight-color) calc(3% * var(--xy-hw-texture)), transparent);
+    background-image:
+      linear-gradient(
+        var(--light-angle),
+        color-mix(in oklab, var(--highlight-color) calc(8% * var(--xy-hw-sheen)), transparent),
+        transparent 58%
+      ),
+      radial-gradient(circle at 1px 1.5px, var(--_lo) 0.4px, transparent 0.8px),
+      radial-gradient(circle at 3.5px 4px, var(--_hi) 0.4px, transparent 0.8px),
+      radial-gradient(circle at 5px 2px, var(--_lo) 0.4px, transparent 0.8px),
+      radial-gradient(circle at 2px 5.5px, var(--_hi) 0.4px, transparent 0.8px);
+    background-size:
+      100% 100%,
+      5px 5px,
+      5px 5px,
+      7px 7px,
+      7px 7px;
+    box-shadow:
+      /* The rim: a lit top edge, a dark parting line, the band, and the well inside it. */
+      inset 0 1px 0 color-mix(in oklab, var(--highlight-color) calc(20% * var(--_d)), transparent),
+      inset 0 0 0 1px color-mix(in oklab, var(--shadow-color) calc(36% * var(--_d)), transparent),
+      inset 0 0 0 var(--xy-hw-bezel)
+        color-mix(
+          in oklab,
+          var(--highlight-color) calc(5% * var(--_d)),
+          color-mix(in oklab, var(--xy-hardware-surface) 92%, transparent)
+        ),
+      inset 0 calc(2px * var(--_d)) calc(6px * var(--_d)) var(--xy-hw-bezel)
+        color-mix(in oklab, var(--shadow-color) calc(34% * var(--_d)), transparent),
+      inset 0 -1px 0 var(--xy-hw-bezel)
+        color-mix(in oklab, var(--highlight-color) calc(6% * var(--_d)), transparent),
+      0 1px 0 color-mix(in oklab, var(--highlight-color) calc(14% * var(--_d)), transparent),
+      0 calc(2px * var(--_d)) calc(4px * var(--_d))
+        color-mix(in oklab, var(--shadow-color) calc(18% * var(--_d)), transparent);
+  }
+  /* Printed lines stop at the rim. */
+  [data-slot="xy-pad"][data-skin="hardware"] [data-slot="xy-pad-grid"] {
+    background: color-mix(
+      in oklab,
+      var(--foreground) calc(var(--xy-hw-grid) * var(--track-strength, 1) * 100%),
+      transparent
+    );
+  }
+  [data-slot="xy-pad"][data-skin="hardware"]
+    :is([data-slot="xy-pad-grid"], [data-slot="xy-pad-crosshair"])[data-axis="x"] {
+    mask-image: linear-gradient(
+      transparent var(--xy-hw-bezel),
+      black var(--xy-hw-bezel) calc(100% - var(--xy-hw-bezel)),
+      transparent calc(100% - var(--xy-hw-bezel))
+    );
+  }
+  [data-slot="xy-pad"][data-skin="hardware"]
+    :is([data-slot="xy-pad-grid"], [data-slot="xy-pad-crosshair"])[data-axis="y"] {
+    mask-image: linear-gradient(
+      to right,
+      transparent var(--xy-hw-bezel),
+      black var(--xy-hw-bezel) calc(100% - var(--xy-hw-bezel)),
+      transparent calc(100% - var(--xy-hw-bezel))
+    );
+  }
+  /* Shared by the `hardware` nubs and the `flat` dots: one tile per grid cell, shifted half a
+     cell so each tile's centre sits on a crossing. The clip drops the ones on the edges. */
+  [data-slot="xy-pad"]:is([data-skin="hardware"], [data-skin="flat"])
+    [data-slot="xy-pad-grid-minor"] {
+    --_cx: calc(100cqw / max(1, var(--xy-grid)));
+    --_cy: calc(100cqh / max(1, var(--xy-grid)));
+    background-size: var(--_cx) var(--_cy);
+    background-position: calc(var(--_cx) / -2) calc(var(--_cy) / -2);
+  }
+  /* A molded nub on every inner crossing of the grid, lit from above. */
+  [data-slot="xy-pad"][data-skin="hardware"] [data-slot="xy-pad-grid-minor"] {
+    --_r: calc(var(--xy-hw-nub) / 2);
+    clip-path: inset(calc(var(--xy-hw-bezel) + var(--_r)));
+    background-image: radial-gradient(
+      circle var(--_r) at 50% calc(50% + 0.5px),
+      color-mix(in oklab, var(--highlight-color) 44%, var(--xy-hardware-surface)),
+      color-mix(in oklab, var(--foreground) 26%, var(--xy-hardware-surface)) 55%,
+      color-mix(in oklab, var(--shadow-color) 46%, var(--xy-hardware-surface)) 85%,
+      transparent
+    );
+    opacity: var(--track-strength, 1);
+  }
+  [data-slot="xy-pad"][data-skin="hardware"] [data-slot="xy-pad-crosshair"] {
+    background: color-mix(in oklab, var(--foreground) calc(var(--xy-hw-cross) * 100%), transparent);
+  }
+  [data-slot="xy-pad"][data-skin="hardware"] [data-slot="xy-pad-axis-label"] {
+    color: color-mix(in oklab, var(--foreground) calc(var(--xy-hw-label) * 100%), transparent);
+    text-shadow: none;
+  }
+  /* Room for the rim before the corner names. */
+  [data-slot="xy-pad"][data-skin="hardware"] [data-slot="xy-pad-axis-label"][data-axis="x"] {
+    right: calc(8px + var(--xy-hw-bezel));
+    bottom: calc(8px + var(--xy-hw-bezel));
+  }
+  [data-slot="xy-pad"][data-skin="hardware"] [data-slot="xy-pad-axis-label"][data-axis="y"] {
+    top: calc(8px + var(--xy-hw-bezel));
+    left: calc(8px + var(--xy-hw-bezel));
+  }
+  [data-slot="xy-pad"][data-skin="hardware"]
+    [data-slot="xy-pad-axis-label"][data-axis="x"][data-dodge] {
+    right: auto;
+    left: calc(8px + var(--xy-hw-bezel));
+  }
+  [data-slot="xy-pad"][data-skin="hardware"]
+    [data-slot="xy-pad-axis-label"][data-axis="y"][data-dodge] {
+    right: calc(8px + var(--xy-hw-bezel));
+    left: auto;
+  }
+  /* The ring: a rubber torus, lit from above, open in the middle over the slab. */
+  [data-slot="xy-pad"][data-skin="hardware"] [data-slot="xy-pad-handle-face"] {
+    width: var(--xy-puck-size, 28px);
+    height: var(--xy-puck-size, 28px);
+    background-color: transparent;
+    box-shadow: 0 0 0 1px
+      color-mix(in oklab, var(--shadow-color) calc(30% * var(--xy-hw-lip)), transparent);
+  }
+  [data-slot="xy-pad"][data-skin="hardware"] [data-slot="xy-pad-handle-face"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background:
+      radial-gradient(
+        circle closest-side,
+        color-mix(in oklab, var(--shadow-color) calc(40% * var(--xy-hw-lip)), transparent)
+          calc(100% - var(--xy-hw-ring)),
+        transparent calc(100% - var(--xy-hw-ring) * 0.5),
+        color-mix(in oklab, var(--shadow-color) calc(36% * var(--xy-hw-lip)), transparent)
+      ),
+      linear-gradient(
+        color-mix(in oklab, var(--highlight-color) calc(30% * var(--xy-hw-lip)), var(--_hw-ring)),
+        color-mix(in oklab, var(--shadow-color) calc(24% * var(--xy-hw-lip)), var(--_hw-ring))
+      );
+    mask: radial-gradient(
+      circle closest-side,
+      transparent calc(100% - var(--xy-hw-ring) - 0.5px),
+      black calc(100% - var(--xy-hw-ring) + 0.5px)
+    );
+  }
+  /* The LED in the middle of the ring. */
+  [data-slot="xy-pad"][data-skin="hardware"] [data-slot="xy-pad-handle-dot"] {
+    width: var(--xy-dot-size, 4px);
+    height: var(--xy-dot-size, 4px);
+    background: color-mix(
+      in oklab,
+      var(--highlight-color) calc(var(--xy-hw-led) * 24%),
+      var(--signal)
+    );
+    box-shadow: 0 0 calc(4px * var(--xy-glow) * var(--xy-hw-led)) var(--signal-glow);
+  }
+  /* The LED's light leaks out from under the ring onto the slab, as on a backlit rubber pad. */
+  [data-slot="xy-pad"][data-skin="hardware"] [data-slot="xy-pad-halo-light"] {
+    opacity: 0.3;
+    background: radial-gradient(
+      circle closest-side,
+      transparent 44%,
+      color-mix(
+          in oklab,
+          var(--signal) calc(var(--xy-halo-mix) * 1.4 * var(--xy-glow) * var(--xy-hw-led)),
+          transparent
+        )
+        56%,
+      transparent 70%
+    );
+  }
+  [data-slot="xy-pad"][data-skin="hardware"][data-hot] [data-slot="xy-pad-halo-light"] {
+    opacity: 0.7;
+  }
+  [data-slot="xy-pad"][data-skin="hardware"][data-dragging] [data-slot="xy-pad-halo-light"] {
+    opacity: 1;
+  }
+  [data-slot="xy-pad"][data-skin="hardware"][data-dragging] [data-slot="xy-pad-handle-face"] {
+    transform: scale(var(--xy-hw-press));
+  }
+  [data-slot="xy-pad"][data-skin="hardware"] [data-slot="xy-pad-trail-dot"] {
+    background: color-mix(in oklab, var(--signal) 80%, var(--highlight-color));
+    box-shadow: 0 0 calc(4px * var(--xy-glow) * var(--xy-hw-led)) var(--signal-glow);
+  }
+
+  /* ── Flat: one solid face, ink lines, a solid handle cut out of the lines ──────────────── */
+  [data-slot="xy-pad"][data-skin="flat"] [data-slot="xy-pad-area"] {
+    border-radius: calc(var(--radius-control-sm) * var(--xy-flat-round));
+    background-color: var(--xy-flat-face);
+    box-shadow:
+      inset 0 0 0 var(--xy-flat-border) color-mix(in oklab, var(--foreground) 16%, transparent),
+      0 calc(2px * var(--xy-flat-lift)) calc(8px * var(--xy-flat-lift))
+        color-mix(in oklab, var(--shadow-color) calc(16% * var(--xy-flat-lift)), transparent);
+  }
+  [data-slot="xy-pad"][data-skin="flat"] [data-slot="xy-pad-grid"] {
+    background: color-mix(
+      in oklab,
+      var(--foreground) calc(var(--xy-flat-grid) * var(--track-strength, 1) * 100%),
+      transparent
+    );
+  }
+  /* Dashed lines: `--xy-flat-dash` on, the same off; 0 keeps them solid (a 1 px period, no gap). */
+  [data-slot="xy-pad"][data-skin="flat"] [data-slot="xy-pad-grid"][data-axis="x"] {
+    mask-image: repeating-linear-gradient(
+      black 0 max(var(--xy-flat-dash), 1px),
+      transparent 0 calc(max(var(--xy-flat-dash), 1px) + var(--xy-flat-dash))
+    );
+  }
+  [data-slot="xy-pad"][data-skin="flat"] [data-slot="xy-pad-grid"][data-axis="y"] {
+    mask-image: repeating-linear-gradient(
+      to right,
+      black 0 max(var(--xy-flat-dash), 1px),
+      transparent 0 calc(max(var(--xy-flat-dash), 1px) + var(--xy-flat-dash))
+    );
+  }
+  /* A dot on every inner crossing of the grid. */
+  [data-slot="xy-pad"][data-skin="flat"] [data-slot="xy-pad-grid-minor"] {
+    --_r: calc(var(--xy-flat-dots) / 2);
+    clip-path: inset(calc(var(--_r) + 1px));
+    background-image: radial-gradient(
+      circle var(--_r),
+      color-mix(in oklab, var(--foreground) calc(var(--track-strength, 1) * 32%), transparent)
+        calc(100% - 0.75px),
+      transparent
+    );
+  }
+  [data-slot="xy-pad"][data-skin="flat"] [data-slot="xy-pad-wash"] {
+    opacity: 0;
+    background: color-mix(in oklab, var(--signal) calc(var(--xy-flat-wash) * 100%), transparent);
+  }
+  [data-slot="xy-pad"][data-skin="flat"][data-hot] [data-slot="xy-pad-wash"] {
+    opacity: 0.6;
+  }
+  [data-slot="xy-pad"][data-skin="flat"][data-dragging] [data-slot="xy-pad-wash"] {
+    opacity: 1;
+  }
+  [data-slot="xy-pad"][data-skin="flat"] [data-slot="xy-pad-crosshair"] {
+    background: color-mix(in oklab, var(--_flat-ink) 40%, transparent);
+  }
+  [data-slot="xy-pad"][data-skin="flat"] [data-slot="xy-pad-axis-label"] {
+    color: color-mix(in oklab, var(--foreground) calc(var(--xy-flat-label) * 100%), transparent);
+  }
+  /* The handle: a solid disc, or a ring with `--xy-flat-hole`, cut out of the lines by a band of
+     the face color. */
+  [data-slot="xy-pad"][data-skin="flat"] [data-slot="xy-pad-handle-face"] {
+    width: var(--xy-puck-size, 20px);
+    height: var(--xy-puck-size, 20px);
+    background-color: var(--xy-puck-fill, var(--_flat-ink));
+    background-image: radial-gradient(
+      circle closest-side,
+      var(--_xy-face) calc(var(--xy-flat-hole) / 2),
+      transparent calc(var(--xy-flat-hole) / 2)
+    );
+    box-shadow: 0 0 0 var(--xy-flat-knockout) var(--_xy-face);
+  }
+  [data-slot="xy-pad"][data-skin="flat"] [data-slot="xy-pad-handle-cast"] {
+    box-shadow: 0 calc(1px * var(--xy-flat-shadow)) calc(4px * var(--xy-flat-shadow))
+      color-mix(in oklab, var(--shadow-color) calc(36% * var(--xy-flat-shadow)), transparent);
+  }
+  /* Pressed: the handle grows. */
+  [data-slot="xy-pad"][data-skin="flat"][data-dragging] [data-slot="xy-pad-handle-face"] {
+    transform: scale(var(--xy-flat-press));
+  }
+  [data-slot="xy-pad"][data-skin="flat"] [data-slot="xy-pad-trail-dot"] {
+    background: var(--_flat-ink);
+    box-shadow: none;
+  }
+
+  /* ── Minimal: a hairline frame or corner marks, edge ticks, and a dot ──────────────────── */
+  [data-slot="xy-pad"][data-skin="minimal"] [data-slot="xy-pad-area"] {
+    border-radius: calc(4px * var(--xy-min-round));
+  }
+  /* The frame. `--xy-min-corners` fades the sides and keeps a bracket of `--xy-min-bracket` at
+     each corner. */
+  [data-slot="xy-pad"][data-skin="minimal"] [data-slot="xy-pad-area"]::before {
+    --_b: var(--xy-min-bracket);
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    border: 1px solid
+      color-mix(in oklab, var(--foreground) calc(var(--xy-min-frame) * 24%), transparent);
+    mask:
+      linear-gradient(black 0 0) 0 0 / var(--_b) var(--_b) no-repeat,
+      linear-gradient(black 0 0) 100% 0 / var(--_b) var(--_b) no-repeat,
+      linear-gradient(black 0 0) 0 100% / var(--_b) var(--_b) no-repeat,
+      linear-gradient(black 0 0) 100% 100% / var(--_b) var(--_b) no-repeat,
+      linear-gradient(
+        color-mix(in oklab, black calc((1 - var(--xy-min-corners)) * 100%), transparent) 0 0
+      );
+  }
+  /* Ticks in from all four edges, one per grid division (none with `grid={0}`), and a small cross
+     at the centre. */
+  [data-slot="xy-pad"][data-skin="minimal"] [data-slot="xy-pad-grid-minor"] {
+    --_t: color-mix(in oklab, var(--foreground) calc(36% * var(--track-strength, 1)), transparent);
+    --_len: calc(var(--xy-min-ticks) * min(1, var(--xy-grid)));
+    --_cell: calc(100% / max(1, var(--xy-grid)));
+    background-image:
+      linear-gradient(var(--_t) 0 0), linear-gradient(var(--_t) 0 0),
+      linear-gradient(to right, var(--_t) 1px, transparent 1px),
+      linear-gradient(to right, var(--_t) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--_t) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--_t) 1px, transparent 1px);
+    background-size:
+      var(--xy-min-center) 1px,
+      1px var(--xy-min-center),
+      var(--_cell) var(--_len),
+      var(--_cell) var(--_len),
+      var(--_len) var(--_cell),
+      var(--_len) var(--_cell);
+    background-position:
+      50% 50%,
+      50% 50%,
+      0 0,
+      0 100%,
+      0 0,
+      100% 0;
+    background-repeat: no-repeat, no-repeat, repeat-x, repeat-x, repeat-y, repeat-y;
+  }
+  [data-slot="xy-pad"][data-skin="minimal"] [data-slot="xy-pad-crosshair"] {
+    background: color-mix(in oklab, var(--_min-ink) calc(var(--xy-min-cross) * 100%), transparent);
+  }
+  /* Dashes of `--xy-min-dash` on and off; 0 keeps the line solid (a 1 px period with no gap). */
+  [data-slot="xy-pad"][data-skin="minimal"] [data-slot="xy-pad-crosshair"][data-axis="x"] {
+    mask-image: repeating-linear-gradient(
+      black 0 max(var(--xy-min-dash), 1px),
+      transparent 0 calc(max(var(--xy-min-dash), 1px) + var(--xy-min-dash))
+    );
+  }
+  [data-slot="xy-pad"][data-skin="minimal"] [data-slot="xy-pad-crosshair"][data-axis="y"] {
+    mask-image: repeating-linear-gradient(
+      to right,
+      black 0 max(var(--xy-min-dash), 1px),
+      transparent 0 calc(max(var(--xy-min-dash), 1px) + var(--xy-min-dash))
+    );
+  }
+  /* Where each line meets the frame, a solid pointer marks the value on that edge. */
+  [data-slot="xy-pad"][data-skin="minimal"] [data-slot="xy-pad-crosshair"]::before,
+  [data-slot="xy-pad"][data-skin="minimal"] [data-slot="xy-pad-crosshair"]::after {
+    content: "";
+    position: absolute;
+    background: var(--_min-ink);
+    opacity: var(--xy-min-markers);
+  }
+  [data-slot="xy-pad"][data-skin="minimal"] [data-slot="xy-pad-crosshair"][data-axis="x"]::before,
+  [data-slot="xy-pad"][data-skin="minimal"] [data-slot="xy-pad-crosshair"][data-axis="x"]::after {
+    left: -1px;
+    right: -1px;
+    height: 6px;
+  }
+  [data-slot="xy-pad"][data-skin="minimal"] [data-slot="xy-pad-crosshair"][data-axis="x"]::before {
+    top: 0;
+  }
+  [data-slot="xy-pad"][data-skin="minimal"] [data-slot="xy-pad-crosshair"][data-axis="x"]::after {
+    bottom: 0;
+  }
+  [data-slot="xy-pad"][data-skin="minimal"] [data-slot="xy-pad-crosshair"][data-axis="y"]::before,
+  [data-slot="xy-pad"][data-skin="minimal"] [data-slot="xy-pad-crosshair"][data-axis="y"]::after {
+    top: -1px;
+    bottom: -1px;
+    width: 6px;
+  }
+  [data-slot="xy-pad"][data-skin="minimal"] [data-slot="xy-pad-crosshair"][data-axis="y"]::before {
+    left: 0;
+  }
+  [data-slot="xy-pad"][data-skin="minimal"] [data-slot="xy-pad-crosshair"][data-axis="y"]::after {
+    right: 0;
+  }
+  [data-slot="xy-pad"][data-skin="minimal"] [data-slot="xy-pad-axis-label"] {
+    color: color-mix(in oklab, var(--foreground) calc(var(--xy-min-label) * 100%), transparent);
+  }
+  [data-slot="xy-pad"][data-skin="minimal"] [data-slot="xy-pad-handle-face"] {
+    width: var(--xy-puck-size, 12px);
+    height: var(--xy-puck-size, 12px);
+    background-color: var(--xy-puck-fill, var(--_min-ink));
+    box-shadow: 0 calc(1px * var(--xy-min-shadow)) calc(3px * var(--xy-min-shadow))
+      color-mix(in oklab, var(--shadow-color) calc(40% * var(--xy-min-shadow)), transparent);
+  }
+  /* A hairline reticle around the dot, `--xy-min-ring` out from it; 0 hides it. */
+  [data-slot="xy-pad"][data-skin="minimal"] [data-slot="xy-pad-handle-face"]::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--xy-min-ring) * -1);
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--_min-ink) 60%, transparent);
+  }
+  [data-slot="xy-pad"][data-skin="minimal"][data-dragging] [data-slot="xy-pad-handle-face"] {
+    transform: scale(var(--xy-min-press));
+  }
+  [data-slot="xy-pad"][data-skin="minimal"] [data-slot="xy-pad-trail-dot"] {
+    background: var(--_min-ink);
+    box-shadow: none;
+  }
+
+  /* ── Handle layers: sheen (hover), shade and cast shadow (press) ─────────────────────── */
+  [data-slot="xy-pad"] [data-slot="xy-pad-handle-sheen"] {
+    inset: 0;
+    opacity: 0;
+    background: radial-gradient(
+      circle at var(--specular-x) 30%,
+      color-mix(in oklab, var(--highlight-color) 34%, transparent),
+      transparent 70%
+    );
+  }
+  [data-slot="xy-pad"][data-hover] [data-slot="xy-pad-handle-sheen"] {
+    opacity: 1;
+  }
+  /* On a solid light face a highlight cannot show: a ring around it does (2 px on `flat`, a
+     hairline on `minimal`). */
+  [data-slot="xy-pad"][data-skin="flat"] [data-slot="xy-pad-handle-sheen"] {
+    inset: -4px;
+    background: none;
+    box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--_flat-ink) 50%, transparent);
+  }
+  [data-slot="xy-pad"][data-skin="minimal"] [data-slot="xy-pad-handle-sheen"] {
+    inset: -4px;
+    background: none;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--_min-ink) 70%, transparent);
+  }
+  /* Hover lights the rubber and rings it in ink. */
+  [data-slot="xy-pad"][data-skin="hardware"] [data-slot="xy-pad-handle-sheen"] {
+    background: none;
+    box-shadow:
+      inset 0 0 0 var(--xy-hw-ring) color-mix(in oklab, var(--foreground) 22%, transparent),
+      0 0 0 2px color-mix(in oklab, var(--foreground) 30%, transparent);
+  }
+  [data-slot="xy-pad"][data-skin="neon"] [data-slot="xy-pad-handle-sheen"] {
+    background: color-mix(in oklab, var(--signal) 36%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--signal) 35%, transparent);
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-handle-shade"] {
+    opacity: 0;
+    background: color-mix(in oklab, var(--shadow-color) 20%, transparent);
+  }
+  /* Pressed, the rubber ring darkens where it is squeezed; the slab in the middle does not. */
+  [data-slot="xy-pad"][data-skin="hardware"] [data-slot="xy-pad-handle-shade"] {
+    background: none;
+    box-shadow: inset 0 0 0 var(--xy-hw-ring)
+      color-mix(in oklab, var(--shadow-color) 26%, transparent);
+  }
+  [data-slot="xy-pad"]:is(
+      [data-puck="sculpted"],
+      [data-puck="stick"],
+      [data-skin="hardware"]
+    )[data-dragging]
+    [data-slot="xy-pad-handle-shade"] {
+    opacity: 1;
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-handle-cast"] {
+    opacity: 1;
+  }
+  [data-slot="xy-pad"][data-dragging] [data-slot="xy-pad-handle-cast"] {
+    opacity: 0;
+  }
+  [data-slot="xy-pad"][data-skin="hardware"] [data-slot="xy-pad-handle-cast"] {
+    box-shadow:
+      0 calc(2px * var(--xy-hw-cast)) calc(5px * var(--xy-hw-cast))
+        color-mix(in oklab, var(--shadow-color) calc(44% * var(--xy-hw-cast)), transparent),
+      0 calc(1px * var(--xy-hw-cast)) calc(1px * var(--xy-hw-cast))
+        color-mix(in oklab, var(--shadow-color) calc(30% * var(--xy-hw-cast)), transparent);
+  }
+  [data-slot="xy-pad"][data-skin="neon"][data-dragging] [data-slot="xy-pad-handle-face"] {
+    transform: scale(0.985);
+  }
+
+  /* ── Halo puck ───────────────────────────────────────────────────────────────────────── */
+  [data-slot="xy-pad"][data-puck="halo"] [data-slot="xy-pad-handle-face"] {
+    width: var(--xy-puck-size, 24px);
+    height: var(--xy-puck-size, 24px);
+    background-image: radial-gradient(
+      circle,
+      color-mix(in oklab, var(--signal) 22%, transparent) 0 55%,
+      color-mix(in oklab, var(--signal) 6%, transparent) 70%
+    );
+    box-shadow:
+      inset 0 0 0 var(--xy-rim-width) var(--signal),
+      0 0 calc(6px * var(--xy-glow)) var(--signal-glow),
+      inset 0 0 calc(4px * var(--xy-glow)) var(--signal-glow);
+  }
+  [data-slot="xy-pad"][data-puck="halo"] [data-slot="xy-pad-handle-dot"] {
+    width: var(--xy-dot-size, 8px);
+    height: var(--xy-dot-size, 8px);
+    background: color-mix(
+      in oklab,
+      var(--highlight-color) calc(var(--xy-hot-spot) * var(--_xy-hot)),
+      var(--signal)
+    );
+    box-shadow: 0 0 calc(6px * var(--xy-glow)) var(--signal-glow);
+  }
+  [data-slot="xy-pad"][data-puck="halo"] [data-slot="xy-pad-handle-sheen"] {
+    background: color-mix(in oklab, var(--signal) 34%, transparent);
+  }
+
+  /* ── Finger halo (halo puck and neon) ────────────────────────────────────────────────── */
+  [data-slot="xy-pad"] [data-slot="xy-pad-halo"] {
+    width: calc(var(--xy-halo-size) * var(--xy-halo-spread));
+    height: calc(var(--xy-halo-size) * var(--xy-halo-spread));
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-halo-light"] {
+    opacity: 0.45;
+    background: radial-gradient(
+      circle closest-side,
+      color-mix(
+          in oklab,
+          var(--signal) calc(var(--xy-halo-mix) * var(--xy-glow) * var(--xy-halo-strength)),
+          transparent
+        )
+        0%,
+      color-mix(
+          in oklab,
+          var(--signal) calc(var(--xy-halo-mix) * 0.5 * var(--xy-glow) * var(--xy-halo-strength)),
+          transparent
+        )
+        38%,
+      transparent 68%
+    );
+  }
+  [data-slot="xy-pad"][data-hot] [data-slot="xy-pad-halo-light"] {
+    opacity: 0.75;
+  }
+  [data-slot="xy-pad"][data-dragging] [data-slot="xy-pad-halo-light"] {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+
+  /* ── Sculpted puck ───────────────────────────────────────────────────────────────────── */
+  [data-slot="xy-pad"]:is([data-puck="sculpted"], [data-puck="stick"]) {
+    --_fill: var(--mat-control-fill);
+    --_spec: var(--mat-control-specular);
+  }
+  [data-slot="xy-pad"]:is([data-puck="sculpted"], [data-puck="stick"])[data-material="metal"] {
+    --_fill: var(--mat-metal-fill);
+    --_spec: var(--mat-metal-specular);
+  }
+  [data-slot="xy-pad"]:is([data-puck="sculpted"], [data-puck="stick"])[data-material="plastic"] {
+    --_fill: var(--mat-plastic-fill);
+    --_spec: var(--mat-plastic-specular);
+  }
+  [data-slot="xy-pad"]:is([data-puck="sculpted"], [data-puck="stick"])[data-material="rubber"] {
+    --_fill: var(--mat-rubber-fill);
+    --_spec: var(--mat-rubber-specular);
+  }
+  [data-slot="xy-pad"]:is([data-puck="sculpted"], [data-puck="stick"])[data-material="glass"] {
+    --_fill: var(--mat-glass-fill);
+    --_spec: var(--mat-glass-specular);
+  }
+  [data-slot="xy-pad"]:is([data-puck="sculpted"], [data-puck="stick"])
+    [data-slot="xy-pad-handle-face"] {
+    width: var(--xy-puck-size, 28px);
+    height: var(--xy-puck-size, 28px);
+    background-color: var(--control-bottom);
+    background-image:
+      radial-gradient(
+        circle at 50% 56%,
+        color-mix(in oklab, var(--shadow-color) calc(22% * var(--xy-dish)), transparent) 0 34%,
+        transparent 56%
+      ),
+      radial-gradient(
+        circle at 50% 24%,
+        color-mix(in oklab, var(--highlight-color) calc(18% * var(--xy-highlight)), transparent),
+        transparent 52%
+      ),
+      var(--_spec),
+      linear-gradient(var(--xy-puck-fill, var(--_fill)), var(--xy-puck-fill, var(--_fill)));
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--shadow-color) calc(50% * var(--xy-rim)), transparent),
+      inset 0 1px 0
+        color-mix(in oklab, var(--highlight-color) calc(34% * var(--xy-highlight)), transparent),
+      inset 0 -2px 3px
+        color-mix(in oklab, var(--shadow-color) calc(30% * var(--xy-rim)), transparent),
+      0 1px 2px color-mix(in oklab, var(--shadow-color) calc(36% * var(--xy-cast)), transparent);
+  }
+  /* Glass shows a little of the panel through the cap. */
+  [data-slot="xy-pad"]:is([data-puck="sculpted"], [data-puck="stick"])[data-material="glass"]
+    [data-slot="xy-pad-handle-face"] {
+    background-color: color-mix(in oklab, var(--control-bottom) 55%, transparent);
+  }
+  [data-slot="xy-pad"]:is([data-puck="sculpted"], [data-puck="stick"])
+    [data-slot="xy-pad-handle-cast"] {
+    box-shadow: 0 calc(3px * var(--xy-cast)) calc(7px * var(--xy-cast))
+      color-mix(in oklab, var(--shadow-color) calc(48% * var(--xy-cast)), transparent);
+  }
+  [data-slot="xy-pad"]:is([data-puck="sculpted"], [data-puck="stick"])
+    [data-slot="xy-pad-handle-sheen"] {
+    background: radial-gradient(
+      circle at var(--specular-x) 30%,
+      color-mix(in oklab, var(--highlight-color) calc(34% * var(--xy-highlight)), transparent),
+      transparent 70%
+    );
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--signal) 70%, transparent);
+  }
+  [data-slot="xy-pad"][data-puck="sculpted"] [data-slot="xy-pad-handle-dot"] {
+    width: var(--xy-dot-size, 8px);
+    height: var(--xy-dot-size, 8px);
+    background: var(--signal);
+    box-shadow: 0 0 calc(4px * var(--xy-glow)) var(--signal-glow);
+  }
+
+  /* ── Stick: the sculpted cap grown into a domed ball with a thumb grip ───────────────── */
+  [data-slot="xy-pad"][data-puck="stick"] [data-slot="xy-pad-handle-face"] {
+    width: var(--xy-puck-size, var(--_stick, 44px));
+    height: var(--xy-puck-size, var(--_stick, 44px));
+    background-image:
+      radial-gradient(
+        circle at 38% 28%,
+        color-mix(in oklab, var(--highlight-color) calc(36% * var(--xy-highlight)), transparent),
+        transparent 46%
+      ),
+      radial-gradient(
+        circle,
+        transparent 50%,
+        color-mix(in oklab, var(--shadow-color) calc(32% * var(--xy-rim)), transparent) 72%
+      ),
+      var(--_spec),
+      linear-gradient(var(--xy-puck-fill, var(--_fill)), var(--xy-puck-fill, var(--_fill)));
+  }
+  /* A collar around the cap: a bright lip, then the groove the thumb pad sits in. */
+  [data-slot="xy-pad"][data-puck="stick"] [data-slot="xy-pad-handle-face"] {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--shadow-color) calc(60% * var(--xy-rim)), transparent),
+      inset 0 1px 0
+        color-mix(in oklab, var(--highlight-color) calc(55% * var(--xy-highlight)), transparent),
+      inset 0 0 0 3px
+        color-mix(in oklab, var(--highlight-color) calc(12% * var(--xy-highlight)), transparent),
+      inset 0 0 0 4px
+        color-mix(in oklab, var(--shadow-color) calc(40% * var(--xy-rim)), transparent),
+      inset 0 -3px 4px
+        color-mix(in oklab, var(--shadow-color) calc(28% * var(--xy-rim)), transparent),
+      0 2px 3px color-mix(in oklab, var(--shadow-color) calc(40% * var(--xy-cast)), transparent);
+  }
+  [data-slot="xy-pad"][data-puck="stick"][data-dragging] [data-slot="xy-pad-handle-face"] {
+    transform: scale(var(--xy-stick-press));
+  }
+  [data-slot="xy-pad"][data-puck="stick"] [data-slot="xy-pad-handle-cast"] {
+    box-shadow: 0 calc(8px * var(--xy-cast)) calc(12px * var(--xy-cast))
+      color-mix(in oklab, var(--shadow-color) calc(52% * var(--xy-cast)), transparent);
+  }
+  /* The thumb pad: a smooth dish (shaded at the top, lit at the bottom, as a hollow is) inside a
+     knurled ring of grip ridges, set in a signal ring. */
+  [data-slot="xy-pad"][data-puck="stick"] [data-slot="xy-pad-handle-dot"] {
+    width: var(--xy-dot-size, calc(var(--xy-puck-size, var(--_stick, 44px)) * 0.55));
+    height: var(--xy-dot-size, calc(var(--xy-puck-size, var(--_stick, 44px)) * 0.55));
+    background:
+      radial-gradient(
+        circle at 50% 72%,
+        color-mix(in oklab, var(--highlight-color) 16%, transparent),
+        transparent 46%
+      ),
+      linear-gradient(
+        color-mix(in oklab, var(--shadow-color) 38%, transparent),
+        color-mix(in oklab, var(--highlight-color) 14%, transparent)
+      );
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--signal) 80%, transparent),
+      inset 0 1px 2px color-mix(in oklab, var(--shadow-color) 50%, transparent),
+      0 0 calc(6px * var(--xy-glow)) var(--signal-glow);
+  }
+  [data-slot="xy-pad"][data-puck="stick"] [data-slot="xy-pad-handle-dot"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: repeating-conic-gradient(
+      color-mix(in oklab, var(--shadow-color) calc(40% * var(--xy-grip)), transparent) 0 5deg,
+      color-mix(in oklab, var(--highlight-color) calc(16% * var(--xy-grip)), transparent) 5deg 10deg
+    );
+    mask: radial-gradient(
+      circle closest-side,
+      transparent 60%,
+      black calc(60% + 1px) calc(100% - 1.5px),
+      transparent
+    );
+  }
+
+  /* ── Ring puck: a thin circle that grows under a press ───────────────────────────────── */
+  [data-slot="xy-pad"][data-puck="ring"] [data-slot="xy-pad-handle-face"] {
+    width: var(--xy-puck-size, 24px);
+    height: var(--xy-puck-size, 24px);
+    background-color: color-mix(in oklab, var(--_xy-face) 45%, transparent);
+    box-shadow:
+      inset 0 0 0 var(--xy-ring-width) var(--signal),
+      0 0 0 1px color-mix(in oklab, var(--shadow-color) 24%, transparent);
+  }
+  [data-slot="xy-pad"][data-surface="led"][data-puck="ring"] [data-slot="xy-pad-handle-face"] {
+    background-color: color-mix(in oklab, var(--_xy-face) 90%, transparent);
+    /* The spot under the finger is the brightest one on the matrix. */
+    background-image: radial-gradient(
+      circle closest-side,
+      color-mix(in oklab, var(--_tint) calc(var(--_led-halo) * var(--xy-glow) * 1.5), transparent),
+      color-mix(in oklab, var(--_tint) calc(var(--_led-halo) * var(--xy-glow) * 0.5), transparent)
+    );
+    box-shadow:
+      inset 0 0 0 var(--xy-ring-width) var(--_tint),
+      inset 0 0 6px var(--_tint-glow),
+      0 0 calc(8px * var(--xy-glow)) var(--_tint-glow);
+  }
+  [data-slot="xy-pad"][data-surface="led"][data-puck="ring"] [data-slot="xy-pad-handle-dot"] {
+    background: color-mix(in oklab, var(--highlight-color) var(--_led-core), var(--_tint));
+    box-shadow: 0 0 calc(6px * var(--xy-glow)) var(--_tint-glow);
+  }
+  /* The plugin node's collar, grown with the press, stays inside the root. */
+  [data-slot="xy-pad"][data-surface="plugin"][data-puck="ring"] {
+    --_reach: calc(
+      (var(--xy-half-width, 12px) + var(--xy-plugin-collar)) * max(1, var(--xy-press-scale))
+    );
+  }
+  /* The plugin node: a solid disc with a crisp dark edge, its ring, and a soft collar of light. */
+  [data-slot="xy-pad"][data-surface="plugin"][data-puck="ring"] [data-slot="xy-pad-handle-face"] {
+    background-color: var(--xy-plugin-face);
+    box-shadow:
+      inset 0 0 0 var(--xy-ring-width) var(--signal),
+      0 0 0 1px color-mix(in oklab, var(--shadow-color) 40%, transparent),
+      0 0 0 var(--xy-plugin-collar) color-mix(in oklab, var(--signal) 18%, transparent),
+      0 2px 6px color-mix(in oklab, var(--shadow-color) 40%, transparent);
+  }
+  [data-slot="xy-pad"][data-puck="ring"] [data-slot="xy-pad-handle-sheen"] {
+    background: color-mix(in oklab, var(--signal) 28%, transparent);
+  }
+  /* A lighter hover on the plugin's solid node, which a full tint would turn muddy. */
+  [data-slot="xy-pad"][data-surface="plugin"][data-puck="ring"] [data-slot="xy-pad-handle-sheen"] {
+    background: color-mix(in oklab, var(--signal) 14%, transparent);
+  }
+  [data-slot="xy-pad"][data-puck="ring"] [data-slot="xy-pad-handle-dot"] {
+    width: var(--xy-dot-size, 4px);
+    height: var(--xy-dot-size, 4px);
+    background: var(--signal);
+  }
+
+  /* ── Beam: a bare spot of light ──────────────────────────────────────────────────────── */
+  [data-slot="xy-pad"][data-puck="beam"] [data-slot="xy-pad-handle-face"] {
+    width: var(--xy-puck-size, 16px);
+    height: var(--xy-puck-size, 16px);
+    background-image: radial-gradient(
+      circle closest-side,
+      color-mix(
+          in oklab,
+          var(--highlight-color) calc(var(--xy-hot-spot) * var(--_led-core) * 1.4),
+          var(--_tint)
+        )
+        0 28%,
+      var(--_tint) 54%,
+      color-mix(in oklab, var(--_tint) 28%, transparent) 78%,
+      transparent
+    );
+    box-shadow: 0 0 calc(8px * var(--xy-glow)) var(--_tint-glow);
+  }
+  [data-slot="xy-pad"]:is([data-puck="ring"], [data-puck="beam"])[data-dragging]
+    [data-slot="xy-pad-handle-face"] {
+    transform: scale(var(--xy-press-scale));
+  }
+  [data-slot="xy-pad"][data-puck="beam"] [data-slot="xy-pad-handle-sheen"] {
+    inset: -4px;
+    background: none;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--_tint) 80%, transparent);
+  }
+  [data-slot="xy-pad"][data-puck="beam"] [data-slot="xy-pad-handle-dot"] {
+    width: var(--xy-dot-size, 4px);
+    height: var(--xy-dot-size, 4px);
+    background: color-mix(in oklab, var(--highlight-color) var(--_led-core), var(--_tint));
+  }
+
+  /* A caller's `bg-*` on the handle replaces the whole face, gradients included. */
+  [data-slot="xy-pad"] [data-slot="xy-pad-handle-face"][data-custom-fill] {
+    background-image: none;
+  }
+
+  /* ── Trail ───────────────────────────────────────────────────────────────────────────── */
+  /* The trail moves every frame of a drag: each piece gets its own layer, so the surface under it
+     is not repainted. */
+  [data-slot="xy-pad"][data-dragging] [data-slot="xy-pad-trail"] > span {
+    will-change: transform, opacity;
+  }
+  [data-slot="xy-pad"] [data-slot="xy-pad-trail-dot"] {
+    width: var(--xy-trail-dot);
+    height: var(--xy-trail-dot);
+    background: color-mix(in oklab, var(--signal) 75%, var(--highlight-color));
+    box-shadow: 0 0 calc(6px * var(--xy-glow)) var(--signal-glow);
+  }
+  /* The LED and scope trails glow in the surface's own light. The scope's is a thin line a
+     quarter of the beam thick, which the component stretches between samples. */
+  [data-slot="xy-pad"]:is([data-surface="led"], [data-surface="scope"])
+    [data-slot="xy-pad-trail-dot"] {
+    background: var(--_tint);
+    box-shadow: 0 0 calc(6px * var(--xy-glow)) var(--_tint-glow);
+  }
+  [data-slot="xy-pad"][data-surface="led"] [data-slot="xy-pad-trail-dot"] {
+    width: calc(var(--xy-trail-dot) * 1.25);
+    height: calc(var(--xy-trail-dot) * 1.25);
+    background: radial-gradient(
+      circle closest-side,
+      color-mix(in oklab, var(--highlight-color) var(--_led-core), var(--_tint)) 40%,
+      var(--_tint) 70%,
+      transparent
+    );
+    box-shadow: 0 0 calc(8px * var(--xy-glow)) 1px var(--_tint-glow);
+  }
+  [data-slot="xy-pad"][data-surface="scope"] [data-slot="xy-pad-trail-dot"] {
+    width: calc(var(--xy-puck-size, 16px) * 0.75);
+    height: calc(var(--xy-puck-size, 16px) * 0.25);
+    border-radius: 2px;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot="xy-pad-area"] {
+      outline: 1px solid CanvasText;
+    }
+    [data-slot="xy-pad-crosshair"] {
+      forced-color-adjust: none;
+      background: CanvasText !important;
+    }
+    [data-slot="xy-pad-handle-face"] {
+      forced-color-adjust: none;
+      background: Highlight !important;
+    }
   }
 }
