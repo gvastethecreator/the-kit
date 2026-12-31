@@ -72,7 +72,7 @@
   color: var(--ink);
 }
 [data-slot="select-item"],
-[role="option"][data-slot] {
+[role="option"][data-slot]:where(:not([data-slot="command-item"])) {
   display: flex;
   align-items: center;
   gap: 8px;

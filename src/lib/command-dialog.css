@@ -1,0 +1,30 @@
+[data-name="dialog-content"][data-command-dialog] {
+  top: 15dvh;
+  bottom: auto;
+  max-height: min(calc(85dvh - 2rem), 44rem);
+  padding: 0;
+  overflow: hidden;
+}
+[data-command-dialog][data-placement="container"] {
+  top: 15%;
+  max-height: calc(85% - 1rem);
+}
+/* The dialog has the frame. */
+[data-command-dialog] [data-slot="command"][data-slot] {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  box-shadow: none;
+  outline: 0;
+}
+[data-command-dialog] [data-slot="command-list"] {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+[data-command-dialog]:has([data-slot="overlay-close"], [data-name="overlay-close"])
+  [data-slot="command-input"] {
+  padding-inline-end: 48px;
+}

@@ -93,3 +93,278 @@
     border: 1px solid;
   }
 }
+
+/* What a row and the search can have at their sides. */
+[data-slot="command-input-box"] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: color-mix(in oklab, var(--ink) 5%, transparent);
+}
+[data-slot="command-input-box"] [data-slot="command-input"] {
+  flex: 1;
+  min-width: 0;
+  background: none;
+}
+[data-slot="command"]:has([data-slot="command-input-box"][data-icon])::before {
+  display: none;
+}
+[data-slot="command-input-box"][data-icon] [data-slot="command-input"][data-slot] {
+  padding-inline: 16px;
+}
+[data-slot="command-input-box"][data-icon="own"] [data-slot="command-input"][data-slot] {
+  padding-inline-start: 10px;
+}
+[data-slot="command-input-icon"] {
+  flex: none;
+  padding-inline-start: 16px;
+  color: var(--muted);
+}
+[data-slot="command-input-trailing"] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding-inline-end: 12px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+[data-slot="command-item-leading"],
+[data-slot="command-item-trailing"],
+[data-slot="command-shortcut"] {
+  flex: none;
+  color: var(--muted);
+}
+:is([data-slot="command-item-leading"], [data-slot="command-input-icon"]) svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+[data-slot="command-item-body"] {
+  flex: 1;
+  min-width: 0;
+}
+[data-slot="command-item-body"] > span {
+  display: block;
+}
+[data-slot="command-item-description"] {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-wrap: pretty;
+}
+[data-slot="command-item-trailing"],
+[data-slot="command-shortcut"] {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+[data-slot="command-shortcut"] {
+  margin-inline-start: auto;
+}
+[data-slot="command-item"][data-variant="destructive"],
+[data-slot="command-item"][data-variant="destructive"] > [data-slot="command-item-leading"] {
+  color: var(--destructive);
+}
+/* It works: it keeps its place and its words. */
+[data-slot="command-item"][data-pending] {
+  cursor: progress;
+}
+[data-slot="command-item"][data-pending]::after {
+  content: "…";
+  flex: none;
+}
+[data-slot="command-group"][data-force-mount][hidden] {
+  display: block;
+}
+[data-slot="command-separator"] {
+  height: 1px;
+  margin: 6px 4px;
+  background: color-mix(in oklab, var(--ink) 12%, transparent);
+}
+[data-slot="command-separator"][data-orientation="vertical"] {
+  width: 1px;
+  height: auto;
+  margin: -6px 4px;
+}
+[data-slot="command-separator"][data-always][hidden] {
+  display: block;
+}
+[data-slot="command-status"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+[data-slot="command-status"]:empty {
+  display: none;
+}
+
+/* One light for the whole list, that goes from row to row. */
+[data-slot="command-list"][data-travel] {
+  position: relative;
+  isolation: isolate;
+}
+[data-slot="command-highlight"] {
+  position: absolute;
+  top: 0;
+  inset-inline: 6px;
+  z-index: -1;
+  border-radius: var(--radius-control);
+  background: var(--hover-tint);
+  opacity: 0;
+  pointer-events: none;
+}
+[data-slot="command-highlight"][data-on] {
+  opacity: 1;
+}
+[data-slot="command-highlight"][data-travels] {
+  transition: translate calc(var(--motion-duration) * 1.4)
+    linear(0, 0.28, 0.66, 0.91, 1.02, 1.045, 1.03, 1.01, 1);
+}
+[data-slot="command-list"][data-travel]
+  [data-slot="command-item"]:is([data-highlighted], :hover):not(:active) {
+  background: none;
+}
+
+[data-slot="command"][data-skin="instrument"] {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid color-mix(in oklab, var(--ink) 9%, transparent);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--popup-shadow);
+  outline: 0;
+}
+[data-skin="instrument"] > :is([data-slot="command-input"], [data-slot="command-input-box"]) {
+  flex: none;
+  box-sizing: border-box;
+  width: auto;
+  min-height: 40px;
+  margin: 8px 8px 4px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--well-solid);
+  box-shadow: var(--well-shadow);
+  font-size: 0.875rem;
+}
+[data-slot="command"][data-skin="instrument"] > [data-slot="command-input"][data-slot] {
+  padding: 0 12px 0 36px;
+}
+[data-skin="instrument"] [data-slot="command-input-box"] [data-slot="command-input"] {
+  min-height: 38px;
+  font-size: 0.875rem;
+}
+[data-skin="instrument"]
+  [data-slot="command-input-box"]:not([data-icon])
+  [data-slot="command-input"][data-slot] {
+  padding: 0 12px 0 36px;
+}
+[dir="rtl"]
+  [data-skin="instrument"]
+  :is(
+    [data-slot="command-input"][data-slot],
+    [data-slot="command-input-box"]:not([data-icon]) [data-slot="command-input"][data-slot]
+  ) {
+  padding: 0 36px 0 12px;
+}
+[data-skin="instrument"] [data-slot="command-input-box"][data-icon] [data-slot="command-input"] {
+  padding-block: 0;
+  padding-inline-end: 12px;
+}
+[data-skin="instrument"] [data-slot="command-input-icon"] {
+  padding-inline-start: 12px;
+}
+[data-slot="command"][data-skin="instrument"]::before {
+  z-index: 1;
+  inset-block-start: 20px;
+  inset-inline-start: 21px;
+}
+[data-skin="instrument"]
+  > :is(
+    [data-slot="command-input"]:focus-visible,
+    [data-slot="command-input-box"]:has(:focus-visible)
+  ) {
+  outline: 2px solid var(--signal) !important;
+  outline-offset: 2px;
+}
+[data-skin="instrument"] [data-slot="command-list"] {
+  max-height: 20rem;
+  padding: 0 4px 4px;
+}
+[data-skin="instrument"] [data-slot="command-highlight"] {
+  inset-inline: 4px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+}
+[data-skin="instrument"] [data-slot="command-item"] {
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  transition: color var(--motion-fast);
+}
+[data-skin="instrument"] [data-slot="command-item"]:has([data-slot="command-item-description"]) {
+  padding-block: 8px;
+}
+[data-skin="instrument"]
+  [data-slot="command-item"]:is([data-highlighted], [data-dressed])
+  [data-slot="command-item-body"]
+  > span:first-child,
+[data-skin="instrument"] [data-slot="command-item"][data-highlighted] {
+  color: var(--ink);
+}
+[data-skin="instrument"] [data-slot="command-item"][data-variant="destructive"][data-slot],
+[data-skin="instrument"]
+  [data-slot="command-item"][data-variant="destructive"]
+  [data-slot="command-item-body"][data-slot]
+  > span:first-child {
+  color: var(--destructive);
+}
+[data-skin="instrument"] [data-slot="command-group"] {
+  padding-block: 4px;
+}
+[data-skin="instrument"] [data-slot="command-group-label"] {
+  padding: 8px 8px 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+[data-skin="instrument"]
+  :is(
+    [data-slot="command-item-trailing"],
+    [data-slot="command-shortcut"],
+    [data-slot="command-item-description"]
+  ) {
+  font-size: 0.75rem;
+}
+[data-skin="instrument"] [data-slot="command-separator"] {
+  margin: 4px;
+}
+[data-skin="instrument"] :is([data-slot="command-empty"], [data-slot="command-status"]) {
+  padding-block: 28px;
+  font-size: 0.875rem;
+}
+@media (pointer: coarse) {
+  [data-skin="instrument"] [data-slot="command-item"] {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="command-highlight"][data-on] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  [data-slot="command-separator"],
+  [data-slot="command"]::before {
+    background: CanvasText;
+  }
+}
+/* While it loads, it is not true that nothing matches. */
+[data-skin="instrument"][data-slot="command"][data-loading] [data-slot="command-empty"] {
+  display: none;
+}

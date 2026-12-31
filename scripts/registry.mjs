@@ -128,7 +128,7 @@ for (const name of names) {
 }
 
 // What a piece can do with more code or another library. Nobody gets one without asking for it.
-const addOns = ["chart-recharts"];
+const addOns = ["chart-recharts", "command-dialog"];
 for (const name of addOns) {
   const { files, packages, links } = closure(`src/lib/${name}.tsx`, new Set([theme]));
   items.set(
