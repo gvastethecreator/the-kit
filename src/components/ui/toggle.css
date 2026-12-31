@@ -138,7 +138,7 @@
 }
 [data-slot="toggle"] > [data-slot="key-bar"] {
   position: absolute;
-  bottom: 3px;
+  bottom: 5px;
   left: 25%;
   width: 50%;
   height: var(--key-bar-size, 2px);
@@ -176,6 +176,39 @@
   aspect-ratio: 1;
   padding-inline: 0;
 }
+/* Over a wall the face is shorter, so the key narrows with it to stay round or square. */
+[data-slot="toggle"][data-key][data-shape][data-size]:has(> [data-slot="key-wall"]) {
+  --_side: 40px;
+  aspect-ratio: auto;
+  width: calc(var(--_side) - var(--key-fit-gap));
+  min-width: 0;
+  padding-inline: 0;
+}
+[data-slot="toggle"][data-key][data-shape][data-size="sm"]:has(> [data-slot="key-wall"]) {
+  --_side: 36px;
+}
+[data-slot="toggle"][data-key][data-shape][data-size="lg"]:has(> [data-slot="key-wall"]) {
+  --_side: 44px;
+}
+/* A short word in a ring leaves it round. */
+[data-slot="toggle"][data-key][data-key-style="ring"][data-size]:not([data-shape]) {
+  padding-inline: 8px;
+}
+/* The button of a device has its own sizes. */
+[data-slot="toggle"][data-cap][data-machined][data-size] {
+  min-width: var(--_size);
+  height: auto;
+  min-height: var(--_size);
+}
+[data-slot="toggle"][data-cap="arcade"][data-machined][data-size] {
+  padding-inline: 10px;
+}
+[data-slot="toggle"][data-cap="keycap"][data-machined][data-size] {
+  padding: 4px 4px 8px;
+}
+[data-slot="toggle"][data-cap="keycap"] > [data-slot="key-content"] {
+  padding-inline: 10px;
+}
 [data-slot="toggle"][data-machined][data-layout="cards"] {
   height: auto;
   min-height: 44px;
@@ -186,18 +219,76 @@
 }
 
 /* A key with a light of its own does not need another one. */
-[data-key]:is([data-key-style="backlit"], [data-key-style="latch"], [data-key-style="touch"])
-  > [data-slot="toggle-led"],
-[data-key][data-lamp] > :is([data-slot="toggle-led"], [data-slot="key-bar"]) {
+[data-key]:is(
+    [data-key-style="backlit"],
+    [data-key-style="latch"],
+    [data-key-style="touch"],
+    [data-lamp]
+  )
+  > :is([data-slot="toggle-led"], [data-slot="key-bar"]) {
   display: none;
+}
+/* Where the mark goes: inside the face, away from its corner, and with it when it goes down. */
+[data-slot="toggle"][data-key][data-size] {
+  --key-led-inset: 6px;
+}
+[data-slot="toggle"][data-key] > [data-slot="key-bar"] {
+  bottom: calc(var(--key-fit-gap, 0px) - var(--key-depth, 0px) * var(--key-latch) + 5px);
+}
+[data-slot="toggle"][data-key][data-key-style="membrane"] {
+  --key-led-inset: 8px;
+}
+[data-slot="toggle"][data-key][data-key-style="membrane"] > [data-slot="key-bar"] {
+  bottom: 8px;
+}
+[data-slot="toggle"][data-cap][data-size] {
+  --key-led-inset: 6px;
+}
+[data-slot="toggle"][data-cap] > [data-slot="key-bar"] {
+  bottom: 5px;
+}
+[data-slot="toggle"][data-cap="arcade"] > [data-slot="key-bar"] {
+  bottom: 9px;
+  left: 32%;
+  width: 36%;
+}
+/* On a keycap the mark is on the cap, not on its housing. */
+[data-slot="toggle"][data-cap="keycap"][data-size] {
+  --key-led-inset: 9px;
+}
+[data-slot="toggle"][data-cap="keycap"] > [data-slot="key-bar"] {
+  bottom: 11px;
+  translate: 0 calc(var(--key-depth) * var(--key-latch));
+}
+/* A round one has no corner. */
+[data-slot="toggle"]:is([data-cap="arcade"], [data-shape="circle"]) > [data-slot="toggle-led"] {
+  inset-inline-end: calc(50% - var(--key-led-size, 6px) / 2);
+}
+[data-slot="toggle"][data-key-style="latch"][data-shape="circle"] {
+  --key-window-width: 10px;
 }
 /* At rest its words wait. The ink that a lit key brings comes first. */
 [data-slot="toggle"][data-key][data-variant]:not([data-pressed]) {
   color: var(--key-ink-off, color-mix(in oklab, var(--ink) 74%, transparent));
 }
+[data-slot="toggle"][data-cap][data-variant][data-size][data-machined]:not([data-pressed]) {
+  color: color-mix(in oklab, var(--ink) 74%, transparent);
+}
+[data-slot="toggle"][data-lamp]:not([data-lens="matte"])[data-variant="default"] {
+  --key-ink-off: color-mix(in oklab, var(--lit-ink) 72%, transparent);
+}
+[data-slot="toggle"][data-lamp]:not([data-lens="matte"])[data-variant="default"][data-pressed] {
+  --key-ink: var(--highlight-color);
+}
 @media (hover: hover) {
   [data-slot="toggle"][data-key][data-variant]:not([data-pressed], :disabled):hover {
     color: var(--key-ink-hover, var(--ink));
+  }
+  [data-slot="toggle"][data-cap][data-variant][data-size][data-machined]:not(
+      [data-pressed],
+      :disabled
+    ):hover {
+    color: var(--ink);
   }
 }
 /* The marks of the machine stay on the lit face. */

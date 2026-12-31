@@ -65,7 +65,8 @@
         width 260ms var(--motion-ease),
         height 260ms var(--motion-ease);
     }
-    > [data-slot="toggle"][data-pressed] {
+    /* Apart, or with a body of its own, it has no plate under it. */
+    &:not([data-attached="false"]) > [data-slot="toggle"][data-pressed]:not([data-machined]) {
       background: transparent;
       box-shadow: none;
       anchor-name: --toggle-on;
@@ -120,7 +121,7 @@
 
 /* A key brings its own height. */
 @media not (pointer: coarse) {
-  [data-slot="toggle-group"][data-machined] > [data-slot="toggle"][data-machined] {
+  [data-slot="toggle-group"][data-machined] > [data-slot="toggle"][data-machined]:not([data-cap]) {
     min-height: 0;
   }
 }
