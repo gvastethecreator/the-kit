@@ -125,7 +125,12 @@ export function ButtonGroupText({
   const group = React.useContext(ButtonGroupContext);
   const Comp = asChild ? Slot : "span";
   return (
-    <Comp data-slot="button-group-text" data-size={size ?? group.size ?? undefined} {...props} />
+    <Comp
+      data-slot="button-group-text"
+      data-size={size ?? group.size ?? undefined}
+      data-key-style={group.keyStyle}
+      {...props}
+    />
   );
 }
 export function ButtonGroupSeparator(props: React.ComponentProps<"span">) {
