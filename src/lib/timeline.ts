@@ -8,10 +8,14 @@ export interface Tick {
   label?: string;
 }
 
+/** Seconds between two labels. */
+export const tickEvery = (scale: number) =>
+  STEPS.find((step) => step * scale >= LABEL) ?? STEPS.at(-1)!;
+
 /** Marks for a ruler: a label as often as there is room for it, and four small ones in between. Only those in view. */
 export function ticks(seconds: number, scale: number, from = 0, to = seconds): Tick[] {
   if (!(seconds > 0) || !(scale > 0)) return [];
-  const every = STEPS.find((step) => step * scale >= LABEL) ?? STEPS.at(-1)!;
+  const every = tickEvery(scale);
   const last = Math.floor((Math.min(to, seconds) / every) * PARTS + 1e-6);
   // The label of one that is just out still shows its end.
   const first = Math.max(0, Math.floor(from / every) * PARTS);
