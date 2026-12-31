@@ -103,12 +103,13 @@ Replace button in the install URL with a name from the first column. Import from
 - Switch: `appearance` makes it a `lever`, a `rocker`, a `slide` or a `key`. `indicator` and `led` add a light.
 - Card: `skin` also takes `editorial`, `glass` and `console`, and `ContentSkinProvider` from `@/lib/content-skin` sets it for a zone. `material` is `glass` or `well`. `light` follows the mouse as a `spot`, a `rim` or a `halo`, in a `lightColor`, and `tilt` leans the card. `appearance="panel"` adds a bar with `panelTitle` and `panelActions` that folds it, and moves it with `draggable`.
 - NumberField: `size`, `surface` and `variant` change its box. `scrub` lets a hand drag the number, finer with Shift and coarser with Ctrl, and `meter` draws where it is between its ends. `expression` reads arithmetic, and `units` lets a person change the unit. `appearance="stepper"` rolls its digits, and `range` takes a start and an end.
+- Combobox: with `options` it is a whole field with its list. `multiple` keeps many values as chips, `creatable` takes new ones, and `variant` and `size` change its box. `loading`, `error` and `filter={null}` are for options that come from a server.
 - Timeline: with `tracks` and `clips` it is an editor. It selects, moves, trims, splits and undoes, with a mouse and with the keyboard. `renderClip` draws what a clip has inside, `subscribeTime` follows a clock, and `appearance="sheet"` draws it as a table. `markers`, `loop` and `zoom` also work with your own TimelineTrack rows.
 - Slider: `capStyle` picks a handle, and `material`, `capColor`, `highlight`, `capWidth` and `capLength` adjust it, in every skin. `marks`, `detents`, `quantize`, `origin`, `returnTo`, `modulation`, `pickup` and `wheel` work with every skin. `appearance="panel"` puts `label` and the value inside.
 
 ## Movement
 
-The pieces move with CSS. Button, ButtonGroup, Card, NumberField, Slider, Switch, Timeline, Toggle, ToggleGroup and XYPad have an `animationEngine`: set it to `waapi`, `gsap`, `motion` or `animejs` to move them with the library that your app already uses. The curve and the time are the same. For a library, add `animation-engine-gsap`, `animation-engine-motion` or `animation-engine-animejs`, and give it once to the app:
+The pieces move with CSS. Button, ButtonGroup, Card, Combobox, NumberField, Slider, Switch, Timeline, Toggle, ToggleGroup and XYPad have an `animationEngine`: set it to `waapi`, `gsap`, `motion` or `animejs` to move them with the library that your app already uses. The curve and the time are the same. For a library, add `animation-engine-gsap`, `animation-engine-motion` or `animation-engine-animejs`, and give it once to the app:
 
 ```tsx
 import { AnimationProvider } from "@/lib/animation/engine";

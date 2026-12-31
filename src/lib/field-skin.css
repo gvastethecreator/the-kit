@@ -1,0 +1,175 @@
+/* The box of a field that holds more than its text. `data-skin="instrument"` machines it. */
+[data-field-box] {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--well);
+  box-shadow: var(--sunk-shadow);
+  color: var(--ink);
+  font-size: 1rem;
+  cursor: text;
+  transition: background-color var(--motion-fast);
+}
+[data-field-box][data-size="sm"] {
+  min-height: var(--control-height-sm);
+  font-size: 0.875rem;
+}
+[data-field-box][data-size="lg"] {
+  min-height: var(--control-height-lg);
+}
+[data-field-box]:focus-within {
+  background: var(--well-hover);
+}
+[data-field-box]:has(input:focus-visible) {
+  outline: 2px solid var(--signal);
+  outline-offset: 1px;
+}
+[data-field-box][data-surface="outline"] {
+  background: var(--hover-tint);
+  box-shadow: none;
+}
+[data-field-box]:is([data-surface="ghost"], [data-readonly]) {
+  background: transparent;
+  box-shadow: none;
+}
+[data-field-box][data-surface="raised"] {
+  background: var(--raised);
+  box-shadow: var(--raised-shadow);
+}
+[data-field-box][data-surface="glass"] {
+  background: color-mix(in oklab, var(--well) 58%, transparent);
+  -webkit-backdrop-filter: blur(8px) saturate(1.4);
+  backdrop-filter: blur(8px) saturate(1.4);
+}
+[data-field-box][data-invalid] {
+  background: color-mix(in oklab, var(--destructive) 17%, var(--well));
+}
+[data-field-box][data-invalid]:has(input:focus-visible) {
+  outline-color: var(--destructive);
+}
+[data-field-box][data-disabled] {
+  opacity: var(--disabled-opacity);
+  cursor: default;
+}
+
+[data-field-box][data-skin="instrument"] {
+  --_face: var(--well-solid);
+  --_edge: var(--edge);
+  --_drop: var(--well-shadow);
+  --_sill: color-mix(in oklab, var(--ink) 12%, transparent);
+  min-height: 40px;
+  border: 1px solid var(--_edge);
+  border-radius: 8px;
+  background: var(--_face);
+  box-shadow:
+    var(--_drop),
+    inset 0 -1px 0 var(--_sill);
+  font-size: 0.875rem;
+  transition:
+    border-color var(--motion-fast),
+    background-color var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+[data-field-box][data-skin="instrument"][data-size="sm"] {
+  min-height: 36px;
+  font-size: 0.8125rem;
+}
+[data-field-box][data-skin="instrument"][data-size="lg"] {
+  min-height: 44px;
+  font-size: 1rem;
+}
+[data-field-box][data-skin="instrument"]:is([data-surface="outline"], [data-readonly]) {
+  --_face: transparent;
+  --_drop: 0 0 transparent;
+  --_sill: transparent;
+}
+[data-field-box][data-skin="instrument"][data-surface="ghost"] {
+  --_face: transparent;
+  --_edge: transparent;
+  --_drop: 0 0 transparent;
+  --_sill: transparent;
+}
+[data-field-box][data-skin="instrument"][data-surface="raised"] {
+  --_face: linear-gradient(var(--control-top), var(--control-bottom));
+  --_drop: var(--control-shadow);
+}
+[data-field-box][data-skin="instrument"][data-surface="glass"] {
+  --_face: color-mix(in oklab, var(--well-solid) 58%, transparent);
+  --_drop: inset 0 1px 0 #ffffff38, 0 1px 2px #0000002e;
+}
+/* A dark window with lit text, in both themes. */
+[data-field-box][data-skin="instrument"][data-surface="display"] {
+  --_ink: color-mix(in oklab, oklch(from var(--signal) max(l, 0.82) c h) 35%, #fff);
+  --_face: linear-gradient(transparent 50%, #00000047 50%) 0 0 / 100% 3px, #050505;
+  --_drop: inset 0 2px 6px #000000b3;
+  --_sill: transparent;
+  color: var(--_ink);
+  font-family: var(--font-mono, monospace);
+  text-shadow: 0 0 2px color-mix(in oklab, var(--_ink) 20%, transparent);
+}
+[data-field-box][data-surface="display"] :is(button, ::placeholder) {
+  color: color-mix(in oklab, currentColor 74%, #1f1f1f);
+}
+/* A line of light on its lower edge while it is in use. */
+[data-field-box][data-skin="instrument"]:focus-within {
+  --_edge: color-mix(in oklab, var(--edge), var(--ink) 40%);
+  box-shadow:
+    var(--_drop),
+    inset 0 -2px 0 var(--signal);
+}
+[data-field-box][data-skin="instrument"][data-invalid] {
+  --_face: color-mix(in oklab, var(--destructive) 7%, var(--well-solid));
+  --_edge: var(--destructive);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-field-box][data-surface="glass"] {
+    background: var(--well);
+  }
+}
+@media (hover: hover) {
+  [data-field-box]:not(
+      [data-skin],
+      [data-surface],
+      [data-disabled],
+      [data-readonly],
+      [data-invalid]
+    ):hover {
+    background: var(--well-hover);
+  }
+  [data-field-box][data-surface="ghost"]:not([data-skin], [data-disabled], [data-readonly]):hover {
+    background: var(--hover-tint);
+  }
+  [data-field-box][data-skin="instrument"]:not(
+      [data-disabled],
+      [data-readonly],
+      [data-invalid],
+      :focus-within
+    ):hover {
+    --_edge: color-mix(in oklab, var(--edge), var(--ink) 18%);
+  }
+  [data-field-box][data-skin="instrument"][data-surface="ghost"]:not(
+      [data-disabled],
+      [data-readonly]
+    ):hover {
+    --_edge: var(--edge);
+    --_face: color-mix(in oklab, var(--ink) 5%, transparent);
+  }
+}
+@media (pointer: coarse) {
+  [data-field-box][data-skin="instrument"][data-size] {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  [data-field-box] {
+    border: 1px solid;
+  }
+  [data-field-box][data-invalid] {
+    border-style: dashed;
+  }
+}
