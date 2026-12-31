@@ -13,6 +13,14 @@ import { cn } from "@/lib/utils";
 import type { MotionPreference } from "@/lib/animation/motion";
 import { withMotionStyle } from "@/lib/animation/motion-style";
 import { useMotion } from "@/lib/animation/runtime";
+import { useControlSkin, type ControlSkin } from "@/lib/control-skin";
+import { SwitchLeds, SwitchWell } from "@/lib/skin-switch";
+/** `track` slides. The others are the switches of a device. */
+export type SwitchAppearance = "track" | "lever" | "rocker" | "slide" | "key";
+/** What says that it is on. */
+export type SwitchIndicator = "fill" | "led" | "both";
+export type SwitchLed = boolean | "on" | "off" | "both";
+export type SwitchLedTone = "signal" | "success" | "warning" | "destructive" | "info";
 const switchVariants = cva("tk-switch", {
   variants: {
     size: { sm: "tk-sm", default: "", lg: "tk-lg" },
@@ -69,6 +77,11 @@ function Switch({
   className,
   size = "default",
   variant = "default",
+  indicator,
+  appearance = "track",
+  skin: ownSkin,
+  led,
+  offLedTone = "warning",
   labels,
   labelsClassName,
   motion,
@@ -86,6 +99,13 @@ function Switch({
   uncheckedValue?: string;
   pending?: boolean;
   inputRef?: React.Ref<HTMLInputElement>;
+  /** `flat` is the look of the-kit. */
+  skin?: ControlSkin;
+  appearance?: SwitchAppearance;
+  indicator?: SwitchIndicator;
+  /** A light for on, for off or for both. It wins over `indicator`. */
+  led?: SwitchLed;
+  offLedTone?: SwitchLedTone;
   labels?: { on: string; off: string };
   labelsClassName?: string;
   motion?: MotionPreference;
@@ -95,6 +115,9 @@ function Switch({
   trackContent?: React.ReactNode;
 } & VariantProps<typeof switchVariants>) {
   const { motionStyle } = useMotion(motion);
+  const skin = useControlSkin(ownSkin);
+  const device = appearance !== "track";
+  const machined = device || skin !== "flat";
   const field = useFieldControl();
   const formName = props.name ?? field?.name;
   const rootRef = React.useRef<HTMLButtonElement>(null);
@@ -119,6 +142,8 @@ function Switch({
   );
   const labelId = React.useContext(SwitchLabelContext);
   const resolvedVariant = variant ?? "default";
+  const says = indicator ?? (machined && resolvedVariant === "outline" ? "led" : "fill");
+  const lamps = led ?? (says === "fill" ? false : "on");
   const primitive = (
     <SwitchPrimitive
       ref={composedRef}
@@ -127,7 +152,11 @@ function Switch({
       data-pending={pending ? "" : undefined}
       aria-busy={pending || undefined}
       aria-labelledby={props["aria-label"] ? undefined : labelId}
-      className={cn(switchVariants({ variant, size }), className)}
+      data-machined={machined ? "" : undefined}
+      data-skin={machined ? skin : undefined}
+      data-appearance={machined ? appearance : undefined}
+      data-indicator={machined || indicator ? says : undefined}
+      className={cn(machined ? "tk-throw" : switchVariants({ variant, size }), className)}
       {...props}
       onPointerDown={(e) => {
         props.onPointerDown?.(e);
@@ -138,7 +167,8 @@ function Switch({
           e.button !== 0 ||
           pending ||
           props.readOnly ||
-          props.disabled
+          props.disabled ||
+          device
         )
           return;
         drag.current = { x: e.clientX, id: e.pointerId };
@@ -199,12 +229,24 @@ function Switch({
               {trackContent}
             </span>
           )}
+          <SwitchLeds
+            led={lamps}
+            small={led === undefined}
+            checked={state.checked}
+            offTone={offLedTone}
+            device={device}
+          />
           <SwitchThumbPrimitive
             data-slot="switch-thumb"
-            className={cn("tk-thumb", thumbClassName)}
+            className={cn(!machined && "tk-thumb", thumbClassName)}
             style={thumbStyle}
           >
-            {thumbContent != null && (
+            {device && (
+              <SwitchWell appearance={appearance}>
+                {typeof thumbContent === "function" ? thumbContent(state) : thumbContent}
+              </SwitchWell>
+            )}
+            {!device && thumbContent != null && (
               <span aria-hidden="true" data-slot="switch-thumb-content">
                 {typeof thumbContent === "function" ? thumbContent(state) : thumbContent}
               </span>
@@ -215,7 +257,8 @@ function Switch({
     </SwitchPrimitive>
   );
   if (!labels) return primitive;
-  const stacked = false;
+  // A lever goes up and down, and its words too.
+  const stacked = appearance === "lever";
   const inset = size === "lg" ? "px-3" : size === "sm" ? "px-1" : "px-2";
   const insetY = size === "lg" ? "py-3" : size === "sm" ? "py-1" : "py-2";
   return (

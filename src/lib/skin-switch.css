@@ -1,0 +1,443 @@
+/* The switch with a skin, and the switches of a device. The plain one keeps `switch.css` alone. */
+.tk-throw {
+  --control-edge: color-mix(in oklab, var(--ink) 45%, var(--panel));
+  --_w: 44px;
+  --_h: 24px;
+  --_t: 20px;
+  --_led: 8px;
+  --_track: var(--well-solid);
+  --_line: var(--control-edge);
+  --_well: inset 0 0 0 1px color-mix(in oklab, var(--ink) 13%, transparent), var(--well-shadow);
+  --_cap: var(--mat-control-specular), linear-gradient(var(--control-top), var(--control-bottom));
+  --_cap-line: color-mix(in oklab, var(--ink) 55%, var(--control-top));
+  --_cap-shadow: inset 0 1px 0 var(--mat-control-rim), var(--control-shadow);
+  --_throw: var(--motion-duration) cubic-bezier(0, 0, 0.2, 1);
+  --_spring: calc(var(--motion-duration) * 1.2)
+    linear(0, 0.28, 0.66, 0.91, 1.02, 1.045, 1.03, 1.01, 1);
+  display: inline-flex;
+  position: relative;
+  flex: none;
+  align-items: center;
+  width: var(--_w);
+  height: var(--_h);
+  padding: 0 1px;
+  border: 1px solid var(--_line);
+  border-radius: calc(var(--radius-control) * 0.75);
+  background: var(--_track);
+  box-shadow: var(--_well);
+  color: var(--ink);
+  touch-action: pan-y;
+  transition:
+    background-color var(--motion-duration),
+    border-color var(--motion-duration),
+    scale var(--motion-press-duration);
+}
+.tk-throw::after {
+  content: "";
+  position: absolute;
+  inset: -10px 0;
+}
+.tk-throw[data-size="sm"] {
+  --_w: 36px;
+  --_h: 20px;
+  --_t: 16px;
+}
+.tk-throw[data-size="lg"] {
+  --_w: 60px;
+  --_h: 32px;
+  --_t: 28px;
+  --_led: 12px;
+}
+.tk-throw:not(:disabled, [data-pending], [data-readonly]):active {
+  scale: 0.98;
+}
+.tk-throw:is(:disabled, [data-disabled]) {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+.tk-throw[data-pending] {
+  cursor: progress;
+}
+.tk-throw[data-pending] [data-slot="switch-thumb"] {
+  opacity: 0.6;
+}
+.tk-throw[aria-invalid="true"] {
+  --_line: var(--destructive);
+  outline: 3px solid color-mix(in oklab, var(--destructive) 30%, transparent);
+}
+
+/* Each skin: its track, its line and its cap. */
+.tk-throw[data-skin="flat"] {
+  --_track: color-mix(in oklab, var(--ink) 10%, var(--panel));
+  --_well: none;
+  --_cap: linear-gradient(var(--panel), var(--panel));
+  --_cap-line: var(--control-edge);
+  --_cap-shadow: none;
+}
+.tk-throw[data-skin="hardware"] {
+  --_track: linear-gradient(var(--control-bottom), var(--well-solid));
+}
+.tk-throw[data-skin="neon"] {
+  --_line: var(--signal);
+  --_well: none;
+  --_cap: linear-gradient(var(--well-solid), var(--well-solid));
+  --_cap-line: var(--signal);
+  --_cap-shadow: 0 0 8px var(--signal-glow);
+}
+.tk-throw[data-skin="minimal"] {
+  --_track: transparent;
+  --_well: none;
+  --_cap: none;
+  --_cap-line: var(--control-edge);
+  --_cap-shadow: none;
+}
+
+/* On. The light of the track says it, or the lamp does. */
+.tk-throw[data-variant="outline"] {
+  --_track: transparent;
+  --_well: none;
+}
+.tk-throw[data-appearance="track"][data-variant="default"][aria-checked="true"]:not(
+    [data-indicator="led"]
+  ) {
+  --_track: var(--signal);
+  --_well: inset 0 1px 2px #0000004d, 0 0 12px -4px var(--signal-glow);
+}
+.tk-throw[data-appearance="track"][data-skin="hardware"][data-variant="default"][aria-checked="true"]:not(
+    [data-indicator="led"]
+  ) {
+  --_track: linear-gradient(
+    color-mix(in oklab, var(--signal) 86%, var(--highlight-color)),
+    var(--signal)
+  );
+}
+.tk-throw[data-variant="soft"][aria-checked="true"] {
+  --_track: color-mix(in oklab, var(--signal) 52%, var(--well-solid));
+}
+.tk-throw[data-variant="outline"][aria-checked="true"] {
+  --_track: var(--key-tint);
+  --_well: 0 0 12px -4px var(--signal-glow);
+}
+.tk-throw[data-skin="minimal"][data-appearance="track"][aria-checked="true"] {
+  --_cap: linear-gradient(var(--paper), var(--paper));
+  --_cap-line: var(--signal);
+}
+.tk-throw[data-readonly]:not([data-pending]) {
+  --_track: transparent;
+  --_well: none;
+  border-color: color-mix(in oklab, var(--ink) 50%, transparent);
+  border-style: dashed;
+  cursor: default;
+}
+.tk-throw[data-readonly][data-appearance="track"][data-variant][aria-checked="true"]:not(
+    [data-pending]
+  ) {
+  --_track: color-mix(in oklab, var(--ink) 10%, transparent);
+  --_well: none;
+}
+
+/* The one that slides. */
+.tk-throw[data-appearance="track"] [data-slot="switch-thumb"] {
+  display: grid;
+  z-index: 1;
+  flex: none;
+  place-items: center;
+  width: var(--_t);
+  height: var(--_t);
+  border-radius: calc(var(--radius-control) * 0.6);
+  background: var(--_cap);
+  box-shadow:
+    inset 0 0 0 1px var(--_cap-line),
+    var(--_cap-shadow, 0 0 transparent);
+  transition: transform var(--_throw);
+}
+.tk-throw:is([data-skin="flat"], [data-skin="minimal"])[data-appearance="track"]
+  [data-slot="switch-thumb"] {
+  box-shadow: inset 0 0 0 1px var(--_cap-line);
+}
+.tk-throw[data-appearance="track"] [data-slot="switch-thumb"]:empty::before {
+  content: "";
+  width: 1px;
+  height: 38%;
+  background: var(--control-edge);
+}
+.tk-throw[data-appearance="track"][aria-checked="true"] [data-slot="switch-thumb"] {
+  transform: translateX(calc((var(--_w) - var(--_h)) * var(--way, 1)));
+}
+.tk-throw[data-appearance="track"][style*="--drag:"] [data-slot="switch-thumb"] {
+  transform: translateX(var(--drag)) !important;
+  transition: none;
+}
+
+/* The ones of a device: a plate, a hole and the part that moves. */
+.tk-throw:not([data-appearance="track"]) {
+  --_hole-w: 48px;
+  --_hole-h: 32px;
+  justify-content: center;
+  gap: 4px;
+  width: auto;
+  min-width: 56px;
+  height: auto;
+  padding: 8px;
+}
+.tk-throw[data-size="sm"]:not([data-appearance="track"]) {
+  --_hole-w: 40px;
+  --_hole-h: 28px;
+  min-width: 48px;
+  padding: 4px;
+}
+.tk-throw[data-size="lg"]:not([data-appearance="track"]) {
+  --_hole-w: 64px;
+  --_hole-h: 40px;
+  min-width: 80px;
+  padding: 12px;
+}
+.tk-throw:not(
+    [data-appearance="track"],
+    [data-indicator="led"],
+    [data-readonly]
+  )[aria-checked="true"] {
+  --_track: var(--key-tint);
+}
+.tk-throw:not([data-appearance="track"]) [data-slot="switch-thumb"] {
+  display: flex;
+}
+[data-slot="switch-well"] {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: var(--_hole-w);
+  height: var(--_hole-h);
+  border-radius: calc(var(--radius-control) * 0.75);
+  background: var(--well-solid);
+  box-shadow:
+    inset 0 0 0 1px var(--control-edge),
+    var(--well-shadow);
+}
+.tk-throw[data-skin="flat"] [data-slot="switch-well"] {
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--control-edge);
+}
+.tk-throw[data-skin="minimal"] [data-slot="switch-well"] {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+[data-slot="switch-part"] {
+  display: grid;
+  position: relative;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--_cap);
+  box-shadow: inset 0 0 0 1px var(--hardware-edge);
+  transition: transform var(--_spring);
+}
+.tk-throw:not([data-skin="flat"], [data-skin="minimal"]) [data-slot="switch-part"] {
+  box-shadow:
+    inset 0 0 0 1px var(--hardware-edge),
+    var(--_cap-shadow);
+}
+.tk-throw[data-skin="neon"][data-appearance] [data-slot="switch-part"] {
+  box-shadow:
+    inset 0 0 0 1px var(--signal),
+    var(--_cap-shadow);
+  color: var(--signal);
+}
+.tk-throw[data-appearance="lever"] {
+  --_go: 5px;
+  --_slot: 24px;
+}
+.tk-throw[data-appearance="lever"][data-size="sm"] {
+  --_go: 4px;
+  --_slot: 20px;
+}
+.tk-throw[data-appearance="lever"][data-size="lg"] {
+  --_go: 7px;
+  --_slot: 32px;
+}
+.tk-throw[data-appearance="lever"] [data-slot="switch-well"]::before {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: var(--_slot);
+  border-radius: 99px;
+  background: #0006;
+}
+.tk-throw[data-appearance="lever"] [data-slot="switch-part"] {
+  width: 12px;
+  height: calc(var(--_slot) - 4px);
+  border-radius: 99px;
+  transform: translateY(var(--_go));
+}
+.tk-throw[data-appearance="lever"][data-size="lg"] [data-slot="switch-part"] {
+  width: 16px;
+  height: 24px;
+}
+.tk-throw[data-appearance="lever"][aria-checked="true"] [data-slot="switch-part"] {
+  transform: translateY(calc(var(--_go) * -1));
+}
+.tk-throw[data-appearance="lever"] [data-slot="switch-mark"]:empty {
+  place-self: start center;
+  width: 8px;
+  height: 2px;
+  margin-top: 2px;
+  border-radius: 99px;
+  background: color-mix(in oklab, var(--highlight-color) 55%, transparent);
+}
+.tk-throw[data-appearance="slide"] {
+  --_go: 10px;
+}
+.tk-throw[data-appearance="slide"][data-size="sm"] {
+  --_go: 8px;
+}
+.tk-throw[data-appearance="slide"][data-size="lg"] {
+  --_go: 14px;
+}
+.tk-throw[data-appearance="slide"] [data-slot="switch-part"] {
+  width: var(--_t);
+  height: var(--_t);
+  transform: translateX(calc(var(--_go) * var(--way, 1) * -1));
+}
+.tk-throw[data-appearance="slide"][aria-checked="true"] [data-slot="switch-part"] {
+  transform: translateX(calc(var(--_go) * var(--way, 1)));
+}
+.tk-throw[data-appearance="slide"] [data-slot="switch-mark"]:empty {
+  width: 5px;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, var(--control-edge) 0 1px, transparent 1px 2px);
+}
+.tk-throw[data-appearance="rocker"] [data-slot="switch-part"] {
+  overflow: hidden;
+  width: calc(var(--_hole-w) - 8px);
+  height: calc(var(--_hole-h) - 8px);
+}
+.tk-throw[data-appearance="rocker"] [data-slot="switch-mark"] {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+.tk-throw[data-appearance="rocker"] [data-slot="switch-mark"] > * {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  background: #ffffff2e;
+  font-size: 0.6875rem;
+  line-height: 1;
+  transition:
+    background-color var(--motion-duration),
+    box-shadow var(--motion-duration),
+    translate var(--motion-duration);
+}
+.tk-throw[data-appearance="rocker"][aria-checked="true"] [data-slot="switch-mark"] > :first-child,
+.tk-throw[data-appearance="rocker"]:not([aria-checked="true"])
+  [data-slot="switch-mark"]
+  > :nth-child(2) {
+  background: #00000038;
+  box-shadow: inset 0 2px 3px #00000073;
+  color: var(--muted);
+  translate: 0 1px;
+}
+.tk-throw[data-appearance="rocker"][aria-checked="true"] [data-slot="switch-mark"] > :nth-child(2) {
+  color: var(--signal);
+}
+.tk-throw[data-appearance="key"] [data-slot="switch-part"] {
+  width: calc(var(--_t) + 8px);
+  height: calc(var(--_t) + 8px);
+  border-radius: 50%;
+}
+.tk-throw[data-appearance="key"]:not([data-skin="flat"]) [data-slot="switch-part"] {
+  background: repeating-conic-gradient(#ffffff12 0 6deg, transparent 6deg 12deg), var(--_cap);
+}
+/* The light on it stays where it is. Only the slot turns. */
+.tk-throw[data-appearance="key"] [data-slot="switch-mark"] {
+  transform: rotate(-45deg);
+  transition: transform var(--_spring);
+}
+.tk-throw[data-appearance="key"][aria-checked="true"] [data-slot="switch-mark"] {
+  transform: rotate(45deg);
+}
+.tk-throw[data-appearance="key"] [data-slot="switch-mark"]:empty {
+  width: 4px;
+  height: 16px;
+  border-radius: 99px;
+  background: #000000b3;
+  box-shadow: 0 1px 0 #ffffff73;
+}
+
+/* On hardware the lamp says it alone. */
+.tk-throw[data-skin="hardware"]:not(
+    [data-appearance="track"],
+    [data-readonly]
+  )[aria-checked="true"]:has(> [data-slot="switch-led"]) {
+  --_track: linear-gradient(var(--control-bottom), var(--well-solid));
+}
+
+/* The lamps. */
+[data-slot="switch-led"] {
+  --_tone: var(--led-tone);
+  --_d: 8px;
+  flex: none;
+  width: var(--_d);
+  height: var(--_d);
+  border-radius: 50%;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 18%, transparent);
+  transition:
+    background-color var(--motion-duration),
+    box-shadow var(--motion-duration),
+    opacity var(--motion-duration);
+  pointer-events: none;
+}
+[data-slot="switch-led"][data-kind="on"][data-place="beside"] {
+  order: 1;
+}
+[data-slot="switch-led"][data-lit] {
+  background: radial-gradient(
+      circle at 34% 30%,
+      color-mix(in oklab, #fff 85%, var(--_tone)),
+      transparent 60%
+    )
+    var(--_tone);
+  box-shadow:
+    0 0 2px var(--_tone),
+    0 0 10px 1px color-mix(in oklab, var(--_tone) 45%, transparent);
+}
+[data-slot="switch-led"][data-place="track"] {
+  position: absolute;
+  top: calc(50% - var(--_d) / 2);
+}
+[data-slot="switch-led"][data-place="track"][data-kind="on"] {
+  inset-inline-start: var(--_led, 8px);
+}
+[data-slot="switch-led"][data-place="track"][data-kind="off"] {
+  inset-inline-end: var(--_led, 8px);
+}
+[data-slot="switch-led"][data-place="track"][data-small] {
+  --_d: 6px;
+}
+/* On a lit track it takes the ink of the track. */
+[data-variant="default"]:not([data-indicator="led"])
+  > [data-slot="switch-led"][data-place="track"][data-kind="on"] {
+  --_tone: var(--on-accent);
+}
+.tk-switch[data-indicator="led"][aria-checked="true"] {
+  background: var(--slot);
+}
+.tk-switch[data-indicator="led"][aria-checked="true"] .tk-thumb {
+  background: var(--knob-rest);
+}
+@media (hover: hover) {
+  .tk-throw:not(:disabled, [data-readonly]):is(:hover, label:hover *) {
+    border-color: color-mix(in oklab, var(--_line), var(--ink) 55%);
+  }
+}
+@media (forced-colors: active) {
+  .tk-throw :is([data-slot="switch-part"], [data-slot="switch-led"]),
+  .tk-throw[data-appearance="track"] [data-slot="switch-thumb"] {
+    border: 1px solid ButtonText;
+  }
+  .tk-throw[aria-checked="true"] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+  }
+}
