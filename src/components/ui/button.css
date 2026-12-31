@@ -164,14 +164,16 @@
   white-space: normal;
 }
 /* What it is doing, before its text. */
-.tk-button[aria-busy="true"]::before,
-.tk-button:is([data-status="success"], [data-status="error"])::before {
+.tk-button[aria-busy="true"]:not([data-steady])::before,
+.tk-button:is([data-status="success"], [data-status="error"]):not([data-steady])::before,
+[data-slot="button-labels"] > [data-for]::before {
   content: "";
   flex: none;
   width: 16px;
   height: 16px;
 }
-.tk-button[aria-busy="true"]::before {
+.tk-button[aria-busy="true"]:not([data-steady])::before,
+[data-slot="button-labels"] > [data-for="pending"]::before {
   border: 2px solid color-mix(in oklab, currentColor 26%, transparent);
   border-top-color: currentColor;
   border-radius: 50%;
@@ -182,15 +184,18 @@
     transform: rotate(360deg);
   }
 }
-.tk-button:is([data-status="success"], [data-status="error"])::before {
+.tk-button:is([data-status="success"], [data-status="error"]):not([data-steady])::before,
+[data-slot="button-labels"] > :is([data-for="success"], [data-for="error"])::before {
   background: currentColor;
   mask: var(--mark) center / contain no-repeat;
   animation: tk-mark var(--motion-duration) var(--motion-ease);
 }
-.tk-button[data-status="success"]::before {
+.tk-button[data-status="success"]::before,
+[data-slot="button-labels"] > [data-for="success"]::before {
   --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 8.5 3.6 3.6 7.4-8'/%3E%3C/svg%3E");
 }
-.tk-button[data-status="error"]::before {
+.tk-button[data-status="error"]::before,
+[data-slot="button-labels"] > [data-for="error"]::before {
   --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2.5v7M8 13.4v.1'/%3E%3C/svg%3E");
 }
 @keyframes tk-mark {
@@ -205,5 +210,64 @@
     content: "";
     position: absolute;
     inset: calc(50% - 22px) 0;
+  }
+}
+/* All its labels in one place, so the widest one gives the width. One leaves upwards and the next one comes from below. */
+[data-slot="button-labels"] {
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
+}
+[data-slot="button-labels"] > * {
+  display: inline-flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 5px;
+  transition:
+    opacity 150ms var(--motion-ease),
+    translate 150ms var(--motion-ease),
+    visibility 0s 150ms;
+}
+[data-slot="button-labels"] > :has(~ [data-on]) {
+  translate: 0 -5px;
+}
+[data-slot="button-labels"] > [data-on] {
+  visibility: visible;
+  opacity: 1;
+  translate: none;
+  transition:
+    opacity var(--motion-duration) var(--motion-ease),
+    translate var(--motion-duration) var(--motion-ease);
+}
+[data-slot="button-labels"] > [data-for]:not([data-on])::before {
+  animation: none;
+}
+[data-slot="button-status-ring"] {
+  --tone: var(--success);
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 2px var(--tone),
+    0 0 16px 1px color-mix(in oklab, var(--tone) 56%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+[data-status="success"] > [data-slot="button-status-ring"] {
+  animation: tk-status-ring 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-status="error"] > [data-slot="button-status-ring"] {
+  --tone: var(--destructive);
+  opacity: 1;
+  transition: opacity 180ms;
+}
+@keyframes tk-status-ring {
+  from {
+    opacity: 1;
   }
 }

@@ -1,6 +1,11 @@
 import * as React from "react";
-export type ControlSkin = "flat";
+/**
+ * `flat` is the look of the-kit. The others are the ones of an instrument: `instrument` is machined and lit from above,
+ * `hardware` is heavier, `neon` is drawn with light and `minimal` with a line. A piece without one of them stays flat.
+ */
+export type ControlSkin = "flat" | "instrument" | "hardware" | "neon" | "minimal";
 const ControlSkinContext = React.createContext<ControlSkin | undefined>(undefined);
+/** The skin of everything inside. The `skin` of a piece wins. */
 export function ControlSkinProvider({
   skin,
   children,

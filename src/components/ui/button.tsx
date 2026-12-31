@@ -8,8 +8,19 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { MotionPreference } from "@/lib/animation/motion";
 import { useMotion } from "@/lib/animation/runtime";
 import { withMotionStyle } from "@/lib/animation/motion-style";
-export type KeyLabelWeight = "normal" | "medium" | "semibold";
-export type KeyRadius = "sm" | "md" | "lg" | "full";
+import {
+  KeyFeedbackLayer,
+  KeyLamp,
+  KeyLayers,
+  KeyLegends,
+  KeyWash,
+  pressMarks,
+  takeKey,
+  useKey,
+  type KeyFeedback,
+  type KeyOptions,
+} from "@/lib/key";
+export type { KeyLabelWeight, KeyOptions, KeyRadius } from "@/lib/key";
 export type ButtonStatus = "idle" | "pending" | "success" | "error";
 export const buttonVariants = cva("tk-button", {
   variants: {
@@ -34,49 +45,82 @@ export const buttonVariants = cva("tk-button", {
   },
   defaultVariants: { variant: "default", size: "default" },
 });
-export type ButtonProps = React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & {
+export type ButtonProps = Omit<React.ComponentProps<"button">, "color"> &
+  VariantProps<typeof buttonVariants> &
+  KeyOptions & {
     asChild?: boolean;
-    radius?: KeyRadius;
-    labelWeight?: KeyLabelWeight;
     faceClassName?: string;
     motion?: MotionPreference;
     status?: ButtonStatus;
     pendingLabel?: React.ReactNode;
     successLabel?: React.ReactNode;
     errorLabel?: React.ReactNode;
+    /** As wide as its widest label, so nothing around it moves when the status changes. On by default with a skin. */
+    steady?: boolean;
+    /** What it answers besides going down. */
+    feedback?: KeyFeedback;
+    /** Keeps the light of an `edge` or a `ring` key on. */
+    lit?: boolean;
   };
-export function Button({
-  className,
-  variant = "default",
-  size = "default",
-  type,
-  asChild = false,
-  radius,
-  labelWeight,
-  faceClassName,
-  motion,
-  status = "idle",
-  pendingLabel,
-  successLabel,
-  errorLabel,
-  children,
-  onClick,
-  style,
-  disabled,
-  ...props
-}: ButtonProps) {
+/** What a group passes on to the buttons inside. What a button says for itself wins. */
+export const ButtonGroupContext = React.createContext<
+  Pick<
+    ButtonProps,
+    | "variant"
+    | "size"
+    | "skin"
+    | "appearance"
+    | "keyStyle"
+    | "surface"
+    | "travel"
+    | "light"
+    | "lens"
+    | "tone"
+    | "motion"
+  >
+>({});
+export function Button(all: ButtonProps) {
+  const {
+    variant: groupVariant,
+    size: groupSize,
+    motion: groupMotion,
+    ...shared
+  } = React.useContext(ButtonGroupContext);
+  const [own, plain] = takeKey(all);
+  const {
+    className,
+    variant: ownVariant,
+    size: ownSize,
+    type,
+    asChild = false,
+    faceClassName,
+    motion,
+    status = "idle",
+    pendingLabel,
+    successLabel,
+    errorLabel,
+    steady,
+    feedback = "none",
+    lit,
+    children,
+    onClick,
+    style,
+    disabled,
+    ...props
+  } = plain;
+  const variant = ownVariant ?? groupVariant ?? "default";
+  const size = ownSize ?? groupSize ?? "default";
+  const options: KeyOptions = { ...shared, ...own };
+  if (feedback === "depth") options.travel ??= "deep";
+  const { led, legend2 } = options;
+  const key = useKey({ ...options, variant, asChild, lit });
+  const stacked = !asChild && (steady ?? key !== null) && all.status !== undefined;
   const Comp = asChild ? Slot : "button";
   const busy = status === "pending";
-  const label =
-    status === "pending"
-      ? pendingLabel
-      : status === "success"
-        ? successLabel
-        : status === "error"
-          ? errorLabel
-          : null;
-  const { motionStyle } = useMotion(motion);
+  const labels = { pending: pendingLabel, success: successLabel, error: errorLabel };
+  const label = status === "idle" ? null : labels[status];
+  const nameId = React.useId();
+  const { motion: timing, motionStyle } = useMotion(motion ?? groupMotion);
   const last = React.useRef(status);
   React.useEffect(() => {
     if (status !== last.current && status !== "idle") {
@@ -91,21 +135,51 @@ export function Button({
     last.current = status;
     return undefined;
   }, [status, label]);
+  const named = props["aria-label"] !== undefined || props["aria-labelledby"] !== undefined;
+  const legend = key ? (
+    <KeyLegends mode={key.legend} legend2={legend2}>
+      {children}
+    </KeyLegends>
+  ) : (
+    children
+  );
+  const handlers = key && {
+    onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => {
+      pressMarks.onKeyDown(event);
+      props.onKeyDown?.(event);
+    },
+    onKeyUp: (event: React.KeyboardEvent<HTMLButtonElement>) => {
+      pressMarks.onKeyUp(event);
+      props.onKeyUp?.(event);
+    },
+    onBlur: (event: React.FocusEvent<HTMLButtonElement>) => {
+      pressMarks.onBlur(event);
+      props.onBlur?.(event);
+    },
+  };
   return (
     <Comp
       {...props}
+      {...handlers}
+      {...key?.attributes}
+      // A status without words keeps the name of the button.
+      aria-labelledby={
+        stacked && status !== "idle" && !label && !named ? nameId : props["aria-labelledby"]
+      }
       data-slot="button"
       data-variant={variant}
       data-size={size}
       data-status={status}
-      data-radius={radius}
-      data-weight={labelWeight}
+      data-steady={stacked || undefined}
+      data-feedback={feedback === "none" ? undefined : feedback}
+      data-radius={options.radius}
+      data-weight={options.labelWeight}
       disabled={(!asChild && disabled) || undefined}
       type={asChild ? undefined : (type ?? "button")}
       aria-busy={busy || props["aria-busy"]}
       aria-disabled={busy || disabled || props["aria-disabled"]}
-      className={cn(buttonVariants({ variant, size }), className)}
-      style={withMotionStyle(motionStyle, style)}
+      className={cn(key ? "tk-key" : buttonVariants({ variant, size }), className)}
+      style={withMotionStyle(motionStyle, key ? { ...key.style, ...style } : style)}
       onClick={(e) => {
         if (
           disabled ||
@@ -123,9 +197,30 @@ export function Button({
       {asChild ? (
         children
       ) : (
-        <span data-slot="key-content" className={faceClassName}>
-          {label ?? children}
-        </span>
+        <>
+          {key && !key.cap ? <KeyLayers wall={key.wall} led={led} /> : <KeyWash led={led} />}
+          {key && stacked && <span aria-hidden="true" data-slot="button-status-ring" />}
+          {(feedback === "ripple" || feedback === "sheen" || feedback === "glow") && (
+            <KeyFeedbackLayer feedback={feedback} still={timing.config.reducedMotion} />
+          )}
+          <span data-slot="key-content" className={faceClassName}>
+            {led && <KeyLamp led={led} />}
+            {stacked ? (
+              <span data-slot="button-labels">
+                <span id={nameId} data-on={status === "idle" || undefined}>
+                  {legend}
+                </span>
+                {(["pending", "success", "error"] as const).map((name) => (
+                  <span key={name} data-for={name} data-on={status === name || undefined}>
+                    {labels[name]}
+                  </span>
+                ))}
+              </span>
+            ) : (
+              (label ?? legend)
+            )}
+          </span>
+        </>
       )}
     </Comp>
   );

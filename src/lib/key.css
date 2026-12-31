@@ -1,0 +1,2267 @@
+/* The keys of Button, Toggle and their groups. `data-key` is a face over a wall, and `data-cap` the button of a real
+   device. Without a skin or a key option none of this applies: the control keeps the look of the-kit.
+   Its materials are in material.css. */
+:is([data-key], [data-cap]) {
+  --control-height: 40px;
+  --control-height-sm: 36px;
+  --control-height-lg: 44px;
+
+  --key-fit: 1;
+  --key-latch: 0.5;
+  --key-highlight: 1;
+  --key-gloss: 1;
+  --key-wall-shade: 1;
+  --key-press-darken: 1;
+  --key-darkness: 0.06;
+  --key-border: 1;
+  --key-shadow: 1;
+  --key-lip: 1px;
+  --key-on-tint: 1;
+  --key-bar-size: 2px;
+  --key-bar-inset: 4px;
+  --key-bar-glow: 1;
+  --button-glow-strength: 0.5;
+  --button-glow-color: var(--signal);
+
+  --key-light: 1;
+  --key-backlight-idle: 0.3;
+  --key-diffusion: 1;
+  --key-smoke: 1;
+  --key-legend-glow: 1;
+  --key-lamp-color: var(--signal);
+  --key-lamp-halo: 1;
+  --key-window-width: 16px;
+  --key-window-height: 4px;
+  --key-latch-hold: 0.75;
+  --key-touch-ring: 2px;
+  --key-touch-halo: 1;
+  --key-touch-idle: 0;
+  --key-glass: 1;
+  --key-emboss: 1;
+  --key-print: 1;
+  --key-print-inset: 4px;
+  --key-collapse: 1;
+  --key-rubber-face: color-mix(in oklab, var(--accent) 84%, var(--well-solid));
+  --key-rubber-ink: var(--on-accent);
+
+  --lit-body: color-mix(in oklab, var(--mat-rubber-fill) 30%, var(--shadow-color));
+  --lit-ink: color-mix(in oklab, var(--highlight-color) 80%, transparent);
+  --lit-idle: 0.3;
+  --lit-edge-width: 2px;
+  --lit-edge-inset: 1px;
+  --lit-bloom: 10px;
+  --lit-legend-glow: 1;
+  --lit-sculpt: 1;
+  --lit-ring-width: 4px;
+  --lit-ring-gap: 2px;
+  --lit-spun: 1;
+  --lit-bar-width: 72%;
+  --lit-bar-height: 3px;
+  --lit-dot-size: 8px;
+  --lit-line-width: 1.5px;
+  --lit-matte-l: 0.62;
+  --lit-hold: 0.9;
+  --lit-attack: 24ms;
+  --lit-decay: 260ms;
+
+  --key-back: calc(var(--motion-duration) * 1.4)
+    linear(
+      0,
+      0.0244,
+      0.087,
+      0.1738,
+      0.274,
+      0.3791,
+      0.4828,
+      0.5807,
+      0.6699,
+      0.7489,
+      0.8168,
+      0.8736,
+      0.92,
+      0.9567,
+      0.9848,
+      1.0055,
+      1.02,
+      1.0292,
+      1.0344,
+      1.0364,
+      1.0361,
+      1.0341,
+      1.031,
+      1.0272,
+      1.0232,
+      1.0191,
+      1.0153,
+      1.0117,
+      1.0085,
+      1.0058,
+      1.0034,
+      1.0015,
+      1
+    );
+  --key-in: var(--motion-press-duration) cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dark :is([data-key], [data-cap]) {
+  --key-rubber-face: color-mix(in oklab, var(--accent) 26%, var(--mat-rubber-fill));
+  --key-rubber-ink: color-mix(in oklab, var(--accent) 72%, var(--highlight-color));
+  --lit-body: color-mix(in oklab, var(--mat-rubber-fill) 78%, var(--shadow-color));
+  --lit-matte-l: 1;
+}
+
+/* The box, the same for a key and for a cap. */
+:is([data-key], [data-cap]) {
+  display: inline-flex;
+  position: relative;
+  flex: none;
+  align-items: center;
+  justify-content: safe center;
+  gap: 8px;
+  min-width: 0;
+  border: 0 solid transparent;
+  border-radius: var(--key-radius);
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4286;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: middle;
+  isolation: isolate;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    color var(--motion-fast),
+    filter var(--motion-fast);
+}
+:is([data-key], [data-cap]) svg {
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+:is([data-key], [data-cap]):is([data-size="xs"], [data-size="icon-xs"]) svg {
+  width: 12px;
+  height: 12px;
+}
+:is([data-key], [data-cap]):is([data-size="xs"], [data-size="sm"]) {
+  font-size: 0.75rem;
+  line-height: 1.3333;
+}
+:is([data-key], [data-cap])[data-size="lg"] {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+:is([data-key], [data-cap]):is(:disabled, [aria-disabled="true"]:not([aria-busy="true"])) {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+:is([data-key], [data-cap])[aria-busy="true"] {
+  cursor: progress;
+}
+[data-key][data-size="default"] {
+  min-height: 40px;
+  padding: 8px 16px;
+}
+[data-key][data-size="xs"] {
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 8px;
+}
+[data-key][data-size="sm"] {
+  min-height: 36px;
+  padding: 4px 12px;
+}
+[data-key][data-size="lg"] {
+  min-height: 44px;
+  padding: 8px 24px;
+}
+[data-key][data-size="default"]:has(> [data-slot="key-content"] svg) {
+  padding-inline: 12px;
+}
+[data-key][data-size="sm"]:has(> [data-slot="key-content"] svg) {
+  padding-inline: 8px;
+}
+[data-key][data-size="lg"]:has(> [data-slot="key-content"] svg) {
+  padding-inline: 16px;
+}
+[data-key][data-size^="icon"] {
+  width: var(--key-side, 40px);
+  height: var(--key-side, 40px);
+  padding: 0;
+}
+[data-key][data-size="icon-xs"] {
+  --key-side: 32px;
+}
+[data-key][data-size="icon-sm"] {
+  --key-side: 36px;
+}
+[data-key][data-size="icon-lg"] {
+  --key-side: 44px;
+}
+
+/* The ink and the material of each variant. */
+[data-key][data-variant="default"] {
+  --surface-face: var(--accent);
+  --button-glow-color: var(--accent);
+  color: var(--key-ink, var(--on-accent));
+}
+[data-key][data-variant="destructive"] {
+  --surface-face: var(--destructive);
+  --button-glow-color: var(--destructive);
+  color: var(--key-ink, var(--panel));
+}
+[data-key][data-variant="secondary"],
+[data-slot="toggle"][data-key][data-variant="default"] {
+  --surface-face: var(--control-bottom);
+  --button-glow-color: var(--signal);
+  color: var(--key-ink, var(--ink));
+}
+[data-key]:is([data-variant="outline"], [data-variant="ghost"], [data-variant="link"]) {
+  --surface-face: transparent;
+}
+[data-key][data-variant="outline"] {
+  --surface-flat-edge: color-mix(in oklab, var(--ink) 18%, transparent);
+}
+[data-key][data-variant="link"] {
+  color: var(--signal);
+  text-underline-offset: 4px;
+}
+[data-key][data-variant="link"]:is(:hover, :active) {
+  text-decoration: underline;
+}
+[data-key][data-variant="link"]:active {
+  text-decoration-thickness: 2px;
+}
+
+/* Its parts. */
+[data-key] > :is([data-slot="key-wall"], [data-slot="key-face"], [data-slot="key-light"]) {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+[data-key] > [data-slot="key-face"] {
+  inset-block-end: var(--key-fit-gap, 0px);
+  overflow: hidden;
+  border: 1px solid transparent;
+}
+[data-key] > [data-slot="key-wall"] {
+  inset-block: var(--key-depth) calc(var(--key-fit-gap, 0px) - var(--key-depth));
+}
+[data-key] > [data-slot="key-light"] {
+  opacity: 0;
+}
+[data-key] > [data-slot="key-content"] {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: safe center;
+  gap: inherit;
+  min-width: 0;
+  max-width: 100%;
+}
+[data-slot="key-hover-lip"] {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(
+    --key-hover-lip-color,
+    color-mix(in oklab, var(--highlight-color) calc(48% * var(--key-highlight, 1)), transparent)
+  );
+  opacity: 0;
+  transition: opacity var(--motion-duration);
+}
+[data-slot="key-darken"] {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--shadow-color);
+  opacity: 0;
+  transition: opacity var(--motion-duration);
+}
+[data-slot="key-bar"] {
+  position: absolute;
+  inset: auto var(--key-bar-inset) 2px;
+  height: var(--key-bar-size);
+  border-radius: 99px;
+  background: var(--signal);
+  box-shadow: 0 0 calc(8px * var(--key-bar-glow, 1)) var(--signal-glow);
+  opacity: 0;
+  transform: scaleX(0.2);
+  transition:
+    opacity var(--motion-duration),
+    transform var(--motion-duration) var(--motion-ease);
+}
+[data-key]:is([data-size="xs"], [data-size="sm"], [data-size="icon-xs"], [data-size="icon-sm"]) {
+  --key-travel-px: 3px;
+  --key-radius: calc(var(--radius-control) * 0.75);
+  --key-led-size: 4px;
+  --key-led-inset: 4px;
+}
+
+[data-key]:is([data-size="default"], [data-size="icon"]) {
+  --key-travel-px: 4px;
+  --key-radius: var(--radius-control);
+  --key-led-size: 6px;
+  --key-led-inset: 4px;
+}
+
+[data-key]:is([data-size="lg"], [data-size="icon-lg"]) {
+  --key-travel-px: 4px;
+  --key-radius: var(--radius-control);
+  --key-led-size: 6px;
+  --key-led-inset: 8px;
+}
+
+[data-slot="toggle"][data-key][data-shape="circle"] {
+  --key-radius: 999px;
+}
+
+[data-key][data-radius="sm"] {
+  --key-radius: calc(var(--radius-control) * 0.5);
+}
+
+[data-key][data-radius="md"] {
+  --key-radius: calc(var(--radius-control) * 0.75);
+}
+
+[data-key][data-radius="lg"] {
+  --key-radius: var(--radius-control);
+}
+
+[data-key][data-radius="full"] {
+  --key-radius: 999px;
+}
+
+[data-key] {
+  --key-depth: var(--key-travel-px);
+}
+
+[data-key][data-travel="none"] {
+  --key-depth: 0px;
+}
+
+[data-key][data-travel="deep"] {
+  --key-depth: calc(var(--key-travel-px) * 1.5);
+}
+
+[data-key] {
+  --key-fit-gap: 0px;
+}
+
+[data-key]:has(> [data-slot="key-wall"]) {
+  --key-fit-gap: calc(var(--key-depth) * var(--key-fit, 1));
+}
+
+[data-key] > [data-slot="key-content"] {
+  top: calc(var(--key-fit-gap) * -0.5);
+}
+
+[data-key][data-filled] {
+  --key-label-weight: 500;
+}
+
+[data-key]:is([data-variant="outline"], [data-variant="ghost"], [data-variant="link"]) {
+  --key-label-weight: 400;
+}
+
+[data-key][data-label-weight="normal"] {
+  --key-label-weight: 400;
+}
+
+[data-key][data-label-weight="medium"] {
+  --key-label-weight: 500;
+}
+
+[data-key][data-label-weight="semibold"] {
+  --key-label-weight: 600;
+}
+
+[data-slot="toggle"][data-key][data-pressed]:not([data-label-weight="normal"]) {
+  --key-label-weight: 600;
+}
+
+[data-slot="toggle"][data-key][data-pressed][data-label-weight="normal"] {
+  --key-label-weight: 500;
+}
+
+[data-key] {
+  font-weight: var(--key-label-weight);
+}
+
+[data-slot="button"][data-key]:is([data-variant="default"], [data-variant="destructive"]) {
+  --key-face-bg: var(--surface-face);
+  --key-face-image: linear-gradient(
+    180deg,
+    color-mix(
+      in oklab,
+      var(--surface-face),
+      var(--highlight-color) calc(18% * var(--key-gloss, 1))
+    ),
+    color-mix(in oklab, var(--surface-face), var(--shadow-color) calc(8% * var(--key-gloss, 1)))
+  );
+  --key-face-border: var(--hardware-edge);
+  --key-face-shadow:
+    inset 0 var(--key-lip, 1px) 0
+      color-mix(in oklab, var(--highlight-color) calc(38% * var(--key-highlight, 1)), transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--shadow-color) 22%, transparent);
+}
+
+:is(
+  [data-slot="button"][data-key][data-variant="secondary"],
+  [data-slot="toggle"][data-key][data-variant="default"]
+) {
+  --key-face-bg: var(--control-bottom);
+  --key-face-image: linear-gradient(
+    180deg,
+    color-mix(
+      in oklab,
+      var(--control-bottom),
+      var(--control-top) calc(100% * min(var(--key-gloss, 1), 1))
+    ),
+    var(--control-bottom)
+  );
+  --key-face-border: var(--hardware-edge);
+  --key-face-shadow:
+    inset 0 var(--key-lip, 1px) 0
+      color-mix(in oklab, var(--highlight-color) calc(34% * var(--key-highlight, 1)), transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--shadow-color) 22%, transparent);
+}
+
+[data-slot="toggle"][data-key][data-variant="default"][data-pressed]:not(
+    [data-indicator="led"]
+  ):not([data-indicator="bar"]) {
+  --key-face-bg: var(--key-tint);
+  --key-face-image: none;
+}
+
+[data-key][data-variant="outline"] {
+  --key-face-bg: transparent;
+  --key-face-image: none;
+  --key-face-border: color-mix(
+    in oklab,
+    var(--ink) calc(18% * var(--border-strength, 1)),
+    transparent
+  );
+  --key-face-shadow: none;
+  --key-depth: 0px;
+}
+
+[data-key][data-variant="outline"]:is(:hover, [data-pressed]) {
+  --key-face-bg: color-mix(in oklab, var(--ink) 6%, transparent);
+  --key-face-border: color-mix(
+    in oklab,
+    var(--ink) calc(28% * var(--border-strength, 1)),
+    transparent
+  );
+}
+
+[data-slot="toggle"][data-key][data-variant="outline"][data-pressed]:not(
+    [data-indicator="led"]
+  ):not([data-indicator="bar"]) {
+  --key-face-bg: var(--key-tint);
+  --key-face-shadow: var(--control-shadow-press);
+}
+
+[data-key][data-variant="ghost"],
+[data-key][data-variant="link"] {
+  --key-face-bg: transparent;
+  --key-face-image: none;
+  --key-face-border: transparent;
+  --key-face-shadow: none;
+  --key-depth: 0px;
+}
+
+[data-slot="toggle"][data-key][data-variant="ghost"][data-pressed]:not([data-indicator="led"]):not(
+    [data-indicator="bar"]
+  ) {
+  --key-face-bg: var(--key-tint);
+}
+
+[data-key][data-variant="ghost"]:not(:disabled, [aria-disabled="true"], [data-pressed]):hover {
+  --key-face-bg: color-mix(in oklab, var(--ink) 7%, transparent);
+}
+
+[data-key][data-variant="ghost"]:not(:disabled, [aria-disabled="true"], [data-pressed]):active {
+  --key-face-bg: color-mix(in oklab, var(--ink) 15%, transparent);
+}
+
+[data-key]:is([data-variant="ghost"], [data-variant="link"]) > [data-slot="button-status-ring"] {
+  display: none;
+}
+
+[data-key]:is(
+    [data-variant="ghost"],
+    [data-variant="link"],
+    [data-variant="outline"],
+    [data-variant="secondary"]
+  )[data-status="success"] {
+  --button-status-text: var(--success);
+}
+
+[data-key]:is(
+    [data-variant="ghost"],
+    [data-variant="link"],
+    [data-variant="outline"],
+    [data-variant="secondary"]
+  )[data-status="error"] {
+  --button-status-text: var(--destructive);
+}
+
+[data-key][data-surface="solid"]:not([data-variant="ghost"]):not([data-variant="link"]) {
+  --key-face-bg: var(--surface-face, var(--control-bottom));
+  --key-face-image: none;
+  --key-face-border: color-mix(
+    in oklab,
+    var(--surface-face, var(--control-bottom)),
+    var(--highlight-color) 55%
+  );
+  --key-face-shadow: inset 0 0 0 1px
+    color-mix(in oklab, var(--surface-face, var(--control-bottom)), var(--shadow-color) 30%);
+}
+
+[data-key][data-surface="flat"]:not([data-variant="ghost"]):not([data-variant="link"]) {
+  --key-face-bg: var(--surface-face, var(--control-bottom));
+  --key-face-image: none;
+  --key-face-border: var(--surface-flat-edge, transparent);
+  --key-face-shadow: none;
+  --key-depth: 0px;
+}
+
+[data-key][data-surface="machined"]:not([data-variant="ghost"]):not([data-variant="link"]) {
+  --key-face-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--highlight-color) 70%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--shadow-color) 45%, transparent);
+  --key-face-bg: var(--surface-face, var(--control-bottom));
+  --key-face-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--highlight-color) 10%, transparent) 0 1px,
+    color-mix(in oklab, var(--shadow-color) 8%, transparent) 1px 3px
+  );
+}
+
+[data-key][data-surface="gradient"]:not([data-variant="ghost"]):not([data-variant="link"]) {
+  --key-face-bg: var(--surface-face, var(--control-bottom));
+  --key-face-image: linear-gradient(
+    180deg,
+    color-mix(
+      in oklab,
+      var(--surface-face, var(--control-bottom)),
+      var(--highlight-color) calc(18% * var(--key-gloss, 1))
+    ),
+    color-mix(
+      in oklab,
+      var(--surface-face, var(--control-bottom)),
+      var(--shadow-color) calc(14% * var(--key-gloss, 1))
+    )
+  );
+}
+
+[data-key][data-surface="skeuomorph"]:not([data-variant="ghost"]):not([data-variant="link"]) {
+  --key-face-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--highlight-color) calc(40% * var(--key-gloss, 1)), transparent) 0%,
+    color-mix(in oklab, var(--highlight-color) calc(8% * var(--key-gloss, 1)), transparent) 44%,
+    color-mix(in oklab, var(--shadow-color) calc(10% * var(--key-gloss, 1)), transparent) 56%,
+    color-mix(in oklab, var(--shadow-color) calc(28% * var(--key-gloss, 1)), transparent) 100%
+  );
+  --key-face-shadow:
+    inset 0 2px 1px color-mix(in oklab, var(--highlight-color) 75%, transparent),
+    inset 0 -3px 2px color-mix(in oklab, var(--shadow-color) 55%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--shadow-color) 20%, transparent);
+}
+
+[data-key][data-surface="glass"]:not([data-variant="ghost"]):not([data-variant="link"]) {
+  --_key-image: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--highlight-color) 32%, transparent) 0%,
+    transparent 55%,
+    color-mix(in oklab, var(--highlight-color) 10%, transparent) 100%
+  );
+  --key-face-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--highlight-color) 50%, transparent),
+    inset 0 -1px 1px color-mix(in oklab, var(--shadow-color) 18%, transparent);
+  --key-face-backdrop: blur(14px) saturate(1.45);
+}
+
+[data-slot="button"][data-key][data-surface="glass"][data-variant="default"] {
+  --key-face-bg: color-mix(in oklab, var(--accent) 72%, transparent);
+  --key-face-image: none;
+}
+
+[data-key][data-surface="glass"][data-variant="destructive"] {
+  --key-face-bg: color-mix(in oklab, var(--destructive) 74%, transparent);
+  --key-face-image: none;
+}
+
+[data-key][data-surface="glass"]:is(
+    [data-variant="secondary"],
+    [data-variant="outline"],
+    [data-slot="toggle"][data-key][data-variant="default"]
+  ) {
+  --key-face-bg: color-mix(in oklab, var(--panel) 52%, transparent);
+  --key-face-image: none;
+}
+
+[data-slot="toggle"][data-key][data-surface="glass"][data-pressed]:not([data-indicator="led"]) {
+  --key-face-bg: color-mix(in oklab, var(--accent) 34%, var(--panel));
+  --key-face-image: none;
+}
+
+[data-key][data-filled]:not([data-key-style="flat"]):not([data-surface="flat"]) {
+  --key-wall: color-mix(
+    in oklab,
+    var(--surface-face, var(--control-bottom)),
+    var(--shadow-color) clamp(0%, calc(38% * var(--key-wall-shade, 1)), 85%)
+  );
+  --key-wall-shadow: 0 calc(var(--key-depth) + 3px) calc(8px * var(--key-shadow)) -3px
+    oklch(from var(--shadow-color) l c h / calc(0.5 * var(--drop-alpha, 1) * var(--key-shadow)));
+}
+
+[data-key][data-surface="glass"][data-filled]:not([data-key-style="flat"]) {
+  --key-wall: color-mix(
+    in oklab,
+    var(--panel) 32%,
+    color-mix(
+      in oklab,
+      var(--shadow-color) clamp(0%, calc(42% * var(--key-wall-shade, 1)), 85%),
+      transparent
+    )
+  );
+}
+
+[data-key][data-key-style="flat"][data-filled] {
+  --key-face-bg: var(--surface-face, var(--control-bottom));
+  --key-face-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--highlight-color) calc(6% * var(--key-highlight, 1)), transparent),
+    transparent 60%
+  );
+  --key-face-border: color-mix(
+    in oklab,
+    var(--ink) calc(12% * var(--border-strength, 1)),
+    transparent
+  );
+  --key-face-shadow:
+    inset 0 var(--key-lip, 1px) 0
+      color-mix(in oklab, var(--highlight-color) calc(14% * var(--key-highlight, 1)), transparent),
+    0 1px calc(2px * var(--key-shadow, 1))
+      oklch(
+        from var(--shadow-color) l c h /
+          calc(0.35 * var(--drop-alpha, 1) * min(var(--key-shadow, 1), 2))
+      );
+}
+
+[data-key][data-key-style="flat"]:not([data-press-style="travel"]) {
+  --key-depth: 0px;
+}
+
+[data-slot="toggle"][data-key][data-key-style="flat"][data-pressed]:not([data-indicator="led"]) {
+  --key-face-bg: color-mix(
+    in oklab,
+    var(--signal) calc(16% * var(--key-on-tint)),
+    var(--control-bottom)
+  );
+  --key-face-image: none;
+  --key-face-border: color-mix(in oklab, var(--signal) 30%, transparent);
+  --key-face-shadow: 0 0 calc(10px * var(--key-shadow, 1)) -4px var(--signal-glow);
+}
+
+[data-slot="toggle"][data-key][data-indicator="bar"][data-pressed] {
+  --key-face-bg: color-mix(
+    in oklab,
+    var(--signal) calc(16% * var(--key-on-tint)),
+    var(--control-bottom)
+  );
+  --key-face-border: color-mix(in oklab, var(--signal) 30%, transparent);
+}
+
+[data-key] > [data-slot="key-wall"] {
+  background-color: var(--_key-wall, var(--key-wall, transparent));
+  box-shadow: var(--_key-wall-shadow, var(--key-wall-shadow, none));
+  transform-origin: bottom;
+}
+
+[data-key] > [data-slot="key-face"],
+[data-slot="button"][data-key]:not(:has(> [data-slot="key-face"])) {
+  background-color: var(--_key-bg, var(--key-face-bg, transparent));
+  background-image: var(--_key-image, var(--key-face-image, none));
+  border-color: color-mix(
+    in oklab,
+    color-mix(
+      in oklab,
+      var(--_key-border, var(--key-face-border, transparent)),
+      var(--ink) calc(30% * clamp(0, var(--key-border) - 1, 1))
+    ),
+    transparent calc(100% - 100% * clamp(0, var(--key-border), 1))
+  );
+  box-shadow: var(--_key-shadow, var(--key-face-shadow, none));
+  backdrop-filter: var(--_key-backdrop, var(--key-face-backdrop, none));
+}
+
+[data-key]:is(
+    [data-travel="none"],
+    [data-variant="outline"],
+    [data-variant="ghost"],
+    [data-variant="link"]
+  )
+  > [data-slot="key-wall"],
+[data-key][data-key-style="flat"]:not([data-press-style="travel"]) > [data-slot="key-wall"] {
+  opacity: 0;
+  transform: scaleY(0);
+}
+
+[data-slot="toggle"][data-key][data-pressed]:not([data-indicator="led"])
+  > :is([data-slot="key-face"], [data-slot="key-content"]) {
+  translate: 0 calc(var(--key-depth) * var(--key-latch, 0.5));
+}
+
+[data-slot="toggle"][data-key][data-pressed] [data-slot="key-bar"] {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-key] > :is([data-slot="key-face"], [data-slot="key-content"]) {
+    translate: none;
+    transition: none;
+  }
+  [data-key] > [data-slot="key-wall"] {
+    transition: none;
+  }
+}
+
+[data-key] {
+  --key-press-travel: max(0px, var(--key-depth) - 1px);
+}
+
+[data-slot="toggle"][data-key][data-pressed] {
+  --key-press-travel: max(
+    max(0px, var(--key-depth) - 1px) - var(--key-depth) * var(--key-latch, 0.5),
+    var(--key-depth) * var(--key-latch, 0.5) - max(0px, var(--key-depth) - 1px)
+  );
+}
+
+[data-key]:not(
+    [data-variant="ghost"]:not([data-pressed]),
+    [data-variant="link"],
+    :disabled,
+    [aria-disabled="true"]
+  ):active
+  > [data-slot="key-face"] {
+  --_key-press-ring: clamp(0px, (1px - var(--key-press-travel)) * 4, 2px);
+  outline: var(--_key-press-ring) solid currentColor;
+  outline-offset: calc(-1px - var(--_key-press-ring));
+}
+
+[data-key][data-glow="none"] {
+  --primary-drop: oklch(from var(--shadow-color) l c h / 0.25);
+  --destructive-drop: oklch(from var(--shadow-color) l c h / 0.25);
+  --hw-glow: transparent;
+  --button-glow-strength: 0;
+}
+
+[data-key][data-glow]:where(
+    :not([data-glow="none"]):not([data-glow="theme"]):not([data-variant="link"])
+  ) {
+  isolation: isolate;
+}
+
+[data-key][data-glow]:where(
+    :not([data-glow="none"]):not([data-glow="theme"]):not([data-variant="link"])
+  )::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity var(--motion-fast),
+    box-shadow var(--motion-fast);
+  box-shadow:
+    0 0 0 1px
+      color-mix(
+        in oklab,
+        var(--button-glow-color) calc(var(--button-glow-strength) * 55%),
+        transparent
+      ),
+    0 4px 18px -2px
+      color-mix(
+        in oklab,
+        var(--button-glow-color) calc(var(--button-glow-strength) * 62%),
+        transparent
+      ),
+    0 0 28px 0
+      color-mix(
+        in oklab,
+        var(--button-glow-color) calc(var(--button-glow-strength) * 34%),
+        transparent
+      );
+}
+
+[data-key][data-glow="subtle"]:not([data-variant="link"])::before {
+  opacity: 0.45;
+}
+
+[data-key][data-glow="subtle"]:not([data-variant="link"]):hover::before {
+  opacity: 0.72;
+}
+
+[data-key][data-glow="ambient"]:not([data-variant="link"])::before {
+  opacity: 0.78;
+}
+
+[data-key][data-glow="ambient"]:not([data-variant="link"]):hover::before {
+  opacity: 1;
+}
+
+[data-key][data-glow="hover"]:not([data-variant="link"]):is(:hover, :focus-visible)::before {
+  opacity: 1;
+}
+
+[data-key][data-glow="press"]:not([data-variant="link"]):is(
+    :active,
+    [aria-pressed="true"]
+  )::before {
+  opacity: 1;
+}
+
+[data-key][data-glow="always"]:not([data-variant="link"])::before {
+  opacity: 1;
+  box-shadow:
+    0 0 0 1.5px
+      color-mix(
+        in oklab,
+        var(--button-glow-color) calc(var(--button-glow-strength) * 78%),
+        transparent
+      ),
+    0 4px 22px -1px
+      color-mix(
+        in oklab,
+        var(--button-glow-color) calc(var(--button-glow-strength) * 76%),
+        transparent
+      ),
+    0 0 36px 2px
+      color-mix(
+        in oklab,
+        var(--button-glow-color) calc(var(--button-glow-strength) * 46%),
+        transparent
+      );
+}
+
+[data-key]:is(:disabled, [aria-disabled="true"])::before {
+  opacity: 0;
+}
+
+@media (pointer: coarse) {
+  [data-key]::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 44px) / 2));
+  }
+}
+@media (forced-colors: active) {
+  [data-key][aria-pressed="true"] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    background-image: none;
+    color: HighlightText;
+  }
+  [data-key][aria-pressed="true"] > [data-slot="key-face"],
+  [data-key][aria-pressed="true"] > [data-slot="key-wall"] {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  [data-key][aria-pressed="true"] > [data-slot="key-face"]::before,
+  [data-key][aria-pressed="true"] > [data-slot="key-face"]::after,
+  [data-key][aria-pressed="true"] > [data-slot="key-light"],
+  [data-key][aria-pressed="true"] [data-slot="key-hover-lip"],
+  [data-key][aria-pressed="true"] [data-slot="key-darken"] {
+    display: none;
+  }
+  [data-key][aria-pressed="true"] > [data-slot="key-content"],
+  [data-key][aria-pressed="true"] > [data-slot="key-content"] * {
+    color: HighlightText;
+    text-shadow: none;
+  }
+}
+[data-key]:is([data-key-style="backlit"], [data-key-style="touch"])[data-filled] {
+  --key-light-color: oklch(
+    from var(--key-light-tint, var(--button-glow-color, var(--signal)))
+      max(l, calc(0.92 - 3.6 * min(c, 0.05))) c h
+  );
+}
+[data-key][data-key-style="backlit"][data-filled] {
+  --_glow: calc(var(--key-light) * var(--key-backlight-idle));
+  --key-ink: color-mix(in oklab, var(--key-light-color) 38%, var(--highlight-color));
+  --key-ink-off: color-mix(in oklab, var(--key-ink) 72%, transparent);
+  --key-ink-hover: var(--key-ink);
+  text-shadow: 0 0 calc(6px * var(--key-legend-glow))
+    color-mix(
+      in oklab,
+      var(--key-light-color) calc(36% * min(var(--key-legend-glow), 1) * var(--key-light)),
+      transparent
+    );
+  --_key-bg: color-mix(
+    in oklab,
+    var(--shadow-color) clamp(30%, calc(78% * var(--key-smoke)), 96%),
+    var(--key-light-color)
+  );
+  --_key-image:
+    radial-gradient(
+      max(30%, calc(78% * var(--key-diffusion))) max(40%, calc(100% * var(--key-diffusion))) at 50%
+        112%,
+      color-mix(in oklab, var(--key-light-color) calc(48% * var(--_glow)), transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 96% 58% at 50% 0%,
+      color-mix(in oklab, var(--highlight-color) calc(9% * var(--key-highlight)), transparent),
+      transparent 72%
+    );
+  --_key-border: color-mix(
+    in oklab,
+    var(--key-light-color) calc(12% + 46% * var(--_glow)),
+    var(--shadow-color)
+  );
+  --_key-shadow:
+    inset 0 1px 0
+      color-mix(in oklab, var(--highlight-color) calc(12% * var(--key-highlight)), transparent),
+    inset 0 0 calc(4px * var(--key-diffusion))
+      color-mix(in oklab, var(--key-light-color) calc(30% * var(--_glow)), transparent),
+    inset 0 -3px 6px color-mix(in oklab, var(--shadow-color) 34%, transparent);
+  --_key-backdrop: none;
+  --_key-wall: color-mix(
+    in oklab,
+    var(--shadow-color) calc(80% - 24% * var(--_glow)),
+    var(--key-light-color)
+  );
+  --_key-wall-shadow:
+    0 calc(var(--key-depth) + 2px) calc(8px * var(--key-shadow)) -3px
+      oklch(from var(--shadow-color) l c h / calc(0.5 * var(--drop-alpha, 1) * var(--key-shadow))),
+    0 0 calc(8px * var(--key-diffusion)) -2px
+      color-mix(in oklab, var(--key-light-color) calc(40% * var(--_glow)), transparent);
+}
+[data-key][data-key-style="backlit"][data-filled] > [data-slot="key-light"] {
+  display: block;
+  background-image:
+    radial-gradient(
+      max(34%, calc(86% * var(--key-diffusion))) max(46%, calc(120% * var(--key-diffusion))) at 50%
+        112%,
+      color-mix(in oklab, var(--key-light-color) calc(58% * var(--key-light)), transparent),
+      transparent 74%
+    ),
+    radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--key-light-color) calc(12% * var(--key-light)), transparent),
+      transparent
+    );
+  box-shadow:
+    inset 0 0 0 1px
+      color-mix(in oklab, var(--key-light-color) calc(64% * var(--key-light)), transparent),
+    inset 0 0 calc(8px * var(--key-diffusion))
+      color-mix(in oklab, var(--key-light-color) calc(44% * var(--key-light)), transparent),
+    0 0 calc(14px * var(--key-diffusion)) -2px
+      color-mix(in oklab, var(--key-light-color) calc(56% * var(--key-light)), transparent);
+}
+[data-key][data-key-style="latch"][data-filled] {
+  --key-latch: var(--key-latch-hold);
+  --key-light-color: oklch(
+    from var(--key-light-tint, var(--key-lamp-color)) max(l, 0.8)
+      calc(c + 0.15 * (1 - min(c * 20, 1))) calc(h * min(c * 20, 1) + 75 * (1 - min(c * 20, 1)))
+  );
+  --_key-bg: var(--surface-face, var(--control-bottom));
+  --_key-image:
+    linear-gradient(
+      color-mix(in oklab, var(--key-light-color) 18%, var(--shadow-color)),
+      color-mix(in oklab, var(--key-light-color) 30%, var(--shadow-color))
+    ),
+    linear-gradient(
+      color-mix(in oklab, var(--shadow-color) 60%, transparent),
+      color-mix(in oklab, var(--highlight-color) 40%, transparent)
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(
+        in oklab,
+        var(--surface-face, var(--control-bottom)),
+        var(--highlight-color) calc(12% * var(--key-gloss, 1))
+      ),
+      color-mix(
+        in oklab,
+        var(--surface-face, var(--control-bottom)),
+        var(--shadow-color) calc(10% * var(--key-gloss, 1))
+      )
+    );
+  --_key-border: var(--hardware-edge);
+  --_key-shadow:
+    inset 0 var(--key-lip) 0
+      color-mix(in oklab, var(--highlight-color) calc(30% * var(--key-highlight)), transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--shadow-color) 26%, transparent);
+  --_key-backdrop: none;
+  --_key-wall: color-mix(
+    in oklab,
+    var(--surface-face, var(--control-bottom)),
+    var(--shadow-color) clamp(0%, calc(44% * var(--key-wall-shade, 1)), 85%)
+  );
+  --_key-wall-shadow: 0 calc(var(--key-depth) + 3px) calc(8px * var(--key-shadow)) -3px
+    oklch(from var(--shadow-color) l c h / calc(0.5 * var(--drop-alpha, 1) * var(--key-shadow)));
+}
+[data-key][data-key-style="latch"][data-filled] > [data-slot="key-face"] {
+  background-position:
+    50% 4px,
+    50% 3px,
+    0 0;
+  background-size:
+    var(--key-window-width) var(--key-window-height),
+    calc(var(--key-window-width) + 2px) calc(var(--key-window-height) + 2px),
+    100% 100%;
+  background-repeat: no-repeat;
+}
+[data-key][data-key-style="latch"][data-filled]:not([data-radius]):not([data-shape]) {
+  --key-radius: calc(var(--radius-control) * 0.5);
+}
+[data-key][data-key-style="latch"][data-filled] > [data-slot="key-content"] {
+  padding-top: var(--key-window-height);
+}
+[data-key][data-key-style="latch"][data-filled]
+  > [data-slot="key-content"]
+  > [data-slot="led"]:first-child {
+  margin-bottom: calc(-1 * min(var(--key-window-height), 4px));
+}
+[data-key][data-key-style="latch"][data-filled] > [data-slot="key-light"] {
+  display: block;
+  background:
+    linear-gradient(
+        color-mix(in oklab, var(--key-light-color), var(--highlight-color) 38%),
+        var(--key-light-color)
+      )
+      50% 5px / var(--key-window-width) var(--key-window-height) no-repeat,
+    radial-gradient(
+        closest-side,
+        color-mix(
+          in oklab,
+          var(--key-light-color) calc(42% * var(--key-light) * min(var(--key-lamp-halo), 1.5)),
+          transparent
+        ),
+        transparent
+      )
+      50% 0 / calc(var(--key-window-width) + 16px * var(--key-lamp-halo))
+      calc(var(--key-window-height) + 14px * var(--key-lamp-halo)) no-repeat;
+}
+[data-key][data-key-style="touch"][data-filled] {
+  --key-depth: 0px;
+  --key-ink: color-mix(in oklab, var(--highlight-color) 88%, transparent);
+  --key-ink-off: color-mix(in oklab, var(--highlight-color) 64%, transparent);
+  --key-ink-hover: var(--key-ink);
+  --_key-bg: color-mix(in oklab, var(--shadow-color) 90%, var(--key-light-color));
+  --_key-image:
+    linear-gradient(
+      155deg,
+      color-mix(in oklab, var(--highlight-color) calc(13% * var(--key-glass)), transparent) 0%,
+      color-mix(in oklab, var(--highlight-color) calc(4% * var(--key-glass)), transparent) 46%,
+      transparent 46.5%
+    ),
+    linear-gradient(
+      180deg,
+      transparent 58%,
+      color-mix(in oklab, var(--key-light-color) calc(6% * var(--key-glass)), transparent)
+    );
+  --_key-border: color-mix(
+    in oklab,
+    var(--highlight-color) calc(8% + 9% * var(--key-glass)),
+    var(--shadow-color)
+  );
+  --_key-shadow:
+    inset 0 1px 0
+      color-mix(in oklab, var(--highlight-color) calc(14% * var(--key-glass)), transparent),
+    inset 0 0 0 1px var(--_key-bg),
+    inset 0 0 0 calc(1px + var(--key-touch-ring))
+      color-mix(in oklab, var(--key-light-color) calc(40% * var(--key-touch-idle)), transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--shadow-color) 50%, transparent),
+    0 1px calc(2px * var(--key-shadow))
+      oklch(from var(--shadow-color) l c h / calc(0.3 * var(--drop-alpha, 1) * var(--key-shadow)));
+  --_key-backdrop: none;
+}
+[data-slot="toggle"][data-key][data-key-style="touch"][data-filled][data-pressed] {
+  --key-ink: color-mix(in oklab, var(--key-light-color) 45%, var(--highlight-color));
+}
+[data-key][data-key-style="touch"][data-filled] > [data-slot="key-light"] {
+  display: block;
+  border: 2px solid transparent;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--key-light-color) calc(12% * var(--key-light)), transparent),
+    transparent
+  );
+  box-shadow:
+    inset 0 0 0 var(--key-touch-ring)
+      color-mix(
+        in oklab,
+        var(--key-light-color) calc(88% * min(var(--key-light), 1.1)),
+        transparent
+      ),
+    inset 0 0 calc(8px * var(--key-touch-halo))
+      color-mix(in oklab, var(--key-light-color) calc(34% * var(--key-light)), transparent),
+    0 0 calc(14px * var(--key-touch-halo)) -2px
+      color-mix(
+        in oklab,
+        var(--key-light-color) calc(50% * var(--key-light) * min(var(--key-touch-halo), 1.5)),
+        transparent
+      );
+}
+[data-key][data-key-style="membrane"][data-filled] {
+  --key-depth: 0px;
+  --key-led-inset: calc(var(--key-print-inset) + 4px);
+  --_key-bg: var(--surface-face, var(--control-bottom));
+  --_key-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--highlight-color) calc(22% * var(--key-emboss)), transparent),
+    transparent 46%,
+    color-mix(in oklab, var(--shadow-color) calc(18% * var(--key-emboss)), transparent)
+  );
+  --_key-border: color-mix(in oklab, var(--ink) 8%, transparent);
+  --_key-shadow:
+    inset 0 0 0 calc(var(--key-print-inset) - 1px) var(--_key-bg),
+    inset 0 0 0 var(--key-print-inset)
+      color-mix(in oklab, currentColor calc(34% * var(--key-print)), transparent),
+    inset 0 calc(var(--key-print-inset) + 1px) 0 calc(var(--key-print-inset) * -1 + 1px)
+      color-mix(in oklab, var(--highlight-color) calc(24% * var(--key-emboss)), transparent);
+  --_key-backdrop: none;
+}
+[data-key][data-key-style="membrane"][data-filled] > [data-slot="key-light"] {
+  display: block;
+  border: var(--key-print-inset) solid transparent;
+  background: linear-gradient(
+    180deg,
+    color-mix(
+      in oklab,
+      var(--shadow-color) calc(20% * var(--key-emboss) * var(--key-collapse)),
+      transparent
+    ),
+    transparent 52%,
+    color-mix(in oklab, var(--highlight-color) calc(8% * var(--key-emboss)), transparent)
+  );
+  box-shadow: inset 0 2px calc(3px * var(--key-collapse))
+    color-mix(
+      in oklab,
+      var(--shadow-color) calc(34% * var(--key-emboss) * var(--key-collapse)),
+      transparent
+    );
+}
+[data-key][data-key-style="membrane"][data-filled] > [data-slot="key-content"] {
+  padding-inline: max(0px, calc(var(--key-print-inset) - 4px));
+}
+[data-slot="toggle"][data-key][data-key-style="membrane"][data-filled][data-pressed]
+  > [data-slot="key-light"] {
+  background: color-mix(
+      in oklab,
+      var(--signal) calc(16% * var(--key-on-tint) * var(--_on, 1)),
+      transparent
+    )
+    padding-box;
+  box-shadow:
+    inset 0 0 0 1px
+      color-mix(in oklab, var(--signal) calc(70% * var(--key-print) * var(--_on, 1)), transparent),
+    inset 0 0 8px -2px
+      color-mix(in oklab, var(--signal-glow) calc(100% * var(--_on, 1)), transparent);
+}
+[data-slot="toggle"][data-key]:is([data-indicator="led"], [data-indicator="bar"])
+  > [data-slot="key-light"] {
+  --_on: 0;
+}
+[data-key] > [data-slot="key-light"] {
+  display: none;
+}
+[data-key] [data-slot="key-legend-light"] {
+  display: none;
+}
+[data-key][data-lamp] {
+  --_lit-tone: var(--lit-tone, var(--signal));
+  --_lit-light: oklch(from var(--_lit-tone) max(l, 0.68) calc(c * 1.08) h);
+  --_lit-hot: color-mix(in oklab, var(--_lit-light) 60%, var(--highlight-color));
+  --_lit-idle-color: color-mix(
+    in oklab,
+    var(--_lit-light) calc(var(--lit-idle) * 100%),
+    var(--lit-body)
+  );
+  --_lit-pipe-idle: var(--_lit-idle-color);
+  --_lit-housing: color-mix(in oklab, var(--lit-body), var(--shadow-color) 34%);
+  --_lit-gap: color-mix(in oklab, var(--shadow-color) 86%, var(--lit-body));
+  --key-ink: var(--lit-ink);
+  --key-ink-off: var(--lit-ink);
+  --key-ink-hover: color-mix(in oklab, var(--lit-ink), var(--highlight-color) 30%);
+  --key-hover-lip-color: transparent;
+  --key-led-gutter: 12px;
+  --key-label-clear: 0px;
+  --_key-backdrop: none;
+  letter-spacing: 0.02em;
+}
+[data-key][data-lamp][data-light]:not([data-light="edge"], [data-light="both"]) {
+  --_lit-pipe-idle: var(--lit-body);
+}
+[data-key][data-key-style="ring"][data-light]:not([data-light="edge"], [data-light="both"]) {
+  --_lit-pipe-idle: var(--_lit-housing);
+}
+[data-key][data-lamp] > [data-slot="key-light"] {
+  margin-bottom: var(--key-fit-gap, 0px);
+}
+[data-key][data-lamp] [data-slot="toggle-led"],
+[data-key][data-lamp] > [data-slot="key-face"] > [data-slot="key-bar"] {
+  display: none;
+}
+[data-key][data-key-style="edge"] {
+  --_key-bg: var(--lit-body);
+  --_key-image: linear-gradient(
+    180deg,
+    color-mix(
+      in oklab,
+      var(--highlight-color) calc(6% * var(--lit-sculpt) * var(--key-highlight, 1)),
+      transparent
+    ),
+    transparent 42%,
+    color-mix(in oklab, var(--shadow-color) calc(24% * var(--lit-sculpt)), transparent)
+  );
+  --_key-border: color-mix(in oklab, var(--highlight-color) 13%, var(--lit-body));
+  --_key-shadow:
+    inset 0 0 0 var(--lit-edge-inset) var(--lit-body),
+    inset 0 0 0 calc(var(--lit-edge-inset) + var(--lit-edge-width)) var(--_lit-pipe-idle);
+  --_key-wall: color-mix(in oklab, var(--lit-body), var(--shadow-color) 50%);
+  --_key-wall-shadow: 0 calc(var(--key-depth) + 2px) 6px -3px
+    oklch(from var(--shadow-color) l c h / calc(0.5 * var(--drop-alpha, 1)));
+}
+[data-key][data-key-style="edge"]:not([data-light]:not([data-light="edge"], [data-light="both"]))
+  > [data-slot="key-light"] {
+  display: block;
+  border: calc(1px + var(--lit-edge-inset)) solid transparent;
+  box-shadow:
+    inset 0 0 0 var(--lit-edge-width) var(--_lit-light),
+    inset 0 0 calc(8px * var(--key-light)) var(--lit-edge-width)
+      color-mix(in oklab, var(--_lit-light) calc(30% * var(--key-light)), transparent),
+    0 0 calc(var(--lit-bloom) * var(--key-light)) 0
+      color-mix(in oklab, var(--_lit-light) calc(60% * min(var(--key-light), 1.4)), transparent);
+}
+[data-key][data-key-style="ring"] {
+  --key-radius: 999px;
+  --key-depth: 0px;
+  --_ring-lip: 2px;
+  --_ring-out: calc(var(--_ring-lip) + var(--lit-ring-width));
+  --_ring-cap: calc(var(--_ring-out) + var(--lit-ring-gap));
+  --_key-bg: var(--lit-body);
+  --_key-image:
+    radial-gradient(
+      circle at 50% 30%,
+      color-mix(
+        in oklab,
+        var(--highlight-color) calc(12% * var(--lit-sculpt) * var(--key-highlight, 1)),
+        transparent
+      ),
+      transparent 60%
+    ),
+    linear-gradient(
+      180deg,
+      transparent 46%,
+      color-mix(in oklab, var(--shadow-color) calc(22% * var(--lit-sculpt)), transparent)
+    );
+  --_key-border: color-mix(in oklab, var(--highlight-color) 17%, var(--lit-body));
+  --_key-shadow:
+    inset 0 0 0 var(--_ring-lip) var(--_lit-housing),
+    inset 0 0 0 var(--_ring-out) var(--_lit-pipe-idle),
+    inset 0 0 0 var(--_ring-cap) var(--_lit-gap),
+    inset 0 0 0 calc(var(--_ring-cap) + 1px)
+      color-mix(in oklab, var(--highlight-color) calc(16% * var(--lit-sculpt)), var(--lit-body));
+  aspect-ratio: 1;
+}
+[data-key][data-key-style="ring"] > [data-slot="key-content"] {
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+}
+[data-key][data-key-style="ring"][data-size^="icon"] {
+  container-type: size;
+}
+[data-key][data-key-style="ring"][data-size^="icon"] > [data-slot="key-content"] {
+  font-size: clamp(0.5625rem, 20cqw, 0.75rem);
+  letter-spacing: 0.01em;
+}
+[data-key][data-key-style="ring"][data-cap-material="metal"] {
+  --_metal-0: color-mix(
+    in oklab,
+    var(--highlight-color) calc(14% + 4% * var(--lit-spun)),
+    var(--shadow-color)
+  );
+  --_metal-1: color-mix(
+    in oklab,
+    var(--highlight-color) calc(22% + 12% * var(--lit-spun)),
+    var(--shadow-color)
+  );
+  --_metal-2: color-mix(
+    in oklab,
+    var(--highlight-color) calc(26% + 38% * var(--lit-spun)),
+    var(--shadow-color)
+  );
+  --key-ink: color-mix(in oklab, var(--highlight-color) 94%, transparent);
+  --key-ink-off: var(--key-ink);
+  --_key-bg: var(--_metal-0);
+  --_key-image:
+    radial-gradient(
+      circle closest-side,
+      transparent 78%,
+      color-mix(in oklab, var(--shadow-color) 36%, transparent)
+    ),
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      transparent 0 1px,
+      color-mix(in oklab, var(--shadow-color) calc(10% * var(--lit-spun)), transparent) 1px 2px
+    ),
+    conic-gradient(
+      from -50deg at 50% 50%,
+      var(--_metal-0) 0deg,
+      var(--_metal-2) 30deg,
+      var(--_metal-0) 70deg,
+      var(--_metal-1) 115deg,
+      var(--_metal-0) 150deg,
+      var(--_metal-2) 210deg,
+      var(--_metal-0) 250deg,
+      var(--_metal-1) 295deg,
+      var(--_metal-0) 360deg
+    );
+}
+[data-key][data-key-style="ring"][data-cap-material="metal"] > [data-slot="key-content"] {
+  text-shadow: 0 1px 1px color-mix(in oklab, var(--shadow-color) 70%, transparent);
+}
+[data-key][data-key-style="ring"]:not([data-light]:not([data-light="edge"], [data-light="both"]))
+  > [data-slot="key-light"] {
+  display: block;
+  border: calc(1px + var(--_ring-lip)) solid transparent;
+  box-shadow:
+    inset 0 0 0 var(--lit-ring-width) var(--_lit-light),
+    inset 0 0 calc(4px * var(--key-light)) var(--lit-ring-width)
+      color-mix(in oklab, var(--_lit-light) calc(34% * var(--key-light)), transparent),
+    0 0 calc(var(--lit-bloom) * var(--key-light)) 0
+      color-mix(in oklab, var(--_lit-light) calc(56% * min(var(--key-light), 1.4)), transparent);
+}
+[data-key][data-key-style="ring"] > [data-slot="key-wall"] {
+  opacity: 0;
+  transform: scaleY(0);
+}
+[data-key][data-lamp] [data-slot="key-legends"] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+}
+[data-key][data-lamp] [data-slot="key-legend-light"] {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  pointer-events: none;
+  user-select: none;
+  color: oklch(from var(--_lit-tone) max(l, 0.8) c h);
+  text-shadow: 0 0 calc(6px * var(--lit-legend-glow))
+    color-mix(in oklab, var(--_lit-light) calc(70% * min(var(--key-light), 1)), transparent);
+}
+[data-key][data-lamp] [data-slot="key-legend-light"] > * {
+  opacity: 0;
+}
+[data-key][data-lamp]:is([data-light="legend"], [data-light="both"], [data-light="bar"])
+  [data-slot="key-legends"] {
+  color: color-mix(in oklab, var(--_lit-light) calc(var(--lit-idle) * 100% + 24%), var(--lit-ink));
+}
+[data-key][data-lamp] :is([data-slot="key-legends"], [data-slot="key-legend-light"])[data-legend2] {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  column-gap: 2px;
+  line-height: 1.1;
+}
+[data-key][data-lamp] [data-slot="key-legends"][data-legend2] {
+  font-size: 0.75em;
+  color: color-mix(in oklab, var(--lit-ink) 68%, transparent);
+}
+[data-key][data-lamp] [data-legend2] > [data-slot="key-legend"] {
+  grid-area: 1 / 1;
+  justify-self: start;
+}
+[data-key][data-lamp] [data-legend2] > [data-slot="key-legend-2"] {
+  grid-area: 2 / 2;
+  justify-self: end;
+}
+[data-key][data-lamp][data-light="bar"] > [data-slot="key-content"] {
+  margin-block: clamp(3px, calc((var(--control-height, 40px) - 32px) / 2), 4px) auto;
+  margin-inline: 0 auto;
+  top: 0;
+  line-height: clamp(1rem, calc(var(--control-height, 40px) - 20px), 1.25rem);
+}
+[data-key][data-lamp][data-light="bar"]:is([data-size="xs"], [data-size="sm"])
+  > [data-slot="key-content"] {
+  margin-top: clamp(0px, calc((var(--control-height-sm, 36px) - 32px) / 2), 2px);
+  line-height: 1rem;
+}
+[data-key][data-lamp][data-light="bar"] > [data-slot="key-face"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: clamp(3px, calc(100% - 27px), 7px);
+  width: var(--lit-bar-width);
+  height: var(--lit-bar-height);
+  translate: -50% 0;
+  border-radius: 999px;
+  background: var(--_lit-idle-color);
+}
+[data-key][data-lamp][data-light="bar"] > [data-slot="key-light"],
+[data-key][data-lamp][data-light="dot"] > [data-slot="key-light"] {
+  display: block;
+}
+[data-key][data-lamp][data-light="bar"] > [data-slot="key-light"]::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: clamp(4px, calc(100% - 26px), 8px);
+  width: var(--lit-bar-width);
+  height: var(--lit-bar-height);
+  translate: -50% 0;
+  border-radius: 999px;
+  background: var(--_lit-light);
+  box-shadow: 0 0 calc(6px * var(--key-light)) 0
+    color-mix(in oklab, var(--_lit-light) calc(70% * min(var(--key-light), 1)), transparent);
+}
+[data-key][data-lamp][data-light="dot"] > [data-slot="key-content"] {
+  opacity: 0;
+  font-size: 0;
+}
+[data-key][data-lamp][data-light="dot"] > [data-slot="key-face"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--lit-dot-size);
+  height: var(--lit-dot-size);
+  translate: -50% -50%;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle at 40% 35%,
+    color-mix(in oklab, var(--_lit-light) calc(var(--lit-idle) * 100% + 8%), var(--lit-body)),
+    color-mix(in oklab, var(--_lit-light) calc(var(--lit-idle) * 50%), var(--shadow-color)) 72%
+  );
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--shadow-color) 60%, transparent),
+    inset 0 1px 1px color-mix(in oklab, var(--highlight-color) 12%, transparent);
+}
+[data-key][data-lamp][data-light="dot"] > [data-slot="key-light"]::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--lit-dot-size);
+  height: var(--lit-dot-size);
+  translate: -50% -50%;
+  border-radius: 999px;
+  background: radial-gradient(circle at 40% 35%, var(--_lit-hot), var(--_lit-light) 62%);
+  box-shadow: 0 0 calc(var(--lit-bloom) * var(--key-light)) 1px
+    color-mix(in oklab, var(--_lit-light) calc(64% * min(var(--key-light), 1.4)), transparent);
+}
+[data-key][data-lamp] > [data-slot="key-light"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--lit-decay) var(--motion-ease-out);
+}
+[data-key][data-lamp]:is(:active, [data-down]) > [data-slot="key-light"]::after {
+  opacity: 1;
+  transition-duration: var(--lit-attack);
+}
+[data-key][data-key-style="edge"] > [data-slot="key-light"]::after {
+  box-shadow:
+    inset 0 0 0 calc(var(--lit-edge-width) * 0.5) var(--_lit-hot),
+    0 0 calc(var(--lit-bloom) * 0.8 * var(--key-light)) 1px
+      color-mix(in oklab, var(--_lit-light) 46%, transparent);
+}
+[data-key][data-key-style="ring"] > [data-slot="key-light"]::after {
+  box-shadow:
+    inset 0 0 0 calc(var(--lit-ring-width) * 0.5) var(--_lit-hot),
+    0 0 calc(var(--lit-bloom) * 0.8 * var(--key-light)) 1px
+      color-mix(in oklab, var(--_lit-light) 46%, transparent);
+}
+[data-key][data-lamp]:is([data-light="bar"], [data-light="dot"]) > [data-slot="key-light"]::after {
+  inset: auto;
+  left: 50%;
+  translate: -50% 0;
+  border-radius: 999px;
+}
+[data-key][data-lamp][data-light="bar"] > [data-slot="key-light"]::after {
+  bottom: clamp(4px, calc(100% - 26px), 8px);
+  width: var(--lit-bar-width);
+  height: var(--lit-bar-height);
+  background: var(--_lit-hot);
+  box-shadow: 0 0 calc(10px * var(--key-light)) 1px
+    color-mix(in oklab, var(--_lit-light) 60%, transparent);
+}
+[data-key][data-lamp][data-light="dot"] > [data-slot="key-light"]::after {
+  top: 50%;
+  width: var(--lit-dot-size);
+  height: var(--lit-dot-size);
+  translate: -50% -50%;
+  background: radial-gradient(circle at 40% 35%, var(--highlight-color), var(--_lit-hot) 70%);
+  box-shadow: 0 0 calc(var(--lit-bloom) * 1.4 * var(--key-light)) 2px
+    color-mix(in oklab, var(--_lit-light) 60%, transparent);
+}
+[data-key][data-lamp] [data-slot="key-legend-light"] {
+  transition: text-shadow var(--lit-decay) var(--motion-ease-out);
+}
+[data-key][data-lamp]:is(:active, [data-down]) [data-slot="key-legend-light"] {
+  text-shadow: 0 0 calc(9px * var(--lit-legend-glow))
+    color-mix(in oklab, var(--_lit-light) 90%, transparent);
+  transition-duration: var(--lit-attack);
+}
+[data-key][data-lamp][data-lens="matte"] {
+  --_lit-tone: oklch(from var(--lit-tone, var(--signal)) min(l, var(--lit-matte-l)) c h);
+  --_lit-light: var(--_lit-tone);
+  --_lit-hot: var(--_lit-tone);
+  --_lit-idle-color: color-mix(
+    in oklab,
+    var(--_lit-tone) calc(var(--lit-idle) * 100% + 10%),
+    var(--control-bottom)
+  );
+  --key-ink: var(--ink);
+  --key-ink-off: color-mix(in oklab, var(--ink) 82%, transparent);
+  --key-ink-hover: var(--ink);
+  --key-hover-lip-color: transparent;
+  --key-depth: 0px;
+  --_key-bg: var(--control-bottom);
+  --_key-image: none;
+  --_key-border: transparent;
+  --_key-shadow: inset 0 0 0 var(--lit-line-width) var(--_lit-pipe-idle);
+}
+[data-key][data-lamp][data-lens="matte"][data-light]:not([data-light="edge"], [data-light="both"]) {
+  --_lit-pipe-idle: color-mix(in oklab, var(--ink) 14%, transparent);
+}
+[data-key][data-lamp][data-lens="matte"] > [data-slot="key-wall"] {
+  opacity: 0;
+  transform: scaleY(0);
+}
+[data-key][data-lamp][data-lens="matte"]:not(
+    [data-light]:not([data-light="edge"], [data-light="both"])
+  )
+  > [data-slot="key-light"] {
+  border: 1px solid transparent;
+  box-shadow: inset 0 0 0 var(--lit-line-width) var(--_lit-tone);
+}
+[data-key][data-lamp][data-lens="matte"] [data-slot="key-legend-light"] {
+  color: color-mix(in oklab, var(--_lit-tone) 55%, var(--ink));
+  text-shadow: none;
+}
+[data-key][data-lamp][data-lens="matte"]:is(
+    [data-light="legend"],
+    [data-light="both"],
+    [data-light="bar"]
+  )
+  [data-slot="key-legends"] {
+  color: var(--key-ink-off);
+}
+[data-key][data-lamp][data-lens="matte"] > [data-slot="key-light"]::before {
+  background: var(--_lit-tone);
+  box-shadow: none;
+}
+[data-key][data-lamp][data-lens="matte"][data-light="dot"] > [data-slot="key-face"]::after {
+  background: none;
+  box-shadow: inset 0 0 0 var(--lit-line-width) var(--_lit-idle-color);
+}
+[data-key][data-lamp][data-lens="matte"] > [data-slot="key-content"] {
+  text-shadow: none;
+}
+[data-key][data-lamp][data-lens="matte"] > [data-slot="key-light"]::after {
+  box-shadow: inset 0 0 0 calc(var(--lit-line-width) + 1px) var(--_lit-tone);
+}
+[data-key][data-lamp][data-lens="matte"]:is([data-light="bar"], [data-light="dot"])
+  > [data-slot="key-light"]::after {
+  background: var(--_lit-tone);
+  box-shadow: none;
+}
+[data-key][data-lamp][data-lens="matte"]:is(:active, [data-down]) [data-slot="key-legend-light"] {
+  text-shadow: none;
+}
+[data-key][data-lamp] {
+  border-color: transparent;
+  box-shadow: none;
+}
+[data-key][data-lamp]:not([data-glow])::before {
+  display: none;
+}
+[data-key][data-lamp][data-light="bar"] {
+  padding-block: 0;
+}
+[data-key][data-lamp][data-light="bar"][data-size="default"] {
+  min-height: max(var(--control-height), calc(1.25rem + 18px));
+}
+[data-key][data-lamp][data-light="bar"][data-size="lg"] {
+  min-height: max(var(--control-height-lg), calc(1.5rem + 18px));
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-key][data-lamp] > [data-slot="key-light"]::after,
+  [data-key][data-lamp] [data-slot="key-legend-light"] {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  [data-key][data-lamp] > [data-slot="key-light"] {
+    box-shadow: none;
+    outline: 2px solid CanvasText;
+    outline-offset: -4px;
+  }
+}
+/* It goes down with the finger and comes back on a spring. The wall stays: the face covers it. */
+[data-key] > :is([data-slot="key-face"], [data-slot="key-content"], [data-slot="key-light"]) {
+  transition:
+    translate var(--key-back),
+    scale var(--key-back),
+    opacity calc(var(--motion-duration) * 1.1) cubic-bezier(0.16, 1, 0.3, 1),
+    background-color var(--motion-duration),
+    border-color var(--motion-duration),
+    box-shadow var(--motion-duration);
+}
+[data-key][data-key-style="flat"] {
+  --key-darkness: 0.08;
+}
+[data-key][data-key-style="backlit"] {
+  --key-darkness: 0.04;
+}
+[data-key][data-key-style="touch"] {
+  --key-darkness: 0;
+}
+[data-key][data-key-style="membrane"] {
+  --key-darkness: 0.1;
+}
+[data-key][data-key-style="edge"] {
+  --key-darkness: 0.08;
+}
+[data-key][data-key-style="ring"] {
+  --key-darkness: 0.12;
+}
+[data-key]:is(:active, [data-down]):not(:disabled, [aria-disabled="true"])
+  > :is([data-slot="key-face"], [data-slot="key-content"], [data-slot="key-light"]) {
+  translate: 0 max(0px, var(--key-depth) - 1px);
+  transition:
+    translate var(--key-in),
+    scale var(--key-in),
+    opacity var(--key-in),
+    background-color var(--key-in);
+}
+[data-key][data-key-style="edge"]:is(:active, [data-down]):not(:disabled, [aria-disabled="true"])
+  > :is([data-slot="key-face"], [data-slot="key-content"], [data-slot="key-light"]) {
+  scale: 0.98;
+}
+[data-key]:is(:active, [data-down]):not(:disabled, [aria-disabled="true"])
+  [data-slot="key-darken"] {
+  opacity: min(0.4, var(--key-darkness) * var(--key-press-darken));
+  transition-duration: var(--motion-press-duration);
+}
+[data-key]:is(:hover, :focus-visible):not(:disabled, [aria-disabled="true"])
+  [data-slot="key-hover-lip"] {
+  opacity: 1;
+}
+@media (hover: hover) {
+  :is([data-key], [data-cap]):not(:disabled, [aria-disabled="true"], [data-variant="link"]):hover {
+    filter: brightness(1.06);
+  }
+}
+
+/* The light: full while it is held, a step below while it stays on, a hint under the pointer. */
+[data-key]:is([data-pressed], [data-lit]) > [data-slot="key-light"] {
+  opacity: 1;
+}
+[data-key][data-lamp] {
+  --_lit-level: 0;
+}
+[data-key][data-lamp]:is(:hover, :focus-visible):not(:disabled, [aria-disabled="true"]) {
+  --_lit-level: 0.22;
+}
+[data-key][data-lamp]:is([data-pressed], [data-lit]) {
+  --_lit-level: var(--lit-hold);
+}
+[data-key]:is(:active, [data-down]):not(:disabled, [aria-disabled="true"])
+  > [data-slot="key-light"] {
+  opacity: 1;
+}
+[data-key][data-lamp]:not(:active, [data-down]) > [data-slot="key-light"] {
+  opacity: var(--_lit-level);
+  transition-duration:
+    calc(var(--motion-duration) * 1.4), calc(var(--motion-duration) * 1.4), var(--lit-decay);
+}
+[data-key][data-lamp]:is(:active, [data-down]) {
+  --motion-press-duration: var(--lit-attack);
+  --_lit-level: 1;
+}
+[data-key][data-lamp] [data-slot="key-legend-light"]:not([data-legend2]) > * {
+  opacity: var(--_lit-level);
+  transition: opacity var(--lit-decay) cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-key][data-lamp] [data-slot="key-legend-light"][data-legend2] > * {
+  transition: opacity 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-key][data-lamp]:not([data-pressed], [data-lit])
+  [data-slot="key-legend-light"][data-legend2]
+  > [data-slot="key-legend"],
+[data-key][data-lamp]:is([data-pressed], [data-lit])
+  [data-slot="key-legend-light"][data-legend2]
+  > [data-slot="key-legend-2"] {
+  opacity: 1;
+}
+
+/* ── The button of a real device ── */
+[data-cap] {
+  --key-radius: var(--radius-control);
+  --key-depth: 3px;
+  --key-led-size: 6px;
+  --key-led-inset: 4px;
+  --_plinth: var(--key-depth);
+  --_plinth-down: min(1px, var(--key-depth));
+  --_face: var(--control-bottom);
+  --_image: linear-gradient(var(--control-top), var(--control-bottom));
+  --_edge: var(--hardware-edge);
+  --_wall: color-mix(in oklab, var(--shadow-color) 42%, var(--control-bottom));
+  --_lip: var(--edge-highlight);
+  --_drop: var(--control-shadow);
+  --_sunk: var(--control-shadow-press);
+  --_size: 40px;
+  --_pad: 8px 12px;
+  min-width: var(--_size);
+  min-height: var(--_size);
+  padding: var(--_pad);
+  border: 1px solid var(--_edge);
+  background: var(--_face) var(--_image);
+  box-shadow:
+    var(--_lip),
+    0 var(--_plinth) 0 var(--_wall),
+    var(--_drop);
+  font-weight: 500;
+  transition:
+    translate var(--key-back),
+    scale var(--key-back),
+    background-color var(--motion-fast),
+    box-shadow var(--motion-fast),
+    filter var(--motion-fast);
+}
+[data-cap]:is([data-size="xs"], [data-size="icon-xs"]) {
+  --_size: 32px;
+  --_pad: 4px 8px;
+  --key-radius: calc(var(--radius-control) * 0.75);
+}
+[data-cap]:is([data-size="sm"], [data-size="icon-sm"]) {
+  --_size: 36px;
+  --_pad: 4px 8px;
+  --key-radius: calc(var(--radius-control) * 0.75);
+}
+[data-cap]:is([data-size="lg"], [data-size="icon-lg"]) {
+  --_size: 44px;
+  --_pad: 8px 16px;
+}
+[data-cap][data-size="lg"] {
+  font-size: 0.875rem;
+}
+[data-cap]:not([data-cap="tact"]) {
+  --_size: 48px;
+  --_pad: 8px 16px;
+}
+[data-cap="arcade"][data-size="xs"],
+[data-cap]:not([data-cap="tact"])[data-size="sm"] {
+  --_pad: 4px 12px;
+}
+[data-cap]:not([data-cap="tact"])[data-size="lg"] {
+  --_pad: 8px 20px;
+}
+[data-cap]:not([data-cap="tact"]):is([data-size="xs"], [data-size="icon-xs"]) {
+  --_size: 32px;
+}
+[data-cap]:not([data-cap="tact"]):is([data-size="sm"], [data-size="icon-sm"]) {
+  --_size: 40px;
+}
+[data-cap]:not([data-cap="tact"]):is([data-size="lg"], [data-size="icon-lg"]) {
+  --_size: 56px;
+}
+[data-cap][data-size^="icon"] {
+  width: var(--_size);
+  height: var(--_size);
+  padding: 0;
+}
+[data-cap="arcade"][data-size] {
+  --key-radius: 999px;
+}
+[data-cap][data-size][data-radius="sm"] {
+  --key-radius: calc(var(--radius-control) * 0.5);
+}
+[data-cap][data-size][data-radius="md"] {
+  --key-radius: calc(var(--radius-control) * 0.75);
+}
+[data-cap][data-size][data-radius="lg"] {
+  --key-radius: var(--radius-control);
+}
+[data-cap][data-size][data-radius="full"] {
+  --key-radius: 999px;
+}
+[data-cap][data-travel="none"] {
+  --key-depth: 0px;
+}
+[data-cap][data-travel="deep"] {
+  --key-depth: 5px;
+}
+[data-cap][data-label-weight="normal"] {
+  font-weight: 400;
+}
+[data-cap][data-label-weight="semibold"] {
+  font-weight: 600;
+}
+
+/* Its colors. */
+[data-cap][data-variant="default"]:not([data-slot="toggle"]) {
+  --_face: var(--accent);
+  --_image: linear-gradient(
+    color-mix(in oklab, var(--accent), var(--highlight-color) 20%),
+    var(--accent)
+  );
+  --_wall: color-mix(in oklab, var(--accent), var(--shadow-color) 52%);
+  --_lip: inset 0 1px 0 #ffffff4d;
+  --_drop: 0 6px 14px -4px var(--primary-drop);
+  --_sunk: inset 0 1px 3px #00000059;
+  color: var(--on-accent);
+}
+[data-cap][data-variant="destructive"] {
+  --_face: var(--destructive);
+  --_image: linear-gradient(
+    color-mix(in oklab, var(--destructive), var(--highlight-color) 16%),
+    var(--destructive)
+  );
+  --_wall: color-mix(in oklab, var(--destructive), var(--shadow-color) 52%);
+  --_lip: inset 0 1px 0 #ffffff3d;
+  --_drop: 0 6px 12px -4px var(--destructive-drop);
+  --_sunk: inset 0 1px 3px #00000059;
+  color: var(--panel);
+}
+[data-cap]:is([data-variant="outline"], [data-variant="ghost"], [data-variant="link"]) {
+  --_image: none;
+  --_face: transparent;
+}
+[data-cap="tact"]:is([data-variant="outline"], [data-variant="ghost"], [data-variant="link"]),
+[data-cap="arcade"]:is([data-variant="outline"], [data-variant="ghost"], [data-variant="link"]) {
+  --_face: var(--control-bottom);
+}
+[data-cap]:is([data-variant="ghost"], [data-variant="link"]) {
+  --_edge: transparent;
+}
+[data-cap][data-skin="hardware"] {
+  --_image: linear-gradient(
+    color-mix(in oklab, var(--control-top) 76%, var(--well-solid)),
+    color-mix(in oklab, var(--control-bottom) 60%, var(--well-solid))
+  );
+  --_wall: color-mix(in oklab, var(--shadow-color) 58%, var(--control-bottom));
+  --_lip: inset 0 1px 0 #ffffff2e;
+  --_drop: 0 6px 12px -3px #0000008c;
+  --_sunk: inset 0 2px 4px #00000080;
+}
+[data-cap][data-skin="hardware"][data-variant="default"]:not([data-slot="toggle"]) {
+  --_image: linear-gradient(
+    color-mix(in oklab, var(--accent) 90%, var(--highlight-color) 14%),
+    color-mix(in oklab, var(--accent), var(--shadow-color) 26%)
+  );
+  --_wall: color-mix(in oklab, var(--accent), var(--shadow-color) 65%);
+  --_lip: inset 0 1px 0 #ffffff47;
+}
+[data-cap][data-skin="hardware"][data-variant="destructive"] {
+  --_image: linear-gradient(
+    color-mix(in oklab, var(--destructive) 88%, var(--highlight-color) 12%),
+    color-mix(in oklab, var(--destructive), var(--shadow-color) 28%)
+  );
+  --_wall: color-mix(in oklab, var(--destructive), var(--shadow-color) 65%);
+  --_lip: inset 0 1px 0 #ffffff3d;
+}
+[data-cap]:is([data-skin="flat"], [data-skin="minimal"]) {
+  --_image: none;
+  --_lip: inset 0 0 0 0 transparent;
+  --_drop: 0 0 0 0 transparent;
+  --_sunk: inset 0 0 0 0 transparent;
+  --_plinth: 0px;
+  --_plinth-down: 0px;
+  --_edge: color-mix(in oklab, var(--ink) 34%, transparent);
+}
+[data-cap]:is([data-skin="neon"], [data-skin="minimal"]) {
+  border-width: 0;
+}
+[data-cap][data-skin="minimal"] {
+  --_lip: inset 0 0 0 1px var(--_edge);
+}
+[data-cap][data-skin="minimal"]:is([data-variant="default"], [data-variant="destructive"]):not(
+    [data-slot="toggle"]
+  ) {
+  --_edge: var(--accent);
+}
+[data-cap][data-skin="minimal"][data-variant="destructive"]:not([data-slot="toggle"]) {
+  --_edge: var(--destructive);
+}
+[data-cap][data-skin="neon"] {
+  --_tube: var(--signal);
+  --_image: none;
+  --_edge: var(--_tube);
+  --_lip: inset 0 0 0 1px var(--_tube), 0 0 10px color-mix(in oklab, var(--_tube) 40%, transparent);
+  --_drop: inset 0 0 6px color-mix(in oklab, var(--_tube) 40%, transparent);
+  --_sunk:
+    inset 0 0 0 1px var(--_tube), 0 0 16px color-mix(in oklab, var(--_tube) 40%, transparent),
+    inset 0 0 10px color-mix(in oklab, var(--_tube) 40%, transparent);
+  --_plinth: 0px;
+  --_plinth-down: 0px;
+}
+[data-cap]:is([data-skin="neon"], [data-skin="minimal"]):is(
+    [data-cap="rubber"],
+    [data-cap="keycap"]
+  )[data-variant] {
+  --_image: none;
+  --_face: transparent;
+  color: var(--ink);
+}
+[data-cap][data-skin="neon"]:is([data-cap="rubber"], [data-cap="keycap"])[data-variant] {
+  --_face: color-mix(in oklab, var(--well-solid) 65%, transparent);
+}
+[data-cap][data-skin="minimal"][data-variant="destructive"]:is(
+    [data-cap="rubber"],
+    [data-cap="keycap"]
+  )[data-size] {
+  color: var(--destructive);
+}
+[data-cap="rubber"][data-skin="neon"][data-variant] {
+  --_image: linear-gradient(#ffffff0d, transparent 40%, #00000024);
+}
+[data-cap][data-skin="neon"][data-variant="destructive"] {
+  --_tube: var(--destructive);
+}
+
+[data-cap="arcade"][data-skin][data-variant="destructive"] {
+  --_image: linear-gradient(
+    color-mix(in oklab, var(--destructive), var(--shadow-color) 10%),
+    color-mix(in oklab, var(--destructive), var(--shadow-color) 22%)
+  );
+}
+
+/* Down. */
+[data-cap]:is(:active, [data-down]):not(:disabled, [aria-disabled="true"]) {
+  translate: 0 max(0px, var(--key-depth) - 1px);
+  box-shadow:
+    var(--_sunk),
+    0 var(--_plinth-down) 0 var(--_wall);
+  transition:
+    translate var(--key-in),
+    scale var(--key-in),
+    box-shadow var(--key-in);
+}
+[data-cap]:where(:not([data-cap="keycap"]))[data-pressed] {
+  translate: 0 calc(var(--key-depth) * var(--key-latch));
+  background: var(--key-tint);
+  box-shadow:
+    var(--_sunk),
+    0 var(--_plinth-down) 0 var(--_wall),
+    inset 0 0 0 1px var(--_edge);
+}
+[data-cap]:is([data-skin="flat"], [data-skin="minimal"]):is(:active, [data-down]):not(
+    :disabled,
+    [aria-disabled="true"]
+  ) {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+[data-cap="arcade"] {
+  overflow: hidden;
+  outline-offset: 3px;
+  box-shadow:
+    var(--_lip),
+    0 var(--_plinth) 0 var(--_wall),
+    var(--_drop),
+    0 0 0 1px var(--well);
+}
+[data-cap="arcade"]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 52% 26% at 50% 14%, #ffffff57, transparent);
+  pointer-events: none;
+}
+[data-cap="arcade"]:is([data-skin="flat"], [data-skin="minimal"])::before {
+  content: none;
+}
+[data-cap="arcade"]:is(:active, [data-down]):not(:disabled, [aria-disabled="true"]) {
+  scale: 0.985;
+}
+
+/* Rubber gives a little instead of travelling. */
+[data-cap="rubber"] {
+  --_image: linear-gradient(#ffffff0d, transparent 40%, #00000024);
+  --_face: color-mix(in oklab, var(--control-bottom) 80%, var(--well-solid));
+  --_give: inset 0 1px 2px #ffffff12, inset 0 -2px 4px #00000052;
+  box-shadow: var(--_give), var(--_drop);
+}
+[data-cap="rubber"]:not([data-skin="neon"], [data-skin="flat"], [data-skin="minimal"]) {
+  --_drop: var(--control-shadow);
+}
+[data-cap="rubber"][data-skin][data-variant="default"]:not(
+    [data-slot="toggle"],
+    [data-skin="neon"],
+    [data-skin="flat"],
+    [data-skin="minimal"]
+  ) {
+  --_image: linear-gradient(#ffffff0d, transparent 40%, #00000024);
+  --_face: var(--key-rubber-face);
+  color: var(--key-rubber-ink);
+}
+[data-cap="rubber"][data-skin][data-variant="destructive"]:not(
+    [data-skin="neon"],
+    [data-skin="flat"],
+    [data-skin="minimal"]
+  ) {
+  --_image: linear-gradient(#ffffff0d, transparent 40%, #00000024);
+  --_face: color-mix(in oklab, var(--destructive) 82%, var(--well-solid));
+}
+[data-cap="rubber"]:is([data-skin="neon"], [data-skin="flat"], [data-skin="minimal"]) {
+  --_give: var(--_lip);
+}
+[data-cap="rubber"]:is(:active, [data-down]):not(:disabled, [aria-disabled="true"]),
+[data-cap="rubber"][data-pressed] {
+  scale: 0.97;
+  translate: 0 calc(var(--key-depth) * 0.5);
+}
+[data-cap="rubber"]:is(:active, [data-down]):not(
+    :disabled,
+    [aria-disabled="true"],
+    [data-skin="flat"],
+    [data-skin="minimal"]
+  ) {
+  box-shadow: var(--control-shadow-press);
+}
+
+/* A cap on its housing: only the cap goes down. */
+[data-cap="keycap"] {
+  align-items: stretch;
+  padding: 4px 4px 8px;
+  background: var(--control-bottom)
+    linear-gradient(
+      color-mix(in oklab, var(--control-bottom) 82%, var(--shadow-color) 18%),
+      color-mix(in oklab, var(--shadow-color) 42%, var(--control-bottom))
+    );
+  box-shadow:
+    0 var(--_plinth) 0 color-mix(in oklab, var(--shadow-color) 55%, var(--control-bottom)),
+    var(--control-shadow);
+}
+[data-cap="keycap"]:is(:active, [data-down], [data-pressed]):not(
+    :disabled,
+    [aria-disabled="true"]
+  ) {
+  translate: none;
+  box-shadow:
+    0 var(--_plinth) 0 color-mix(in oklab, var(--shadow-color) 55%, var(--control-bottom)),
+    var(--control-shadow);
+}
+[data-cap="keycap"][data-size^="icon"] {
+  padding: 4px 4px 8px;
+}
+[data-cap="keycap"]:is([data-skin="flat"], [data-skin="minimal"]) {
+  background: var(--soft);
+  box-shadow: none;
+}
+[data-cap="keycap"][data-skin="minimal"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 34%, transparent);
+}
+[data-cap="keycap"][data-skin="neon"] {
+  background: color-mix(in oklab, var(--well-solid) 75%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--signal) 60%, transparent),
+    0 0 10px var(--signal-glow);
+}
+[data-cap="keycap"] > [data-slot="key-content"] {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 12px;
+  border-radius: calc(var(--key-radius) - 2px);
+  background: var(--_face) var(--_image);
+  box-shadow:
+    inset 0 1px 0 #ffffff2e,
+    inset 0 -1px 1px #00000052,
+    0 1px 2px #00000061;
+  transition:
+    translate var(--key-back),
+    background-color var(--motion-fast);
+}
+[data-cap="keycap"]:is([data-size^="icon"], [data-size="xs"]) > [data-slot="key-content"] {
+  padding: 4px 8px;
+}
+[data-cap="keycap"][data-skin="flat"] > [data-slot="key-content"] {
+  box-shadow: none;
+}
+[data-cap="keycap"]:is([data-skin="neon"], [data-skin="minimal"]) > [data-slot="key-content"] {
+  box-shadow: inset 0 0 0 1px var(--_edge);
+}
+[data-cap="keycap"][data-pressed] > [data-slot="key-content"] {
+  translate: 0 calc(var(--key-depth) * var(--key-latch));
+  background: var(--key-tint);
+}
+[data-cap="keycap"]:is(:active, [data-down]):not(:disabled, [aria-disabled="true"])
+  > [data-slot="key-content"] {
+  translate: 0 max(0px, var(--key-depth) - 1px);
+  transition: translate var(--key-in);
+}
+[data-cap]:not([data-cap="keycap"]) > [data-slot="key-content"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+}
+
+/* ── The light on a key ── */
+[data-slot="key-led"] {
+  flex: none;
+  width: var(--key-led-size, 6px);
+  height: var(--key-led-size, 6px);
+  border-radius: 99px;
+  background: color-mix(in oklab, var(--led-tone) 28%, #000);
+  box-shadow:
+    inset 0 1px 1px #ffffff2e,
+    0 0 0 1px #00000073;
+  transition:
+    background-color var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+[data-slot="key-led"]:not([data-state="off"]) {
+  background: radial-gradient(
+    circle at 40% 35%,
+    color-mix(in oklab, var(--led-tone) 55%, #fff),
+    var(--led-tone) 65%
+  );
+  box-shadow:
+    0 0 0 1px #00000073,
+    0 0 8px 1px color-mix(in oklab, var(--led-tone) 55%, transparent);
+}
+[data-slot="key-led"][data-position="top"] {
+  width: 16px;
+  height: 6px;
+}
+:is([data-slot="key-content"], [data-slot="button-labels"]):has(
+  > [data-slot="key-led"][data-position="top"]
+) {
+  flex-direction: column;
+  gap: 2px;
+  padding-block: 0;
+}
+[data-slot="key-led"][data-state="blink"] {
+  animation: tk-led-blink var(--led-time) steps(1) infinite;
+}
+[data-slot="key-led"][data-state="pulse"] {
+  animation: tk-led-pulse var(--led-time) ease-in-out infinite;
+}
+@keyframes tk-led-blink {
+  50% {
+    background: color-mix(in oklab, var(--led-tone) 28%, #000);
+    box-shadow: 0 0 0 1px #00000073;
+  }
+}
+@keyframes tk-led-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+[data-slot="key-led-wash"] {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    ellipse 90% 80% at 50% 50%,
+    color-mix(in oklab, var(--led-tone) 16%, transparent),
+    color-mix(in oklab, var(--led-tone) 9%, transparent) 55%,
+    transparent
+  );
+  box-shadow: inset 0 0 8px color-mix(in oklab, var(--led-tone) 30%, transparent);
+  pointer-events: none;
+}
+
+/* ── What it answers besides going down ── */
+[data-feedback]:not([data-slot="key-feedback"]) {
+  position: relative;
+  isolation: isolate;
+}
+[data-slot="key-feedback"] {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+[data-slot="key-feedback"] > span {
+  position: absolute;
+  opacity: 0;
+}
+[data-slot="key-feedback"][data-feedback="ripple"] > span {
+  border-radius: 50%;
+  background: color-mix(in oklab, currentColor 30%, transparent);
+}
+[data-slot="key-feedback"][data-feedback="sheen"] > span {
+  inset-block: 0;
+  left: 0;
+  width: 60%;
+  background: linear-gradient(105deg, transparent 20%, #ffffff4d 50%, transparent 80%);
+}
+[data-slot="key-feedback"][data-feedback="glow"] {
+  overflow: visible;
+}
+[data-slot="key-feedback"][data-feedback="glow"] > span {
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 1.5px var(--button-glow, var(--signal)),
+    0 0 18px 2px var(--button-glow, var(--signal));
+}
+[data-variant="destructive"] {
+  --button-glow: var(--destructive);
+}
+
+@media (forced-colors: active) {
+  [data-key] > [data-slot="key-face"] {
+    border-color: ButtonText;
+  }
+  [data-key]:is(:active, [data-down]) > [data-slot="key-face"] {
+    border-width: 3px;
+  }
+  [data-slot="key-led"] {
+    border: 1px solid ButtonText;
+  }
+  [data-slot="key-led"]:not([data-state="off"]) {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  [data-cap][data-pressed],
+  [data-cap][data-pressed] > [data-slot="key-content"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is([data-key], [data-cap]),
+  :is([data-key], [data-cap]) > * {
+    translate: none !important;
+    scale: none !important;
+  }
+}
