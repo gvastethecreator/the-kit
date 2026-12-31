@@ -1,4 +1,4 @@
-[data-slot="toggle"] {
+[data-slot="toggle"]:where(:not([data-machined])) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -19,26 +19,32 @@
     box-shadow var(--motion-press-duration),
     transform var(--motion-press-duration);
 }
-[data-slot="toggle"]:is([aria-pressed="true"], [aria-checked="true"], [data-pressed]) {
+[data-slot="toggle"]:where(:not([data-machined])):is(
+    [aria-pressed="true"],
+    [aria-checked="true"],
+    [data-pressed]
+  ) {
   background: var(--accent);
   box-shadow: var(--key-shadow);
   color: var(--on-accent);
 }
-[data-slot="toggle"]:active:not(:disabled) {
+[data-slot="toggle"]:where(:not([data-machined])):active:not(:disabled) {
   box-shadow: var(--raised-down);
   transform: translateY(1px);
 }
-[data-slot="toggle"]:is([aria-pressed="true"], [aria-checked="true"], [data-pressed]):active:not(
-    :disabled
-  ) {
+[data-slot="toggle"]:where(:not([data-machined])):is(
+    [aria-pressed="true"],
+    [aria-checked="true"],
+    [data-pressed]
+  ):active:not(:disabled) {
   box-shadow: var(--key-down);
 }
-[data-slot="toggle"]:disabled {
+[data-slot="toggle"]:where(:not([data-machined])):disabled {
   opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 @media (hover: hover) {
-  [data-slot="toggle"]:not(
+  [data-slot="toggle"]:where(:not([data-machined])):not(
       [aria-pressed="true"],
       [aria-checked="true"],
       [data-pressed],
@@ -48,15 +54,159 @@
   }
 }
 @media (forced-colors: active) {
-  [data-slot="toggle"]:is([aria-pressed="true"], [aria-checked="true"], [data-pressed]) {
+  [data-slot="toggle"]:where(:not([data-machined])):is(
+      [aria-pressed="true"],
+      [aria-checked="true"],
+      [data-pressed]
+    ) {
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
   }
 }
 @media (pointer: coarse) {
-  [data-slot="toggle"] {
+  [data-slot="toggle"]:where(:not([data-machined])) {
     min-width: 44px;
     min-height: 44px;
   }
+}
+
+/* What it can also be. */
+[data-slot="toggle"]:where(:not([data-machined]))[data-size="sm"] {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 0.875em;
+}
+[data-slot="toggle"]:where(:not([data-machined]))[data-size="lg"] {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 8px 18px;
+}
+[data-slot="toggle"]:where(:not([data-machined]))[data-shape] {
+  aspect-ratio: 1;
+  padding: 0;
+}
+[data-slot="toggle"]:where(:not([data-machined]))[data-shape="circle"] {
+  border-radius: 99px;
+}
+[data-slot="toggle"]:where(:not([data-machined], [data-pressed]))[data-variant="outline"] {
+  background: var(--hover-tint);
+  box-shadow: none;
+}
+[data-slot="toggle"]:where(:not([data-machined], [data-pressed]))[data-variant="ghost"] {
+  background: transparent;
+  box-shadow: none;
+}
+[data-slot="toggle"]:where(:not([data-machined]))[data-pressed]:is(
+    [data-indicator="led"],
+    [data-indicator="bar"]
+  ) {
+  background: var(--raised);
+  box-shadow: var(--raised-shadow);
+  color: var(--ink);
+}
+[data-slot="toggle"]:where(:not([data-machined])):is([data-indicator]) {
+  position: relative;
+}
+[data-slot="toggle"][data-layout="cards"] {
+  flex-direction: column;
+  height: auto;
+  padding: 12px;
+}
+[data-slot="toggle-led"] {
+  position: absolute;
+  top: var(--key-led-inset, 5px);
+  width: var(--key-led-size, 6px);
+  height: var(--key-led-size, 6px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #ffffffd9, transparent 60%) var(--signal);
+  box-shadow:
+    0 0 2px var(--signal),
+    0 0 10px 1px color-mix(in oklab, var(--signal) 45%, transparent);
+  opacity: 0;
+  transition: opacity var(--motion-duration);
+  inset-inline-end: var(--key-led-inset, 5px);
+  pointer-events: none;
+}
+[data-slot="toggle"]:not([data-machined])[data-indicator="both"] > [data-slot="toggle-led"] {
+  background: currentColor;
+  box-shadow: none;
+}
+[data-pressed] > [data-slot="toggle-led"] {
+  opacity: 1;
+}
+[data-slot="toggle"] > [data-slot="key-bar"] {
+  position: absolute;
+  bottom: 3px;
+  left: 25%;
+  width: 50%;
+  height: var(--key-bar-size, 2px);
+  border-radius: 99px;
+  background: var(--signal);
+  opacity: 0;
+  transform: scaleX(0.2);
+  transition:
+    opacity var(--motion-duration),
+    transform var(--motion-duration) var(--motion-ease);
+  pointer-events: none;
+}
+[data-slot="toggle"][data-pressed] > [data-slot="key-bar"] {
+  opacity: 1;
+  transform: none;
+}
+/* The sizes of a toggle and the room of its lamp, as a key. */
+[data-slot="toggle"][data-machined][data-size="sm"] {
+  min-width: 36px;
+  height: 36px;
+  padding-inline: 8px;
+}
+[data-slot="toggle"][data-machined][data-size="default"] {
+  min-width: 40px;
+  height: 40px;
+  padding-inline: 12px;
+}
+[data-slot="toggle"][data-machined][data-size="lg"] {
+  min-width: 44px;
+  height: 44px;
+  padding-inline: 16px;
+  font-size: 0.875rem;
+}
+[data-slot="toggle"][data-machined][data-shape] {
+  aspect-ratio: 1;
+  padding-inline: 0;
+}
+[data-slot="toggle"][data-machined][data-layout="cards"] {
+  height: auto;
+  min-height: 44px;
+  padding: 12px;
+}
+[data-slot="toggle"][data-machined][data-layout="cards"] > [data-slot="key-content"] {
+  flex-direction: column;
+}
+
+/* A key with a light of its own does not need another one. */
+[data-key]:is([data-key-style="backlit"], [data-key-style="latch"], [data-key-style="touch"])
+  > [data-slot="toggle-led"],
+[data-key][data-lamp] > :is([data-slot="toggle-led"], [data-slot="key-bar"]) {
+  display: none;
+}
+/* At rest its words wait. The ink that a lit key brings comes first. */
+[data-slot="toggle"][data-key][data-variant]:not([data-pressed]) {
+  color: var(--key-ink-off, color-mix(in oklab, var(--ink) 74%, transparent));
+}
+@media (hover: hover) {
+  [data-slot="toggle"][data-key][data-variant]:not([data-pressed], :disabled):hover {
+    color: var(--key-ink-hover, var(--ink));
+  }
+}
+/* The marks of the machine stay on the lit face. */
+[data-slot="toggle"][data-key][data-surface="machined"][data-variant][data-pressed]:not(
+    [data-indicator="led"]
+  ):not([data-indicator="bar"]) {
+  --key-face-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--highlight-color) 10%, transparent) 0 1px,
+    color-mix(in oklab, var(--shadow-color) 8%, transparent) 1px 3px
+  );
 }
