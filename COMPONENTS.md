@@ -101,11 +101,12 @@ Replace button in the install URL with a name from the first column. Import from
 - Toggle: `indicator` says that it is on with the `fill`, a `led`, `both` or a `bar`.
 - ButtonGroup, ToggleGroup: what they get reaches every item. `attached={false}` sets the items apart. `required` keeps one toggle on.
 - Switch: `appearance` makes it a `lever`, a `rocker`, a `slide` or a `key`. `indicator` and `led` add a light.
+- Card: `skin` also takes `editorial`, `glass` and `console`, and `ContentSkinProvider` from `@/lib/content-skin` sets it for a zone. `material` is `glass` or `well`. `light` follows the mouse as a `spot`, a `rim` or a `halo`, in a `lightColor`, and `tilt` leans the card. `appearance="panel"` adds a bar with `panelTitle` and `panelActions` that folds it, and moves it with `draggable`.
 - Slider: `capStyle` picks a handle, and `material`, `capColor`, `highlight`, `capWidth` and `capLength` adjust it, in every skin. `marks`, `detents`, `quantize`, `origin`, `returnTo`, `modulation`, `pickup` and `wheel` work with every skin. `appearance="panel"` puts `label` and the value inside.
 
 ## Movement
 
-The pieces move with CSS. Button, ButtonGroup, Slider, Switch, Toggle, ToggleGroup and XYPad have an `animationEngine`: set it to `waapi`, `gsap`, `motion` or `animejs` to move them with the library that your app already uses. The curve and the time are the same. For a library, add `animation-engine-gsap`, `animation-engine-motion` or `animation-engine-animejs`, and give it once to the app:
+The pieces move with CSS. Button, ButtonGroup, Card, Slider, Switch, Toggle, ToggleGroup and XYPad have an `animationEngine`: set it to `waapi`, `gsap`, `motion` or `animejs` to move them with the library that your app already uses. The curve and the time are the same. For a library, add `animation-engine-gsap`, `animation-engine-motion` or `animation-engine-animejs`, and give it once to the app:
 
 ```tsx
 import { AnimationProvider } from "@/lib/animation/engine";

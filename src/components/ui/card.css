@@ -57,8 +57,373 @@
   align-items: center;
   gap: 10px;
 }
-@media (forced-colors: active) {
+/* A card with a material, a light or a tilt, in any look. */
+.tk-card {
+  --_tone: var(--card-light, var(--signal));
+  --_glass: color-mix(in oklab, var(--panel) 56%, transparent);
+  --_edge: 0px;
+}
+.tk-card[data-material="glass"] {
+  background: linear-gradient(var(--card-glass-tint, transparent) 0 0), var(--_glass);
+  -webkit-backdrop-filter: blur(var(--card-glass-blur, 24px)) saturate(1.5);
+  backdrop-filter: blur(var(--card-glass-blur, 24px)) saturate(1.5);
+}
+.tk-card[data-material="well"] {
+  background: var(--well);
+  box-shadow: var(--sunk-shadow);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .tk-card {
+    --_glass: var(--panel);
+  }
+}
+.tk-card[data-light] {
+  position: relative;
+  isolation: isolate;
+}
+.tk-card[data-light="spot"] {
+  --_tone: var(--card-light, var(--ink));
+}
+.tk-card[data-light-color="signal"] {
+  --_tone: var(--card-light, var(--signal));
+}
+.tk-card[data-light-color="primary"] {
+  --_tone: var(--card-light, var(--accent));
+}
+.tk-card[data-light-color="destructive"] {
+  --_tone: var(--card-light, var(--destructive));
+}
+.tk-card[data-light-color="neutral"] {
+  --_tone: var(--card-light, var(--ink));
+}
+[data-slot="card-light"] {
+  --_at: circle at var(--_x, 50%) var(--_y, 0px);
+  position: absolute;
+  inset: calc(-1 * var(--_edge));
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(var(--motion-duration) * 0.75) var(--motion-ease);
+}
+.tk-card[data-lit] > [data-slot="card-light"] {
+  opacity: 1;
+  transition-duration: calc(var(--motion-duration) * 0.9);
+}
+.tk-card[data-light="spot"] > [data-slot="card-light"] {
+  background: radial-gradient(
+    var(--card-light-size, 22rem) var(--_at),
+    color-mix(in oklab, var(--_tone) calc(var(--glow, 0.4) * 22%), transparent),
+    transparent 62%
+  );
+}
+.tk-card[data-light="rim"] > [data-slot="card-light"] {
+  padding: 1px;
+  background: radial-gradient(
+    var(--card-light-size, 14rem) var(--_at),
+    color-mix(in oklab, var(--_tone) calc(var(--glow, 0.4) * 250%), transparent),
+    transparent 70%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+/* The glow of a shape like the card, seen only near the hand. */
+.tk-card[data-light="halo"] > [data-slot="card-light"] {
+  --_reach: 2.5rem;
+  z-index: -1;
+  inset: calc(-1 * var(--_reach));
+  mask: radial-gradient(
+    var(--card-light-size, 18rem) circle at calc(var(--_x, 50%) + var(--_reach))
+      calc(var(--_y, 0px) + var(--_reach)),
+    #000,
+    transparent 75%
+  );
+}
+.tk-card[data-light="halo"] > [data-slot="card-light"] > span {
+  position: absolute;
+  inset: var(--_reach);
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--_tone) calc(var(--glow, 0.4) * 200%), transparent),
+    0 0 28px 4px color-mix(in oklab, var(--_tone) calc(var(--glow, 0.4) * 150%), transparent);
+}
+.tk-card[data-tilt] {
+  --_lean: 5deg;
+  --_far: 900px;
+  --_grow: 1;
+  transition: transform calc(var(--motion-duration) * 1.4)
+    linear(0, 0.28, 0.66, 0.91, 1.02, 1.045, 1.03, 1.01, 1);
+}
+.tk-card[data-tilt="strong"] {
+  --_lean: 11deg;
+  --_far: 720px;
+  --_grow: 1.02;
+}
+.tk-card[data-tilt][data-leaning] {
+  transform: perspective(var(--_far)) rotateX(calc(var(--_turn-x, 0) * var(--_lean)))
+    rotateY(calc(var(--_turn-y, 0) * var(--_lean))) scale(var(--_grow));
+  transition: transform calc(var(--motion-duration) * 0.6) var(--motion-ease);
+}
+
+/* The panel of tools. */
+.tk-card[data-appearance="panel"] {
+  gap: 0;
+  padding: 0;
+}
+[data-slot="card-panel-header"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding-inline: 8px;
+}
+[data-slot="card-panel-title"] {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding-inline-start: calc(var(--card-inset) - 8px);
+  font: 600 0.9375rem/1.4 var(--font-heading, "Funnel Display Variable", sans-serif);
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-slot="card-panel-grip"] + [data-slot="card-panel-title"] {
+  padding-inline-start: 0;
+}
+:is([data-slot="card-panel-grip"], [data-slot="card-panel-fold"]) {
+  display: grid;
+  position: relative;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--muted);
+}
+:is([data-slot="card-panel-grip"], [data-slot="card-panel-fold"]):active {
+  background: color-mix(in oklab, var(--ink) 12%, transparent);
+}
+@media (hover: hover) {
+  :is([data-slot="card-panel-grip"], [data-slot="card-panel-fold"]):hover:not(:active) {
+    background: var(--hover-tint);
+    color: var(--ink);
+  }
+}
+@media (pointer: coarse) {
+  :is([data-slot="card-panel-grip"], [data-slot="card-panel-fold"])::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+}
+[data-slot="card-panel-grip"] {
+  cursor: grab;
+  touch-action: none;
+}
+[data-slot="card-panel-grip"]:active {
+  cursor: grabbing;
+}
+[data-slot="card-panel-fold"] path {
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transition: transform var(--motion-duration) var(--motion-ease);
+  transform-origin: center;
+}
+[data-slot="card-panel-fold"][aria-expanded="true"] path + path {
+  transform: scaleY(0);
+}
+[data-slot="card-panel-body"] {
+  padding: 4px var(--card-inset) var(--card-inset);
+}
+
+/* The other looks. */
+.tk-card[data-skin] {
+  --card-inset: 12px;
+  --card-flow: 12px;
+  --_line: color-mix(in oklab, var(--line) 70%, transparent);
+  --_rule: color-mix(in oklab, var(--ink) 7%, transparent);
+  --_deep: var(--well);
+  --_light: inset 0 1px 0 #ffffffa6;
+  --_raised: var(--_light), 0 2px 5px -1px #00000021, 0 8px 20px -7px #00000029;
+  --_floating: var(--_light), 0 4px 10px -2px #00000026, 0 20px 40px -12px #0000003b;
+  --_sunk: inset 0 1px 3px #0000001a, 0 1px 0 #ffffff8c;
+  --_edge: 1px;
+  border: 1px solid var(--_line);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--_raised);
+}
+.dark .tk-card[data-skin] {
+  --_rule: color-mix(in oklab, var(--ink) 4%, transparent);
+  --_deep: oklch(from var(--well) calc(l - 0.162) c h);
+  --_light: inset 0 1px 0 #fff3;
+  --_raised:
+    var(--_light), 0 0 0 1px #00000047, 0 3px 8px -2px #0000007a, 0 12px 28px -8px #0000008c;
+  --_floating:
+    var(--_light), 0 0 0 1px #0000004d, 0 6px 14px -2px #00000094, 0 24px 48px -12px #000000ad;
+  --_sunk: inset 0 2px 5px #000000b8, inset 0 1px 1px #000000d1, 0 1px 0 #ffffff12;
+}
+.tk-card[data-skin].tk-compact {
+  --card-inset: 8px;
+  --card-flow: 8px;
+}
+.tk-card[data-skin].tk-comfortable {
+  --card-inset: 20px;
+  --card-flow: 12px;
+}
+.tk-card[data-skin].tk-raised {
+  --_line: color-mix(in oklab, var(--line) 80%, color-mix(in oklab, var(--ink) 30%, transparent));
+  background: var(--popup);
+  box-shadow: var(--_floating);
+}
+.tk-card[data-skin].tk-outline {
+  --_line: var(--line);
+  background: none;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 14%, transparent);
+}
+.tk-card[data-skin][data-material="glass"] {
+  background: linear-gradient(var(--card-glass-tint, transparent) 0 0), var(--_glass);
+}
+.tk-card[data-skin][data-material="well"] {
+  background: var(--_deep);
+  box-shadow: var(--_sunk);
+}
+.tk-card[data-skin] [data-slot="card-header"] {
+  gap: 8px;
+}
+.tk-card[data-skin] [data-slot="card-header"][data-surface="theme"] {
+  padding-block-end: var(--card-inset);
+  padding-inline: var(--card-inset);
+  border-block-end: 1px solid var(--_rule);
+}
+.tk-card[data-skin] [data-slot="card-title"] {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  letter-spacing: -0.025em;
+  text-box: trim-both cap alphabetic;
+}
+.tk-card[data-skin] [data-slot="card-description"] {
+  margin-block-start: 4px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-box: trim-both cap alphabetic;
+}
+/* One that can be pressed shows it. */
+@media (hover: hover) {
+  .tk-card[data-skin]:is(a, button, [tabindex]):hover {
+    border-color: color-mix(in oklab, var(--signal) 40%, transparent);
+  }
+}
+
+.tk-card[data-skin="editorial"] {
+  border: 0;
+  border-radius: 0;
+  --_edge: 0px;
+}
+.tk-card[data-skin="editorial"]:not([data-material]) {
+  background: none;
+  box-shadow: inset 0 var(--cs-rule-width, 1px) 0 color-mix(in oklab, var(--ink) 70%, transparent);
+}
+.tk-card[data-skin="editorial"] [data-slot="card-title"] {
+  letter-spacing: -0.01em;
+}
+.tk-card[data-skin="editorial"] [data-slot="card-description"] {
+  font-size: 0.8125rem;
+}
+@media (hover: hover) {
+  .tk-card[data-skin="editorial"]:is(a, button, [tabindex]):hover [data-slot="card-title"] {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+}
+
+.tk-card[data-skin="glass"] {
+  --_glass: color-mix(in oklab, var(--panel) var(--cs-glass-alpha, 64%), transparent);
+  --_line: color-mix(in oklab, var(--ink) 14%, transparent);
+}
+.tk-card[data-skin="glass"]:not([data-material]) {
+  background: var(--_glass);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--ink) var(--cs-glass-rim, 14%), transparent),
+    0 8px 24px -12px color-mix(in oklab, var(--paper) 60%, transparent);
+  -webkit-backdrop-filter: blur(var(--cs-glass-blur, 12px)) saturate(1.3);
+  backdrop-filter: blur(var(--cs-glass-blur, 12px)) saturate(1.3);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tk-card[data-skin="glass"] {
+    --_glass: var(--panel);
+  }
+}
+
+.tk-card[data-skin="console"] {
+  --card-inset: 16px;
+  border-radius: var(--radius-control);
+}
+/* Its header is sunk, from the edge of the card. */
+.tk-card[data-skin="console"]:not(.tk-ghost) [data-slot="card-header"][data-surface="theme"] {
+  margin-block-start: calc(-1 * var(--card-inset));
+  padding-block-start: var(--card-inset);
+  border: 0;
+  border-radius: calc(var(--radius-control) - 1px) calc(var(--radius-control) - 1px) 0 0;
+  background: var(--_deep) !important;
+  box-shadow: var(--_sunk);
+}
+
+.tk-card[data-skin].tk-ghost:not([data-material]) {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.tk-card[data-skin].tk-ghost [data-slot="card-header"][data-surface="theme"] {
+  border-color: transparent;
+}
+
+.tk-card[data-skin][data-appearance="panel"] {
+  --card-flow: 0px;
+  --_line: color-mix(in oklab, var(--ink) 12%, transparent);
+}
+.dark .tk-card[data-skin][data-appearance="panel"] {
+  --_line: #00000080;
+}
+.tk-card[data-skin="instrument"][data-appearance="panel"]:not(
+    .tk-raised,
+    .tk-outline,
+    .tk-ghost,
+    [data-material]
+  ) {
+  background: color-mix(in oklab, var(--paper), var(--panel) 55%);
+}
+.tk-card[data-skin] [data-slot="card-panel-header"] {
+  min-height: 40px;
+}
+.tk-card[data-skin] [data-slot="card-panel-title"] {
+  font-size: 0.875rem;
+}
+.tk-card[data-skin] :is([data-slot="card-panel-grip"], [data-slot="card-panel-fold"]) {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-control-sm);
+}
+.tk-card[data-skin] [data-slot="card-panel-body"] {
+  padding: var(--card-inset);
+  border-block-start: 1px solid var(--_rule);
+}
+.tk-card[data-skin="console"] [data-slot="card-panel-header"] {
+  border-radius: calc(var(--radius-control) - 1px) calc(var(--radius-control) - 1px) 0 0;
+  background: var(--_deep);
+  box-shadow: var(--_sunk);
+}
+@media (forced-colors: active) {
+  .tk-card,
+  .tk-card[data-skin] {
     border: 1px solid;
+  }
+  [data-slot="card-light"] {
+    display: none;
   }
 }
