@@ -87,3 +87,42 @@
     forced-color-adjust: none;
   }
 }
+
+/* With a skin, a size or a surface. */
+[data-slot="color-picker"][data-field-box] {
+  font-size: 0.875rem;
+}
+[data-slot="color-picker"][data-field-box][data-size="lg"] {
+  font-size: 1rem;
+}
+[data-slot="color-picker"][data-skin="instrument"]:has([data-slot="color-picker-text"]:focus) {
+  background: var(--_face);
+}
+[data-slot="color-picker"][data-skin="instrument"] [data-name="color-picker-swatch"] {
+  width: 38px;
+  min-height: 0;
+  padding: 5px;
+}
+[data-slot="color-picker"][data-skin="instrument"] [data-name="color-picker-swatch"]::before {
+  box-sizing: border-box;
+  min-height: 24px;
+  border: 2px solid var(--well-solid);
+  border-radius: 6px;
+  background-clip: padding-box;
+  box-shadow: var(--well-shadow);
+}
+[data-slot="color-picker"][data-skin="instrument"]
+  [data-name="color-picker-swatch"][aria-expanded="true"]::before {
+  box-shadow: 0 0 0 1.5px var(--signal);
+}
+[data-slot="color-picker"][data-compact][data-skin="instrument"] [data-name="color-picker-swatch"] {
+  width: 36px;
+  min-height: 36px;
+  padding: 2px;
+}
+[data-name="color-picker-popup"][data-slot][data-skin="instrument"] {
+  padding: 16px;
+  border: 1px solid color-mix(in oklab, var(--edge) 45%, transparent);
+  border-radius: 8px;
+  background: var(--panel);
+}

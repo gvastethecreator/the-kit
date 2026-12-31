@@ -1,9 +1,13 @@
 "use client";
+import "@/lib/material.css";
 import "./color-panel.css";
 import * as React from "react";
 import { Pipette } from "lucide-react";
 import { useGesture, type GestureProps } from "@/hooks/use-gesture";
 import { useHand } from "@/hooks/use-hand";
+import type { AnimationEngine } from "@/lib/animation/engine";
+import { useEngineTransitions } from "@/lib/animation/engine-transitions";
+import { useControlSkin, type ControlSkin } from "@/lib/control-skin";
 import {
   formatColor,
   hexToRgba,
@@ -38,7 +42,11 @@ export interface PanelProps {
 /** Colors go in and out as hex. */
 export type ColorPanelProps = PanelProps &
   GestureProps<string> &
-  Omit<React.ComponentProps<"div">, "defaultValue" | "onChange">;
+  Omit<React.ComponentProps<"div">, "defaultValue" | "onChange"> & {
+    /** `flat` is the look of the-kit. */
+    skin?: ControlSkin;
+    animationEngine?: AnimationEngine;
+  };
 type Gesture = ReturnType<typeof useGesture<string>>;
 interface EyeDropper {
   open(): Promise<{ sRGBHex: string }>;
@@ -321,11 +329,23 @@ export function ColorPanel({
   labels,
   className,
   children,
+  skin: ownSkin,
+  animationEngine,
+  ref,
   ...props
 }: ColorPanelProps) {
   const gesture = useGesture({ value, onValueChange, onValueCommit });
+  const skin = useControlSkin(ownSkin) === "instrument" ? "instrument" : undefined;
+  const { root } = useEngineTransitions(animationEngine, ref);
   return (
-    <div {...props} data-slot="color-panel" className={className}>
+    <div
+      {...props}
+      {...root}
+      data-machined={skin && ""}
+      data-skin={skin}
+      data-slot="color-panel"
+      className={className}
+    >
       <ColorControls gesture={gesture} field {...{ alpha, swatches, format, labels }} />
       {children}
     </div>

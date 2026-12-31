@@ -262,3 +262,47 @@
     height: 44px;
   }
 }
+
+/* Machined. */
+[data-skin="instrument"] [data-slot="color-picker-area"] {
+  border: 2px solid var(--well-solid);
+  border-radius: 8px;
+  background-origin: border-box;
+  box-shadow: var(--well-shadow);
+}
+[data-skin="instrument"] [data-slot="color-picker-rail"] {
+  --half: 5px;
+}
+[data-skin="instrument"] [data-slot="color-picker-rail"]::before {
+  box-sizing: border-box;
+  border: 2px solid var(--well-solid);
+  background-origin: border-box;
+  box-shadow: var(--well-shadow);
+}
+[data-skin="instrument"] [data-slot="color-picker-knob"] {
+  box-sizing: border-box;
+  width: 10px;
+  height: 18px;
+  border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent);
+  border-radius: 4px;
+  background: linear-gradient(var(--control-top), var(--control-bottom));
+  box-shadow: var(--control-shadow);
+}
+[data-skin="instrument"]
+  :is([data-slot="color-picker-eyedropper"], [data-slot="color-picker-field"]) {
+  border-radius: 8px;
+}
+[data-skin="instrument"] [data-slot="color-picker-eyedropper"] {
+  background: linear-gradient(var(--control-top), var(--control-bottom));
+  box-shadow: var(--control-shadow);
+}
+[data-skin="instrument"] [data-slot="color-picker-field"] {
+  border: 1px solid var(--edge);
+  background: var(--well-solid);
+  box-shadow: var(--well-shadow);
+}
+[data-skin="instrument"] [data-slot="color-picker-swatches"] button {
+  border: 2px solid var(--well-solid);
+  background-clip: padding-box;
+  box-shadow: var(--well-shadow);
+}

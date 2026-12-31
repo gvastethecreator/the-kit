@@ -1,0 +1,776 @@
+/* The whole editor of ColorPicker: any color, its channels and gradients. */
+[data-slot="color-editor-field"] {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ink);
+}
+[data-slot="color-editor-field"][data-layout="swatch"] {
+  justify-items: start;
+}
+[data-slot="color-editor-label"] {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+[data-slot="color-editor-label"][hidden] {
+  display: none;
+}
+[data-slot="color-editor-error"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--destructive);
+  font-size: 0.75rem;
+  text-wrap: pretty;
+}
+[data-slot="color-editor-error"] > svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+/* The page does not show them: one is for the form and the other one for a screen reader. */
+[data-slot="color-editor-native"],
+[data-slot="color-editor-status"] {
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+[data-name="color-editor-trigger"][data-field-box] {
+  gap: 10px;
+  padding: 4px 12px 4px 8px;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    box-shadow var(--motion-fast),
+    translate var(--motion-press-duration);
+}
+[data-name="color-editor-trigger"][data-field-box]:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 1px;
+}
+[data-name="color-editor-trigger"]:is([data-surface="raised"], [data-surface="ghost"]):active {
+  translate: 0 1px;
+}
+[data-name="color-editor-trigger"][data-size="sm"] {
+  gap: 8px;
+  padding-inline: 5px 10px;
+}
+[data-slot="color-editor-field"][data-layout="swatch"] [data-name="color-editor-trigger"] {
+  justify-content: center;
+  width: auto;
+  padding: 5px;
+}
+[data-slot="color-editor-field"][data-layout="swatch"] [data-slot="color-editor-chevron"] {
+  display: none;
+}
+[data-slot="color-editor-field"][data-layout="swatch"] [data-slot="color-editor-value"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+[data-slot="color-editor-swatch"] {
+  --_side: 30px;
+  flex: none;
+  width: var(--_side);
+  height: var(--_side);
+}
+[data-size="sm"] > [data-slot="color-editor-swatch"] {
+  --_side: 26px;
+}
+[data-size="lg"] > [data-slot="color-editor-swatch"] {
+  --_side: 36px;
+}
+[data-mode="gradient"] [data-slot="color-editor-swatch"] {
+  width: calc(var(--_side) + 10px);
+}
+[data-slot="color-editor-value"] {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.9286em;
+  font-variant-numeric: tabular-nums;
+}
+[data-slot="color-editor-value"][data-named] {
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: 500;
+}
+[data-slot="color-editor-value"] > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-slot="color-editor-value"] > [data-empty] {
+  color: var(--muted);
+}
+[data-slot="color-editor-token"] {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+[data-slot="color-editor-chevron"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.7;
+  transition: rotate var(--motion-duration) var(--motion-ease);
+}
+[data-name="color-editor-trigger"][aria-expanded="true"] [data-slot="color-editor-chevron"] {
+  rotate: 180deg;
+}
+[data-slot="color-editor-lamp"] {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--signal);
+  animation: color-editor-wait 1.2s ease-in-out infinite alternate;
+}
+@keyframes color-editor-wait {
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* A color over the squares of what is see-through. */
+[data-slot="color-editor-chip"] {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 5px;
+  background: repeating-conic-gradient(#9996 0 25%, transparent 0 50%) 0 0 / 8px 8px;
+}
+[data-slot="color-editor-color"],
+[data-slot="color-editor-none"] {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #ffffff14;
+}
+[data-slot="color-editor-none"] {
+  background:
+    linear-gradient(
+      to top right,
+      transparent calc(50% - 0.75px),
+      var(--muted) 0 calc(50% + 0.75px),
+      transparent 0
+    ),
+    var(--well);
+}
+
+[data-name="color-editor-popup"][data-slot] {
+  --well: color-mix(in oklab, var(--ink) 8%, var(--popup));
+  width: min(92vw, 312px);
+  padding: 14px;
+  border: 0;
+  background: var(--popup);
+  box-shadow: var(--popup-shadow);
+}
+[data-name="color-editor-popup"][data-slot]:not([data-layout="full"]) {
+  width: min(92vw, 272px);
+  padding: 10px;
+}
+[data-slot="color-editor"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+[data-slot="color-editor-header"] {
+  display: grid;
+  gap: 10px;
+}
+[data-slot="color-editor"] [data-slot="popover-title"] {
+  margin: 0;
+  font-size: 0.875rem;
+  overflow-wrap: break-word;
+}
+[data-slot="color-editor-header"] > [data-slot="toggle-group"] {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  width: 100%;
+}
+[data-slot="color-editor-header"] > [data-slot="toggle-group"] > button[data-slot="toggle"] {
+  min-width: 0;
+  min-height: 28px;
+  padding: 0 4px;
+  font-size: 0.75rem;
+}
+[data-slot="color-editor-caption"] {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+[data-slot="color-editor-area"] {
+  position: relative;
+  container-type: size;
+  height: 144px;
+  border-radius: var(--radius-control);
+  background:
+    linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent),
+    var(--hue);
+  cursor: crosshair;
+  touch-action: none;
+}
+[data-name="color-editor-popup"]:not([data-layout="full"]) [data-slot="color-editor-area"] {
+  height: 96px;
+}
+[data-slot="color-editor"][data-readonly] [data-slot="color-editor-area"] {
+  cursor: default;
+}
+[data-slot="color-editor-place"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+[data-slot="color-editor-handle"],
+[data-name="color-editor-knob"][data-slot] {
+  display: block;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #0005,
+    inset 0 0 0 1px #0003,
+    0 1px 4px #0006;
+  transition: scale var(--motion-fast) var(--motion-ease);
+}
+[data-slot="color-editor-area"][data-dragging] [data-slot="color-editor-handle"] {
+  scale: 1.5;
+}
+:is(
+  [data-slot="color-editor-area"],
+  [data-slot="color-editor-bar"],
+  [data-slot="color-editor-preset"],
+  [data-slot="color-editor-stop"]
+):focus-visible,
+[data-name="color-editor-knob"][data-slot]:has(:focus-visible) {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+[data-name="color-editor-channel"][data-slot] {
+  display: block;
+  min-width: 0;
+}
+[data-name="color-editor-track"][data-slot] {
+  display: grid;
+  grid-template-columns: minmax(44px, max-content) minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+}
+[data-name="color-editor-rail"][data-slot] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  min-height: 0;
+  touch-action: none;
+}
+[data-name="color-editor-groove"][data-slot] {
+  position: relative;
+  width: 100%;
+  height: 12px;
+  background: none;
+}
+[data-name="color-editor-groove"][data-slot] > [data-slot="color-editor-chip"] {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  border-radius: 12px;
+}
+[data-name="color-editor-knob"][data-slot] {
+  --_drop: 0 0 0 1px #0005, inset 0 0 0 1px #0003, 0 1px 4px #0006;
+  background: transparent;
+  /* The one of Slider opens a halo, and a color needs what is around it as it is. */
+  box-shadow: var(--_drop) !important;
+  cursor: grab;
+}
+[data-name="color-editor-knob"][data-slot][data-dragging] {
+  background: transparent;
+  scale: 1.2;
+  cursor: grabbing;
+}
+/* It is small, and what takes the pointer is not. */
+:is([data-name="color-editor-knob"][data-slot], [data-slot="color-editor-stop"])::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 24px);
+  height: max(100%, 24px);
+  translate: -50% -50%;
+}
+[data-name="color-editor-knob"][data-slot][data-empty]:not(:has(:focus-visible)) {
+  opacity: 0;
+}
+[data-slot="color-editor-number"] {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+[data-slot="color-editor-presets"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+[data-slot="color-editor-preset"] {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  transition: translate var(--motion-press-duration);
+}
+[data-slot="color-editor-preset"] [data-slot="color-editor-chip"] {
+  border-radius: 6px;
+}
+[data-slot="color-editor-preset"]::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--signal);
+  border-radius: 10px;
+  opacity: 0;
+  scale: 0.8;
+  transition:
+    opacity var(--motion-fast),
+    scale var(--motion-duration) var(--motion-ease);
+}
+[data-slot="color-editor-preset"][aria-pressed="true"]::after {
+  opacity: 1;
+  scale: 1;
+}
+[data-slot="color-editor-preset"]:active:not(:disabled) {
+  translate: 0 1px;
+}
+[data-slot="color-editor-preset"]:disabled:not([aria-pressed="true"]) {
+  opacity: var(--disabled-opacity);
+}
+
+[data-slot="color-editor-channels"] {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+[data-slot="color-editor-channels"][data-count="3"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+[data-slot="color-editor-channels"] > label,
+[data-slot="color-editor-css"] > label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+[data-slot="color-editor-css"] {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+[data-slot="color-editor-css"] > label {
+  flex: 1;
+}
+[data-slot="color-editor"] [data-field-box][data-size="sm"] {
+  min-height: 32px;
+}
+[data-slot="color-editor"] [data-field-box] > input {
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  padding: 0 8px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+[data-slot="color-editor-css"] > button {
+  min-width: 64px;
+  min-height: 32px;
+}
+
+[data-slot="color-editor-readout"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+[data-slot="color-editor-readout"] strong {
+  color: var(--ink);
+  font-family: var(--font-sans, inherit);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+[data-slot="color-editor-resolved"],
+[data-slot="color-editor-contrast"] > span + span {
+  color: var(--ink);
+}
+[data-slot="color-editor-contrast"][data-fail] > strong {
+  color: var(--destructive);
+}
+[data-slot="color-editor-gamut"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  font-family: var(--font-sans, inherit);
+  font-size: 0.75rem;
+}
+[data-slot="color-editor-gamut"] > span {
+  flex: 1;
+  text-wrap: pretty;
+}
+[data-slot="color-editor-gamut"] > button {
+  flex: none;
+}
+
+[data-slot="color-editor-gradient"] {
+  display: grid;
+  gap: 8px;
+}
+/* Half a stop at each side, so the ones at the ends are inside. */
+[data-slot="color-editor-stops"] {
+  position: relative;
+  container-type: inline-size;
+  margin-inline: 8px;
+  padding-bottom: 26px;
+}
+[data-slot="color-editor-bar"] {
+  display: block;
+  width: 100%;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: copy;
+}
+[data-slot="color-editor-bar"]:disabled {
+  cursor: default;
+}
+[data-slot="color-editor-stop-place"] {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 20px;
+}
+[data-slot="color-editor-stop-place"][data-selected] {
+  z-index: 1;
+}
+[data-slot="color-editor-stop"] {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 20px;
+  padding: 2px;
+  border: 0;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px #0005,
+    0 1px 4px #0006;
+  cursor: grab;
+  touch-action: none;
+  transition: box-shadow var(--motion-fast);
+}
+[data-slot="color-editor-stop"]:active {
+  cursor: grabbing;
+}
+[data-slot="color-editor"][data-readonly] [data-slot="color-editor-stop"] {
+  cursor: default;
+}
+[data-slot="color-editor-stop"] > [data-slot="color-editor-chip"] {
+  border-radius: 3px;
+}
+[data-slot="color-editor-stop"][aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--signal),
+    0 1px 4px #0006;
+}
+[data-slot="color-editor-actions"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+[data-slot="color-editor-position"] {
+  margin-inline-end: auto;
+  color: var(--muted);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+[data-slot="color-editor-position"] > span {
+  color: var(--ink);
+}
+
+/* Machined. */
+[data-slot="color-editor-field"][data-skin="instrument"] {
+  --_ring: 1.5px;
+}
+[data-name="color-editor-trigger"][data-skin="instrument"] {
+  gap: 8px;
+  padding: 0 12px 0 8px;
+}
+[data-name="color-editor-trigger"][data-skin="instrument"][data-surface="raised"]:not(
+    [data-invalid]
+  ) {
+  --_edge: transparent;
+}
+[data-name="color-editor-trigger"][data-skin="instrument"][data-size="sm"] {
+  padding: 0 8px 0 4px;
+}
+[data-slot="color-editor-field"][data-layout="swatch"]
+  [data-name="color-editor-trigger"][data-skin="instrument"] {
+  padding: 0 3px;
+}
+[data-skin="instrument"] > [data-slot="color-editor-swatch"] {
+  --_side: 32px;
+  box-sizing: border-box;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--well-solid);
+  box-shadow: var(--well-shadow);
+}
+[data-skin="instrument"][data-size="sm"] > [data-slot="color-editor-swatch"] {
+  --_side: 28px;
+}
+[data-skin="instrument"][data-size="lg"] > [data-slot="color-editor-swatch"] {
+  --_side: 36px;
+}
+[data-skin="instrument"] [data-slot="color-editor-chip"] {
+  border-radius: 4px;
+  background: repeating-conic-gradient(
+      color-mix(in oklab, var(--ink) 8%, var(--panel)) 0 25%,
+      var(--panel) 0 50%
+    )
+    0 0 / 8px 8px;
+}
+[data-skin="instrument"] [data-slot="color-editor-header"] {
+  gap: 12px;
+}
+[data-skin="instrument"] [data-slot="color-editor"] [data-slot="popover-title"] {
+  text-box: trim-both cap alphabetic;
+}
+[data-skin="instrument"]
+  [data-slot="color-editor-readout"]
+  > :not([data-slot="color-editor-gamut"])
+  > strong {
+  font-family: inherit;
+}
+[data-skin="instrument"] :is([data-slot="color-editor-color"], [data-slot="color-editor-none"]) {
+  box-shadow: none;
+}
+[data-skin="instrument"] [data-slot="color-editor-none"] {
+  background-color: var(--well-solid);
+}
+[data-name="color-editor-popup"][data-slot][data-skin="instrument"] {
+  --well: revert-layer;
+  padding: 16px;
+  border: 1px solid color-mix(in oklab, var(--edge) 45%, transparent);
+  border-radius: 8px;
+  background: var(--panel);
+}
+[data-name="color-editor-popup"][data-slot][data-skin="instrument"]:not([data-layout="full"]) {
+  padding: 8px;
+}
+[data-skin="instrument"] [data-slot="color-editor-header"] > [data-slot="toggle-group"] {
+  --key-tint: linear-gradient(var(--control-top), var(--control-bottom));
+  gap: 0;
+  padding: 2px;
+  border-radius: 6px;
+}
+[data-skin="instrument"]
+  [data-slot="color-editor-header"]
+  > [data-slot="toggle-group"]
+  > button[data-slot="toggle"] {
+  --key-tint: linear-gradient(var(--control-top), var(--control-bottom));
+  min-height: 24px;
+  border-radius: 4px;
+}
+[data-skin="instrument"] [data-slot="color-editor-well"] {
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--well-solid);
+  box-shadow: var(--well-shadow);
+}
+[data-skin="instrument"] [data-slot="color-editor-area"] {
+  border-radius: 6px;
+}
+[data-skin="instrument"] [data-slot="color-editor-handle"] {
+  border-color: var(--ink);
+  box-shadow: var(--control-shadow);
+}
+[data-skin="instrument"]
+  [data-slot="color-editor-area"][data-dragging]
+  [data-slot="color-editor-handle"] {
+  scale: 1.1;
+}
+[data-skin="instrument"] [data-name="color-editor-groove"][data-slot] {
+  border-radius: 12px;
+  background: var(--well-solid);
+  box-shadow: var(--well-shadow);
+}
+[data-skin="instrument"]
+  [data-name="color-editor-groove"][data-slot]
+  > [data-slot="color-editor-chip"] {
+  inset: 2px;
+  border-radius: 12px;
+}
+[data-skin="instrument"]
+  :is([data-name="color-editor-knob"][data-slot], [data-slot="color-editor-stop"]) {
+  border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent);
+  border-radius: 4px;
+  background: linear-gradient(var(--control-top), var(--control-bottom));
+  box-shadow: var(--control-shadow);
+}
+[data-skin="instrument"] [data-name="color-editor-knob"][data-slot] {
+  --_drop: var(--control-shadow);
+  width: 10px;
+  height: 18px;
+}
+[data-skin="instrument"] [data-name="color-editor-knob"][data-slot][data-dragging] {
+  background: linear-gradient(var(--control-top), var(--control-bottom));
+  scale: 1;
+  filter: brightness(1.15);
+}
+[data-skin="instrument"] [data-slot="color-editor-stop"] {
+  box-sizing: border-box;
+}
+[data-skin="instrument"] [data-slot="color-editor-stop"][aria-pressed="true"] {
+  box-shadow:
+    var(--control-shadow),
+    0 0 0 1.5px var(--signal);
+}
+[data-skin="instrument"] [data-slot="color-editor-stop"] > [data-slot="color-editor-chip"] {
+  border-radius: 3px;
+}
+[data-skin="instrument"] [data-slot="color-editor-preset"] {
+  padding: 2px;
+  background: var(--well-solid);
+  box-shadow: var(--well-shadow);
+  transition:
+    translate var(--motion-press-duration),
+    scale var(--motion-press-duration),
+    box-shadow var(--motion-fast);
+}
+[data-skin="instrument"] [data-slot="color-editor-preset"]::after {
+  content: none;
+}
+[data-skin="instrument"] [data-slot="color-editor-preset"][aria-pressed="true"] {
+  box-shadow:
+    var(--well-shadow),
+    0 0 0 1.5px var(--signal);
+}
+[data-skin="instrument"] [data-slot="color-editor-readout"] {
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in oklab, var(--ink) 10%, transparent);
+}
+
+@media (hover: hover) {
+  [data-slot="color-editor-preset"]:not([aria-pressed="true"], :disabled):hover::after {
+    opacity: 0.35;
+    scale: 1;
+  }
+  [data-skin="instrument"]
+    :is(
+      [data-name="color-editor-knob"][data-slot],
+      [data-slot="color-editor-stop"],
+      [data-slot="color-editor-preset"]:not(:disabled)
+    ):hover {
+    filter: brightness(1.12);
+  }
+}
+@media (pointer: coarse) {
+  [data-name="color-editor-rail"][data-slot] {
+    height: 40px;
+  }
+  [data-slot="color-editor-preset"] {
+    width: 36px;
+    height: 36px;
+  }
+  [data-slot="color-editor-header"]
+    > [data-slot="toggle-group"]
+    > button[data-slot="toggle"][type] {
+    min-height: 40px;
+  }
+  [data-slot="color-editor"] [data-field-box][data-field-box][data-size="sm"] {
+    min-height: 40px;
+  }
+  [data-slot="color-editor"] [data-field-box] > input {
+    font-size: 1rem;
+  }
+  [data-slot="color-editor-css"] > button {
+    min-height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="color-editor-lamp"] {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="color-editor-chip"],
+  [data-slot="color-editor-area"],
+  [data-slot="color-editor-handle"],
+  [data-name="color-editor-knob"][data-slot] {
+    forced-color-adjust: none;
+  }
+  [data-slot="color-editor-stop"],
+  [data-slot="color-editor-preset"] {
+    border: 1px solid ButtonText;
+  }
+  [data-slot="color-editor-stop"][aria-pressed="true"],
+  [data-slot="color-editor-preset"][aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}
