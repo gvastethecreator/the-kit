@@ -11,7 +11,6 @@ import type { MotionPreference } from "@/lib/animation/motion";
 import { useMotion } from "@/lib/animation/runtime";
 import { useControlSkin, type ControlSkin } from "@/lib/control-skin";
 import { evaluateExpression, ExpressionError } from "@/lib/expression";
-import type { FieldSurface } from "@/lib/field-control";
 import { clamp, plain, readNumber, snap } from "@/lib/number";
 
 /** Pixels to drag for each step. */
@@ -27,7 +26,7 @@ const REPEAT = 55;
 const ROLL = 60;
 
 export type NumberFieldSize = "sm" | "md" | "lg";
-export type NumberFieldSurface = FieldSurface | "glass";
+export type NumberFieldSurface = "default" | "outline" | "ghost" | "raised" | "display" | "glass";
 export type NumberFieldMeter = "none" | "fill" | "marker";
 export type NumberFieldUnit = "ms" | "s" | "Hz" | "kHz" | "px" | "%";
 export type NumberFieldVariant = "field" | "inline" | "slider";
