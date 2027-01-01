@@ -543,6 +543,21 @@ function SingleField({
       </button>
     );
   };
+  // A stepper rolls its digits over all of its place, so there they go beside it.
+  const after = (
+    <>
+      {!units && unit && (
+        <span data-slot="number-field-unit" aria-hidden="true">
+          {unit}
+        </span>
+      )}
+      {suffix !== null && suffix !== undefined && (
+        <span data-slot="number-field-unit" aria-hidden="true">
+          {suffix}
+        </span>
+      )}
+    </>
+  );
 
   return (
     <div
@@ -696,22 +711,14 @@ function SingleField({
               if (/^(Arrow|Page|Home|End)/.test(event.key)) gesture.end();
             }}
           />
-          {!units && unit && (
-            <span data-slot="number-field-unit" aria-hidden="true">
-              {unit}
-            </span>
-          )}
-          {suffix !== null && suffix !== undefined && (
-            <span data-slot="number-field-unit" aria-hidden="true">
-              {suffix}
-            </span>
-          )}
+          {!stepper && after}
           {stepper && !waiting && <Digits {...slotProps?.track} {...{ now, min, max, step }} />}
           {loading && !waiting && <span data-slot="number-field-lamp" aria-hidden="true" />}
           {meter !== "none" && (
             <Meter kind={meter} to={(now - min) / (max - min)} {...{ bipolar }} />
           )}
         </span>
+        {stepper && after}
         {units && isUnit(unit) && (
           <span data-slot="number-field-units">
             {choices.length > 1 ? (
@@ -774,8 +781,12 @@ function Digits({
     setSeen([Math.min(row, seen[0]), Math.max(row, seen[1])]);
   }
   const last = Number.isFinite(max) ? Math.floor((max - origin) / step) : Infinity;
-  const from = Math.max(Number.isFinite(min) ? 0 : -Infinity, seen[0] - 1, row - ROLL);
-  const to = Math.min(last, seen[1] + 1, row + ROLL);
+  // A value that the app gives past an end shows too.
+  const from = Math.min(
+    row,
+    Math.max(Number.isFinite(min) ? 0 : -Infinity, seen[0] - 1, row - ROLL),
+  );
+  const to = Math.max(row, Math.min(last, seen[1] + 1, row + ROLL));
   return (
     <span
       {...props}
