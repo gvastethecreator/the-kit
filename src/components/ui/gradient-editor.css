@@ -111,6 +111,10 @@
   grid-template-columns: minmax(0, 1fr) 92px;
   gap: 8px;
 }
+/* A key at each side of the number. */
+[data-slot="gradient-editor-fields"]:has(> [data-slot="number-field"][data-skin="instrument"]) {
+  grid-template-columns: minmax(0, 1fr) 136px;
+}
 [data-slot="gradient-editor"][data-disabled] [data-slot="gradient-editor-rail"] {
   opacity: var(--disabled-opacity);
 }
