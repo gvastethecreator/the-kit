@@ -86,3 +86,186 @@
     background: ButtonText;
   }
 }
+
+/* What is around the panels. */
+[data-slot="resizable"]:is([data-variant="panel"], [data-variant="outlined"]) {
+  border-radius: var(--radius-surface);
+}
+[data-slot="resizable"][data-variant="panel"] {
+  background: var(--surface);
+  box-shadow: var(--surface-shadow);
+}
+[data-slot="resizable"][data-variant="outlined"] {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 14%, transparent);
+}
+[data-skin="instrument"][data-slot="resizable"][data-variant] {
+  border-radius: 12px;
+}
+[data-skin="instrument"][data-slot="resizable"][data-variant="panel"] {
+  background: var(--panel);
+  box-shadow: var(--control-shadow);
+}
+
+/* A line between the panels. What a hand can take is wider than what is seen. */
+[data-slot="resizable-handle"][data-appearance] {
+  --_line: color-mix(in oklab, var(--ink) 10%, transparent);
+  --_line-near: color-mix(in oklab, var(--ink) 25%, transparent);
+  z-index: 1;
+  width: 1px;
+  border-radius: 0;
+  background: var(--_line);
+  transition:
+    background-color var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+[data-slot="resizable-handle"][data-appearance][aria-orientation="horizontal"] {
+  width: auto;
+  height: 1px;
+}
+[data-slot="resizable-handle"][data-appearance]::before {
+  display: none;
+}
+[data-slot="resizable-handle"][data-appearance]::after {
+  inset: 0 -12px;
+}
+[data-slot="resizable-handle"][data-appearance][aria-orientation="horizontal"]::after {
+  inset: -12px 0;
+}
+[data-slot="resizable-handle"][data-appearance][data-variant="subtle"] {
+  --_line: transparent;
+  --_line-near: color-mix(in oklab, var(--ink) 20%, transparent);
+}
+[data-slot="resizable-handle"][data-appearance][data-variant="strong"] {
+  --_line: var(--well-solid, var(--well));
+  width: 3px;
+  box-shadow: var(--well-shadow, var(--sunk-shadow));
+}
+[data-slot="resizable-handle"][data-appearance][data-variant="strong"][aria-orientation="horizontal"] {
+  width: auto;
+  height: 3px;
+}
+[data-slot="resizable-handle"][data-appearance="gap"] {
+  --_line: transparent;
+  --_line-near: color-mix(in oklab, var(--ink) 12%, transparent);
+  width: 8px;
+}
+[data-slot="resizable-handle"][data-appearance="gap"][aria-orientation="horizontal"] {
+  width: auto;
+  height: 8px;
+}
+[data-slot="resizable-handle"][data-appearance]:is([data-hovering], :focus-visible) {
+  background: var(--_line-near);
+}
+[data-slot="resizable-handle"][data-appearance][data-dragging] {
+  background: color-mix(in oklab, var(--signal) 80%, transparent);
+}
+[data-skin="instrument"]
+  > [data-slot="resizable-handle"][data-dragging]:not([aria-valuenow="0"], [aria-valuenow="100"]) {
+  box-shadow: 0 0 10px var(--signal-glow);
+}
+[data-slot="resizable-handle"][data-appearance][data-disabled] {
+  opacity: var(--disabled-opacity);
+}
+[data-slot="resizable-handle"][data-appearance]:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: -1px;
+}
+[data-slot="resizable-handle"][data-appearance="grip"]:focus-visible {
+  outline: 0;
+}
+[data-readonly] > [data-slot="resizable-handle"] {
+  cursor: default;
+}
+[data-slot="resizable-handle-grip"] {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 16px;
+  height: 36px;
+  border-radius: 6px;
+  background: var(--raised);
+  box-shadow: var(--raised-shadow);
+  transition: scale var(--motion-duration) linear(0, 0.4, 0.9, 1.06, 1.04, 1.01, 1);
+}
+[data-skin="instrument"] [data-slot="resizable-handle-grip"] {
+  background: var(--background);
+  box-shadow: inset 0 0 0 1px var(--hardware-edge);
+}
+[aria-orientation="horizontal"] > [data-slot="resizable-handle-grip"] {
+  flex-direction: row;
+  width: 36px;
+  height: 16px;
+}
+[data-slot="resizable-handle-grip"] > i {
+  width: 8px;
+  height: 1px;
+  background: color-mix(in oklab, var(--ink) 25%, transparent);
+}
+[aria-orientation="horizontal"] > [data-slot="resizable-handle-grip"] > i {
+  width: 1px;
+  height: 8px;
+}
+[data-slot="resizable-handle-lamp"] {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--signal);
+  opacity: 0.18;
+  scale: 0.7;
+  transition:
+    opacity var(--motion-fast),
+    scale var(--motion-fast);
+}
+:is([data-dragging], :focus-visible)
+  > [data-slot="resizable-handle-grip"]
+  > [data-slot="resizable-handle-lamp"] {
+  box-shadow: 0 0 6px var(--signal-glow, transparent);
+  opacity: 1;
+  scale: 1;
+}
+[data-dragging] > [data-slot="resizable-handle-grip"] {
+  scale: 0.94;
+  transition-duration: 60ms;
+}
+[data-skin="instrument"] > [data-dragging] > [data-slot="resizable-handle-grip"] {
+  box-shadow:
+    inset 0 0 0 1px var(--hardware-edge),
+    var(--control-shadow-press);
+}
+:focus-visible > [data-slot="resizable-handle-grip"] {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  [data-slot="resizable-handle"][data-appearance]::after {
+    inset: 0 -16px;
+  }
+  [data-slot="resizable-handle"][data-appearance][aria-orientation="horizontal"]::after {
+    inset: -16px 0;
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="resizable"][data-variant] {
+    border: 1px solid;
+  }
+  [data-slot="resizable-handle"][data-appearance] {
+    background: CanvasText;
+  }
+  [data-slot="resizable-handle"][data-appearance]:is(
+      [data-hovering],
+      [data-dragging],
+      :focus-visible
+    ) {
+    background: Highlight;
+  }
+  [data-slot="resizable-handle-grip"] {
+    border: 1px solid;
+  }
+  [data-slot="resizable-handle-grip"] > i {
+    background: ButtonText;
+  }
+}
