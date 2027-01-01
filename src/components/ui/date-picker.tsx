@@ -75,6 +75,7 @@ export function DatePicker({
         />
         <PopoverContent aria-label={label} data-name="date-panel">
           <Calendar
+            aria-label={label}
             locale={locale}
             value={date}
             {...options}

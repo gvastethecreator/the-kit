@@ -170,3 +170,356 @@
     height: 44px;
   }
 }
+
+/* Its frame and how big it is. */
+[data-slot="calendar"][data-variant="default"] {
+  background: none;
+  box-shadow: none;
+}
+[data-slot="calendar"][data-variant="outline"] {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+[data-slot="calendar"][data-density="compact"] {
+  --_day: 32px;
+  width: min(100%, 272px);
+  padding: 8px;
+}
+[data-slot="calendar"][data-density="comfortable"] {
+  --_day: 42px;
+  width: min(100%, 344px);
+  padding: 14px;
+}
+[data-slot="calendar"][data-density] [data-slot="calendar-day"] {
+  height: var(--_day, 38px);
+}
+[data-slot="calendar"][data-invalid] {
+  box-shadow: inset 0 0 0 1.5px var(--destructive);
+}
+
+/* Menus for the month and the year, many months and the numbers of the weeks. */
+[data-slot="calendar"][data-dressed] {
+  width: fit-content;
+}
+[data-slot="calendar-months"] {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: flex-start;
+  gap: 16px 20px;
+}
+[data-slot="calendar-months"] > [data-slot="calendar-grid"][data-slot] {
+  flex: 1 1 calc(var(--_day, 41px) * 7);
+  width: calc(var(--_day, 41px) * 7);
+  min-width: 0;
+}
+[data-slot="calendar"][data-weeks]
+  > [data-slot="calendar-months"]
+  > [data-slot="calendar-grid"][data-slot] {
+  flex-basis: calc(var(--_day, 41px) * 8);
+  width: calc(var(--_day, 41px) * 8);
+}
+/* Every month has its name over it, so the one of them all is only said. */
+[data-slot="calendar"][data-titles] {
+  position: relative;
+}
+[data-slot="calendar"][data-titles] > [data-slot="calendar-header"] {
+  position: absolute;
+  z-index: 1;
+  inset: var(--_top, 10px) 0 auto;
+  pointer-events: none;
+}
+[data-slot="calendar"][data-titles] [data-slot="calendar-header"] button {
+  pointer-events: auto;
+}
+[data-slot="calendar"][data-titles] [data-slot="calendar-heading"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+[data-slot="calendar"][data-titles] caption {
+  height: 36px;
+  padding-block: 0 6px;
+  line-height: 36px;
+}
+[data-slot="calendar-grid"] caption {
+  padding-block: 2px 6px;
+  font-size: 0.875rem;
+  font-weight: 560;
+}
+[data-slot="calendar-grid"] caption::first-letter {
+  text-transform: uppercase;
+}
+[data-slot="calendar-menus"] {
+  display: flex;
+  gap: 6px;
+}
+:is([data-slot="calendar-month-select"], [data-slot="calendar-year-select"]) {
+  height: 32px;
+  padding: 0 24px 0 10px;
+  border-radius: 7px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6.5 4 4 4-4'/%3E%3C/svg%3E")
+      right 6px center / 14px no-repeat,
+    var(--well);
+  box-shadow: var(--sunk-shadow);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 560;
+  cursor: pointer;
+  appearance: none;
+}
+[dir="rtl"] :is([data-slot="calendar-month-select"], [data-slot="calendar-year-select"]) {
+  padding: 0 10px 0 24px;
+  background-position: left 6px center;
+}
+:is([data-slot="calendar-month-select"], [data-slot="calendar-year-select"]):focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+:is([data-slot="calendar-month-select"], [data-slot="calendar-year-select"]) option {
+  background: var(--panel);
+  color: var(--ink);
+}
+[data-slot="calendar"] [data-slot="calendar-week-number"][data-slot] {
+  color: var(--muted);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  text-align: center;
+  vertical-align: middle;
+}
+
+/* Days that light. The band of a range runs behind them. */
+[data-slot="calendar"][data-skin="instrument"] {
+  --_day: 36px;
+  --_top: 12px;
+  --calendar-band: color-mix(in oklab, var(--signal) 16%, transparent);
+  --calendar-preview: color-mix(in oklab, var(--signal) 8%, transparent);
+  gap: 8px;
+  max-width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+}
+[data-slot="calendar"][data-skin="instrument"][data-density="compact"] {
+  --_day: 32px;
+  --_top: 8px;
+  padding: 8px;
+}
+[data-slot="calendar"][data-skin="instrument"][data-density="comfortable"] {
+  --_day: 40px;
+  --_top: 16px;
+  padding: 16px;
+}
+[data-slot="calendar"][data-skin="instrument"][data-variant="panel"] {
+  background: var(--panel);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--ink) 9%, transparent),
+    var(--control-shadow);
+}
+[data-skin="instrument"] [data-slot="calendar-header"] {
+  gap: 4px;
+}
+[data-skin="instrument"] :is([data-slot="calendar-heading"], caption)[data-slot],
+[data-skin="instrument"] caption {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+[data-skin="instrument"] :is([data-slot="calendar-previous"], [data-slot="calendar-next"]) {
+  width: max(24px, calc(var(--_day) - 4px));
+  height: max(24px, calc(var(--_day) - 4px));
+  border: 1px solid var(--hardware-edge);
+  border-radius: 7px;
+  background: var(--panel);
+  box-shadow: none;
+  color: var(--ink);
+  transition:
+    translate var(--motion-press-duration),
+    box-shadow var(--motion-press-duration);
+}
+[data-skin="instrument"] :is([data-slot="calendar-previous"], [data-slot="calendar-next"]):active {
+  box-shadow: var(--control-shadow-press);
+  translate: 0 1px;
+}
+[data-skin="instrument"] [data-slot="calendar-year"] {
+  margin-inline: 4px;
+  color: var(--muted);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+[data-skin="instrument"]
+  :is([data-slot="calendar-month-select"], [data-slot="calendar-year-select"]) {
+  height: 28px;
+  border: 1px solid var(--edge);
+  background-color: var(--well-solid);
+  box-shadow: var(--well-shadow);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+}
+[data-slot="calendar"][data-skin="instrument"] [data-slot="calendar-grid"] {
+  border-collapse: separate;
+  border-spacing: 0 4px;
+}
+[data-slot="calendar"][data-skin="instrument"] th {
+  height: 24px;
+  font-size: 0.75rem;
+}
+[data-slot="calendar"][data-skin="instrument"][data-titles] caption {
+  height: 40px;
+  padding-block: 0 8px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  line-height: 32px;
+}
+[data-slot="calendar"][data-skin="instrument"] [data-slot="calendar-week-number"][data-slot] {
+  font-weight: 700;
+}
+[data-slot="calendar"][data-skin="instrument"]
+  [data-lights][data-outside]:not([aria-disabled="true"]) {
+  color: var(--muted);
+}
+[data-slot="calendar"][data-skin="instrument"]
+  [data-lights][data-range-middle]:not([data-outside]) {
+  color: var(--ink);
+}
+[data-slot="calendar"][data-skin="instrument"][data-disabled] > * {
+  opacity: var(--disabled-opacity);
+}
+[data-slot="calendar"][data-skin="instrument"][data-disabled] [data-lights] {
+  opacity: 1;
+}
+[data-skin="instrument"] [data-slot="calendar-day"][data-lights] {
+  height: var(--_day);
+  background: none;
+  box-shadow: none;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+[data-slot="calendar-day-light"] {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: max(0px, calc(50% - var(--_day) / 2));
+  border-radius: 7px;
+  opacity: 0;
+  scale: 0.7;
+  transition:
+    opacity var(--motion-fast),
+    scale var(--motion-fast),
+    background-color var(--motion-fast);
+}
+[data-slot="calendar-day-label"] {
+  position: relative;
+  display: inline-block;
+  transition: scale var(--motion-duration) linear(0, 0.4, 0.9, 1.06, 1.04, 1.01, 1);
+}
+[data-lights]:is([data-range-start], [data-range-end], [data-selected]):not([data-range-middle])
+  > [data-slot="calendar-day-light"] {
+  background: var(--signal);
+  box-shadow:
+    inset 0 1px 0 #ffffff59,
+    0 0 14px var(--signal-glow);
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity var(--motion-fast),
+    scale calc(var(--motion-duration) * 1.4) linear(0, 0.4, 0.86, 1.05, 1.06, 1.02, 1);
+}
+[data-slot="calendar"]
+  [data-lights]:is([data-range-start], [data-range-end], [data-selected]):not([data-range-middle]) {
+  color: var(--on-accent);
+}
+/* The day under the hand, while a range waits for its end, only shows its edge. */
+[data-slot="calendar"]
+  [data-lights][data-preview]:not([data-anchor]):is([data-range-start], [data-range-end]):hover,
+[data-slot="calendar"]
+  [data-lights][data-preview]:is([data-range-start], [data-range-end]):focus-visible {
+  color: var(--ink);
+}
+[data-lights][data-preview]:is([data-range-start], [data-range-end]):is(:hover, :focus-visible):not(
+    [data-range-start][data-range-end]
+  )
+  > [data-slot="calendar-day-light"] {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--signal);
+}
+[data-lights]:is([data-range-start], [data-range-middle], [data-range-end]):not(
+    [data-range-start][data-range-end]
+  )::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--calendar-band);
+}
+[data-lights][data-preview]::before {
+  background: var(--calendar-preview) !important;
+}
+[data-lights][data-range-start]::before {
+  inset-inline-start: 50% !important;
+}
+[data-lights][data-range-end]::before {
+  inset-inline-end: 50% !important;
+}
+[data-lights][data-range-middle]:is(:first-of-type, td:not([data-slot]) + td)::before {
+  border-start-start-radius: 7px;
+  border-end-start-radius: 7px;
+}
+[data-lights][data-range-middle]:is(:last-of-type, :has(+ td:not([data-slot])))::before {
+  border-start-end-radius: 7px;
+  border-end-end-radius: 7px;
+}
+[data-slot="calendar"] [data-lights][aria-current="date"]::after {
+  inset-block-end: 16%;
+}
+[data-skin="instrument"]
+  [data-slot="calendar-day"][data-lights]:active:not([aria-disabled="true"]) {
+  background: none;
+}
+[data-lights]:active:not([aria-disabled="true"]) > [data-slot="calendar-day-label"] {
+  scale: 0.92;
+  transition-duration: 60ms;
+}
+@media (hover: hover) {
+  [data-skin="instrument"] [data-slot="calendar-day"][data-lights][tabindex]:hover {
+    background: none;
+  }
+  [data-slot="calendar"]:not([data-readonly])
+    [data-lights]:not([aria-disabled="true"], [data-selected], [data-range-start]):hover
+    > [data-slot="calendar-day-light"] {
+    background: color-mix(in oklab, var(--ink) 8%, transparent);
+    opacity: 1;
+    scale: 1;
+  }
+}
+@media (pointer: coarse) {
+  [data-slot="calendar"][data-skin="instrument"][data-density] {
+    --_day: 44px;
+  }
+}
+@media (forced-colors: active) {
+  [data-lights] {
+    forced-color-adjust: none;
+    color: CanvasText !important;
+  }
+  [data-lights]:is([data-outside], [aria-disabled="true"]) {
+    color: GrayText !important;
+  }
+  [data-lights]:is([data-range-start], [data-range-end], [data-selected]):not([data-range-middle]) {
+    color: HighlightText !important;
+  }
+  [data-lights]:is([data-range-start], [data-range-end], [data-selected]):not([data-range-middle])
+    > [data-slot="calendar-day-light"] {
+    background: Highlight;
+    box-shadow: none;
+  }
+  [data-lights]:is([data-range-start], [data-range-middle], [data-range-end])::before {
+    border-block: 2px solid Highlight;
+    background: none !important;
+  }
+  [data-lights][data-preview]::before {
+    border-block-style: dashed;
+  }
+}
