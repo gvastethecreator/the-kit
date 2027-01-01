@@ -284,4 +284,13 @@
   [data-slot="table-row-light"] {
     background: Highlight;
   }
+  [data-slot="table-sort"] > [data-slot="table-sort-arrow"] {
+    color: ButtonText !important;
+  }
+  /* A line at the end of its column, not a box over the name. */
+  [data-slot="table-resize"][data-slot] {
+    border-width: 0 !important;
+    border-inline-end-width: 1px !important;
+    border-radius: 0;
+  }
 }
