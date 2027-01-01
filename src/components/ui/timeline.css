@@ -861,7 +861,11 @@
     background: Highlight;
   }
   [data-slot="timeline-tone"] {
-    background: CanvasText;
+    background: CanvasText !important;
+  }
+  [data-slot="timeline-playhead"],
+  [data-slot="timeline-line"] {
+    background: Highlight !important;
   }
   [data-slot="timeline-clip"][data-selected] {
     outline: 3px solid Highlight;
