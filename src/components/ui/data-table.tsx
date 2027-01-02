@@ -52,26 +52,26 @@ export function DataTable<T>({
   const [order, sort] = React.useState({ by: "", desc: false }),
     [query, filter] = React.useState(""),
     [page, go] = React.useState(0);
-  const col = columns.find((c) => c.id === order.by),
-    collator = new Intl.Collator(locale, { numeric: true, sensitivity: "base" });
-  const found = rows.filter((row) =>
-    columns.some((c) =>
-      String(c.value(row))
-        .toLocaleLowerCase(locale)
-        .includes(query.trim().toLocaleLowerCase(locale)),
-    ),
-  );
-  if (col)
-    found.sort((a, b) => {
-      const x = col.value(a),
-        y = col.value(b);
-      return (
-        (order.desc ? -1 : 1) *
-        (typeof x === "number" && typeof y === "number"
-          ? x - y
-          : collator.compare(String(x), String(y)))
-      );
-    });
+  const col = columns.find((c) => c.id === order.by);
+  const found = React.useMemo(() => {
+    const collator = new Intl.Collator(locale, { numeric: true, sensitivity: "base" });
+    const needle = query.trim().toLocaleLowerCase(locale);
+    const next = rows.filter((row) =>
+      columns.some((c) => String(c.value(row)).toLocaleLowerCase(locale).includes(needle)),
+    );
+    if (col)
+      next.sort((a, b) => {
+        const x = col.value(a),
+          y = col.value(b);
+        return (
+          (order.desc ? -1 : 1) *
+          (typeof x === "number" && typeof y === "number"
+            ? x - y
+            : collator.compare(String(x), String(y)))
+        );
+      });
+    return next;
+  }, [rows, columns, col, order.desc, query, locale]);
   const first = rows[0],
     numeric = (c: Column<T>) =>
       c.numeric ?? (!c.render && first !== undefined && typeof c.value(first) === "number");

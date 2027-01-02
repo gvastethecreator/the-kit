@@ -38,11 +38,23 @@
   transition:
     --heat-tint 260ms var(--motion-ease),
     --heat-base 260ms var(--motion-ease);
+  position: relative;
   display: grid;
   grid-auto-flow: column;
   grid-template-rows: repeat(var(--heat-rows), auto);
   grid-auto-columns: minmax(0, 1fr);
   gap: var(--heat-gap);
+}
+[data-slot="heatmap-paint"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  --heat-rest: 0;
+}
+[data-slot="heatmap-cells"][data-drawn] [data-slot="heatmap-cell"] {
+  background: transparent;
 }
 [data-slot="heatmap-cell"] {
   display: block;
@@ -85,5 +97,13 @@ button[data-slot="heatmap-cell"]:active {
 @media (forced-colors: active) {
   [data-slot="heatmap-cell"] {
     forced-color-adjust: none;
+    background: color-mix(
+      in oklab,
+      var(--heat-tint) calc(var(--share, 0%) + var(--heat-shift, 0%)),
+      var(--heat-base)
+    );
+  }
+  [data-slot="heatmap-paint"] {
+    display: none;
   }
 }
