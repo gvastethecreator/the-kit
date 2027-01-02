@@ -24,6 +24,9 @@ export {
 } from "@ui-sdk/react/calendar";
 
 const LightContext = React.createContext(false);
+const BoardContext = React.createContext<
+  Pick<CalendarProps, "renderDay" | "dayText" | "locale" | "today"> | undefined
+>(undefined);
 
 export type CalendarProps = React.ComponentProps<typeof Primitive.Calendar> & {
   /** `flat` is the look of the-kit. `instrument` lights the days. */
@@ -32,11 +35,15 @@ export type CalendarProps = React.ComponentProps<typeof Primitive.Calendar> & {
   variant?: "default" | "panel" | "outline";
   /** How big its days are. In a narrow place they share what there is. */
   density?: "compact" | "default" | "comfortable";
-  /** The month in words, or menus to go far. */
-  captionLayout?: "label" | "dropdown" | "dropdown-months" | "dropdown-years";
+  /** The month in words, menus to go far, or nothing when the page already says it. */
+  captionLayout?: "label" | "dropdown" | "dropdown-months" | "dropdown-years" | "none";
   showWeekNumber?: boolean;
   /** The weeks of another month come in from their side. */
   monthTransition?: "slide" | "none";
+  /** What goes inside each day, under its number. The days grow to hold it. */
+  renderDay?: (date: string) => React.ReactNode;
+  /** What a screen reader says after the date, for what `renderDay` draws. */
+  dayText?: (date: string) => string | undefined;
   invalid?: boolean;
   labels?: Partial<typeof CALENDAR_LABELS>;
   animationEngine?: AnimationEngine;
@@ -57,6 +64,8 @@ export function Calendar({
   captionLayout = "label",
   showWeekNumber = false,
   monthTransition,
+  renderDay,
+  dayText,
   invalid,
   labels: ownLabels,
   animationEngine,
@@ -110,7 +119,7 @@ export function Calendar({
         ),
       );
   };
-  const dressed = skin || captionLayout !== "label" || showWeekNumber || months > 1;
+  const dressed = skin || captionLayout !== "label" || showWeekNumber || months > 1 || renderDay;
   const count = Math.max(1, Math.floor(months) || 1);
   const body = (month: string) => (
     <>
@@ -121,24 +130,26 @@ export function Calendar({
         <Plain labels={ownLabels && labels} />
       ) : (
         <>
-          <div data-slot="calendar-header">
-            <Primitive.CalendarPrevious aria-label={labels.previous} />
-            {captionLayout === "label" ? (
-              <Primitive.CalendarHeading>
-                {(state) => withYear(state.label)}
-              </Primitive.CalendarHeading>
-            ) : (
-              <div data-slot="calendar-menus">
-                {captionLayout === "dropdown-years" ? null : (
-                  <Primitive.CalendarMonthSelect aria-label={labels.month} />
-                )}
-                {captionLayout === "dropdown-months" ? null : (
-                  <Primitive.CalendarYearSelect aria-label={labels.year} />
-                )}
-              </div>
-            )}
-            <Primitive.CalendarNext aria-label={labels.next} />
-          </div>
+          {captionLayout === "none" ? null : (
+            <div data-slot="calendar-header">
+              <Primitive.CalendarPrevious aria-label={labels.previous} />
+              {captionLayout === "label" ? (
+                <Primitive.CalendarHeading>
+                  {(state) => withYear(state.label)}
+                </Primitive.CalendarHeading>
+              ) : (
+                <div data-slot="calendar-menus">
+                  {captionLayout === "dropdown-years" ? null : (
+                    <Primitive.CalendarMonthSelect aria-label={labels.month} />
+                  )}
+                  {captionLayout === "dropdown-months" ? null : (
+                    <Primitive.CalendarYearSelect aria-label={labels.year} />
+                  )}
+                </div>
+              )}
+              <Primitive.CalendarNext aria-label={labels.next} />
+            </div>
+          )}
           <div data-slot="calendar-months">
             {Array.from({ length: count }, (_, offset) => (
               <Month
@@ -156,7 +167,8 @@ export function Calendar({
   // As it is today, unless somebody asks for something else.
   const plain =
     !dressed && !slides && !ownLabels && (children === undefined || typeof children === "function");
-  return (
+  const { locale, today } = props;
+  const calendar = (
     <LightContext.Provider value={Boolean(skin)}>
       <Primitive.Calendar
         {...props}
@@ -173,6 +185,7 @@ export function Calendar({
         data-machined={skin ? "" : undefined}
         data-dressed={dressed ? "" : undefined}
         data-weeks={showWeekNumber ? "" : undefined}
+        data-board={renderDay ? "" : undefined}
         data-titles={count > 1 && captionLayout === "label" ? "" : undefined}
         data-variant={variant ?? (skin ? "default" : undefined)}
         data-density={density ?? (skin ? "default" : undefined)}
@@ -186,6 +199,13 @@ export function Calendar({
           : (state) => (typeof children === "function" ? children(state) : body(state.month))}
       </Primitive.Calendar>
     </LightContext.Provider>
+  );
+  return renderDay ? (
+    <BoardContext.Provider value={{ renderDay, dayText, locale, today }}>
+      {calendar}
+    </BoardContext.Provider>
+  ) : (
+    calendar
   );
 }
 
@@ -276,12 +296,35 @@ function Month({ offset, title, week }: { offset: number; title: boolean; week?:
   );
 }
 
-/** A day. Among instruments it has its light. */
+/** A day. Among instruments it has its light, and with `renderDay` what happened in it. */
 export function CalendarDay({
   children,
   ...props
 }: React.ComponentProps<typeof Primitive.CalendarDay>) {
   const lit = React.useContext(LightContext);
+  const board = React.useContext(BoardContext);
+  if (board?.renderDay && children === undefined) {
+    const said = board.dayText?.(props.value);
+    const date = new Date(`${props.value}T00:00:00Z`);
+    return (
+      <Primitive.CalendarDay
+        {...props}
+        {...(said && {
+          "aria-label": `${date.toLocaleDateString(board.locale, { dateStyle: "full", timeZone: "UTC" })}: ${said}`,
+        })}
+        data-future={(board.today && props.value > board.today) || undefined}
+      >
+        {(state) => (
+          <span data-slot="calendar-day-board">
+            <span data-slot="calendar-day-label">{state.label}</span>
+            <span aria-hidden="true" data-slot="calendar-day-detail">
+              {board.renderDay!(props.value)}
+            </span>
+          </span>
+        )}
+      </Primitive.CalendarDay>
+    );
+  }
   if (!lit) return <Primitive.CalendarDay {...props}>{children}</Primitive.CalendarDay>;
   return (
     <Primitive.CalendarDay {...props} data-lights="">

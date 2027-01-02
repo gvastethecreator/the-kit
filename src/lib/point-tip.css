@@ -1,0 +1,36 @@
+[data-slot="point-tip"] {
+  position: fixed;
+  inset: 0 auto auto 0;
+  max-width: min(280px, calc(100vw - 16px));
+  margin: 0;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--popup);
+  box-shadow: var(--popup-shadow);
+  color: var(--ink);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  white-space: pre-line;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity var(--motion-fast),
+    translate var(--motion-duration) var(--motion-ease),
+    overlay var(--motion-fast) allow-discrete,
+    display var(--motion-fast) allow-discrete;
+}
+[data-slot="point-tip"]:popover-open {
+  opacity: 1;
+}
+@starting-style {
+  [data-slot="point-tip"]:popover-open {
+    opacity: 0;
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="point-tip"] {
+    border: 1px solid CanvasText;
+  }
+}

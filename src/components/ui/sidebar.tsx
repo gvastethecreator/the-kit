@@ -18,7 +18,12 @@ export function useSidebar() {
 export function SidebarProvider({
   children,
   defaultOpen = true,
-}: React.PropsWithChildren<{ defaultOpen?: boolean }>) {
+  onOpenChange,
+}: React.PropsWithChildren<{
+  defaultOpen?: boolean;
+  /** To remember it. A phone does not count: there it always starts closed. */
+  onOpenChange?: (open: boolean) => void;
+}>) {
   const [wide, expand] = React.useState(defaultOpen),
     [narrow, show] = React.useState(false),
     [mobile, set] = React.useState(false),
@@ -45,7 +50,10 @@ export function SidebarProvider({
         toggle: () => {
           move(true);
           if (mobile) show(!narrow);
-          else expand(!wide);
+          else {
+            expand(!wide);
+            onOpenChange?.(!wide);
+          }
         },
       }}
     >
@@ -73,13 +81,24 @@ export function SidebarTrigger({ children, ...p }: React.ComponentProps<"button"
     </button>
   );
 }
-export function Sidebar({ label, children }: React.PropsWithChildren<{ label: string }>) {
+export function Sidebar({
+  label,
+  collapsible = "hide",
+  children,
+}: React.PropsWithChildren<{
+  label: string;
+  /** What closing it does: it goes away, or it keeps a strip for the icons. A phone always hides it. */
+  collapsible?: "hide" | "icons";
+}>) {
   const { id, open, mobile, close } = useSidebar();
+  const strip = collapsible === "icons" && !mobile;
   const body = (
     <nav
       data-slot="sidebar"
       id={id}
-      hidden={!open}
+      hidden={!open && !strip}
+      data-collapsible={collapsible}
+      data-collapsed={(!open && strip) || undefined}
       aria-label={label}
       onClick={(e) => {
         if (e.target instanceof Element && e.target.closest("a")) close();

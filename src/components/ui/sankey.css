@@ -1,0 +1,96 @@
+[data-slot="sankey"] {
+  container: sankey / inline-size;
+}
+[data-slot="sankey-body"] {
+  display: grid;
+  grid-template-columns: minmax(0, 216px) minmax(60px, 1fr) minmax(0, 222px);
+  height: var(--sankey-height);
+}
+@container sankey (max-width: 620px) {
+  [data-slot="sankey-body"] {
+    grid-template-columns: minmax(0, 1fr) minmax(40px, 0.5fr) minmax(0, 1fr);
+  }
+}
+[data-slot="sankey-drawing"] {
+  position: relative;
+}
+[dir="rtl"] [data-slot="sankey-drawing"] {
+  scale: -1 1;
+}
+[data-slot="sankey-drawing"] svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+[data-slot="sankey-ribbon"] {
+  fill-opacity: 0.34;
+  transition:
+    d 550ms var(--motion-ease),
+    fill-opacity var(--motion-duration);
+}
+[data-slot="sankey"][data-lit] [data-slot="sankey-ribbon"] {
+  fill-opacity: 0.07;
+}
+[data-slot="sankey"][data-lit] [data-slot="sankey-ribbon"][data-lit] {
+  fill-opacity: 0.62;
+}
+[data-slot="sankey-node"] {
+  position: absolute;
+  width: 5px;
+  border-radius: 2px;
+  transition:
+    top 550ms var(--motion-ease),
+    height 550ms var(--motion-ease);
+}
+[data-slot="sankey-labels"] {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-slot="sankey-label"] {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 22px;
+  margin-top: -11px;
+  padding: 0 8px;
+  border-radius: var(--radius-control-sm);
+  color: var(--ink);
+  font-size: 0.75rem;
+  text-align: start;
+  transition:
+    top 550ms var(--motion-ease),
+    background-color var(--motion-fast);
+}
+button[data-slot="sankey-label"]:hover,
+[data-slot="sankey-label"][data-lit] {
+  background: var(--well);
+}
+[data-slot="sankey-label"] svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+[data-slot="sankey-name"] {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-slot="sankey-value"] {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (forced-colors: active) {
+  [data-slot="sankey-ribbon"],
+  [data-slot="sankey-node"] {
+    forced-color-adjust: none;
+  }
+}

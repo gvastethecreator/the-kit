@@ -1,0 +1,50 @@
+[data-slot="step-nav"] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  border-radius: var(--radius-control);
+  background: var(--panel);
+}
+[data-slot="step-nav"] > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 30px;
+  height: var(--control-height);
+  padding: 0 6px;
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  white-space: nowrap;
+  transition:
+    background-color var(--motion-fast),
+    opacity var(--motion-fast),
+    scale var(--motion-press-duration);
+}
+/* A text with its spaces between the words. */
+[data-slot="step-nav"] > :is([data-slot="swap-text"], [data-slot="step-nav-place"]) {
+  display: block;
+  align-content: center;
+}
+[data-slot="step-nav"] > button:not([aria-disabled="true"]):hover {
+  background: var(--well);
+}
+[data-slot="step-nav"] > button:not([aria-disabled="true"]):active {
+  scale: 0.96;
+}
+[data-slot="step-nav"] > button[aria-disabled="true"] {
+  opacity: 0.38;
+}
+[data-slot="step-nav"] svg {
+  width: 16px;
+  height: 16px;
+}
+[dir="rtl"] [data-slot="step-nav-arrow"] svg {
+  scale: -1 1;
+}
+@media (pointer: coarse) {
+  [data-slot="step-nav"] > * {
+    min-width: 44px;
+    height: 44px;
+  }
+}

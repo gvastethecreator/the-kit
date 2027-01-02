@@ -1,0 +1,42 @@
+[data-slot="heatmap"] {
+  --heat: var(--accent);
+  display: grid;
+  gap: 7px;
+}
+[data-slot="heatmap-cells"] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--heat-rows), auto);
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+[data-slot="heatmap-cell"] {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--heat) var(--share), var(--well));
+  transition: background-color 300ms;
+}
+button[data-slot="heatmap-cell"]:hover {
+  background: var(--ink);
+}
+[data-slot="heatmap-cell"]:focus-visible {
+  z-index: 1;
+  outline-offset: 1px;
+}
+[data-slot="heatmap-names"] {
+  position: relative;
+  height: 15px;
+  color: var(--faint, var(--muted));
+  font-size: 0.6875rem;
+  line-height: 15px;
+}
+[data-slot="heatmap-names"] span {
+  position: absolute;
+  white-space: nowrap;
+}
+@media (forced-colors: active) {
+  [data-slot="heatmap-cell"] {
+    forced-color-adjust: none;
+  }
+}

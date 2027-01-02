@@ -46,8 +46,13 @@
   overflow-wrap: anywhere;
   transition:
     display 280ms allow-discrete,
+    flex-basis 300ms var(--motion-ease),
     margin-inline-start 280ms var(--motion-ease),
     opacity var(--motion-duration);
+}
+/* A strip as wide as its icons. */
+[data-slot="sidebar"][data-collapsed] {
+  flex-basis: var(--sidebar-strip, 60px);
 }
 /* It goes out by its own side and the page takes its place. */
 [data-slot="sidebar"][hidden] {
@@ -82,7 +87,7 @@
   padding: 2px;
   overflow: auto;
 }
-[data-slot="sidebar-content"] a {
+[data-slot="sidebar-content"] a:not([data-slot]) {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -95,12 +100,12 @@
     background-color var(--motion-fast),
     color var(--motion-fast);
 }
-[data-slot="sidebar-content"] a[aria-current="page"] {
+[data-slot="sidebar-content"] a:not([data-slot])[aria-current="page"] {
   background: var(--raised);
   box-shadow: var(--raised-shadow);
   color: var(--ink);
 }
-[data-slot="sidebar-content"] a:focus-visible {
+[data-slot="sidebar-content"] a:not([data-slot]):focus-visible {
   outline-offset: -2px;
 }
 [data-slot="sidebar-inset"] {
@@ -116,13 +121,13 @@
   [data-slot="sidebar-trigger"]:not(:active):hover {
     background: color-mix(in oklab, var(--ink) 7%, var(--raised));
   }
-  [data-slot="sidebar-content"] a:not([aria-current="page"]):hover {
+  [data-slot="sidebar-content"] a:not([data-slot]):not([aria-current="page"]):hover {
     background: var(--hover-tint);
     color: var(--ink);
   }
 }
 @media (pointer: coarse) {
-  [data-slot="sidebar-content"] a {
+  [data-slot="sidebar-content"] a:not([data-slot]) {
     min-height: 44px;
   }
 }
@@ -130,7 +135,7 @@
   [data-slot="sidebar"] {
     border: 1px solid;
   }
-  [data-slot="sidebar-content"] a[aria-current="page"] {
+  [data-slot="sidebar-content"] a:not([data-slot])[aria-current="page"] {
     outline: 2px solid Highlight;
   }
 }

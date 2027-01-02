@@ -292,6 +292,108 @@
   vertical-align: middle;
 }
 
+/* What happened in each day, inside it. It takes the room of its place and has no frame. */
+[data-slot="calendar"][data-board] {
+  --_day: 92px;
+  container: calendar-board / inline-size;
+  width: 100%;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+[data-slot="calendar"][data-board] [data-slot="calendar-grid"][data-slot] {
+  flex: none;
+  width: calc(100% + 12px);
+  margin: -6px;
+  border-collapse: separate;
+  border-spacing: 6px;
+  font-size: 0.75rem;
+}
+[data-slot="calendar"][data-board] [data-slot="calendar-weekday"] {
+  height: 16px;
+  padding: 0 10px;
+  font-size: 0.75rem;
+  text-align: start;
+}
+[data-slot="calendar"][data-board] [data-slot="calendar-day"] {
+  height: var(--_day);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--ink);
+  font-weight: 400;
+  text-align: start;
+}
+[data-slot="calendar"][data-board] [data-slot="calendar-day"]::after {
+  content: none;
+}
+[data-slot="calendar"][data-board] [data-slot="calendar-day"][data-future] {
+  background: color-mix(in oklab, var(--surface) 45%, transparent);
+}
+[data-slot="calendar"][data-board] [data-slot="calendar-day"][aria-selected="true"] {
+  background: var(--well);
+}
+@media (hover: hover) {
+  [data-slot="calendar"][data-board]
+    [data-slot="calendar-day"][tabindex]:not([aria-disabled="true"]):hover {
+    background: var(--well);
+  }
+}
+[data-slot="calendar-day-board"] {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  height: 100%;
+  padding: 9px 10px;
+  line-height: 1.0625rem;
+}
+[data-slot="calendar-day-detail"] {
+  display: contents;
+}
+[data-slot="calendar-day-board"] > [data-slot="calendar-day-label"] {
+  margin-bottom: auto;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+[aria-current="date"] > [data-slot="calendar-day-board"] > [data-slot="calendar-day-label"] {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -3px 0 auto -4px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+@container calendar-board (max-width: 620px) {
+  [data-slot="calendar"][data-board] [data-slot="calendar-grid"][data-slot] {
+    width: calc(100% + 8px);
+    margin: -4px;
+    border-spacing: 4px;
+    font-size: 0.625rem;
+  }
+  [data-slot="calendar"][data-board] [data-slot="calendar-day"] {
+    height: 58px;
+  }
+  [data-slot="calendar"][data-board] [data-slot="calendar-weekday"] {
+    padding: 0 6px;
+  }
+  [data-slot="calendar-day-board"] {
+    padding: 6px;
+    line-height: 0.875rem;
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="calendar"][data-board] {
+    border: 0;
+  }
+  [data-slot="calendar"][data-board] [data-slot="calendar-day"] {
+    outline: 1px solid CanvasText;
+  }
+}
+
 /* Days that light. The band of a range runs behind them. */
 [data-slot="calendar"][data-skin="instrument"] {
   --_day: 36px;

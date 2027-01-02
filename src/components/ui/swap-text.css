@@ -1,0 +1,15 @@
+[data-slot="swap-text-part"] {
+  display: inline-block;
+  white-space: pre;
+}
+[data-slot="swap-text-part"][data-new] {
+  transition:
+    opacity var(--motion-duration),
+    translate var(--motion-duration) var(--motion-ease);
+}
+@starting-style {
+  [data-slot="swap-text-part"][data-new] {
+    opacity: 0;
+    translate: 0 0.45em;
+  }
+}

@@ -1,0 +1,42 @@
+[data-slot="card-stack"] {
+  --card-height: calc(100cqi / var(--card-ratio));
+  container-type: inline-size;
+}
+[data-slot="card-stack-cards"] {
+  position: relative;
+  height: calc(var(--card-height) + var(--stack-peeks) * var(--stack-peek) + var(--stack-gap));
+  overflow: clip;
+  border-radius: 16px;
+  transition: height 450ms var(--motion-ease);
+}
+[data-slot="card-stack-card"] {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  height: var(--card-height);
+  border-radius: 16px;
+  background: var(--card-color, var(--well));
+  box-shadow: 0 -6px 18px #00000047;
+  color: var(--card-ink, var(--ink));
+  text-align: start;
+  transform: translateY(calc(var(--card-peeks) * var(--stack-peek) + var(--card-opens)));
+  transition:
+    transform 500ms var(--motion-ease),
+    filter 300ms;
+}
+[data-slot="card-stack-card"][aria-pressed="false"] {
+  filter: brightness(0.82);
+}
+[data-slot="card-stack-card"][aria-pressed="false"]:hover {
+  filter: brightness(0.95);
+}
+[data-slot="card-stack-card"]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
+}
+@media (forced-colors: active) {
+  [data-slot="card-stack-card"] {
+    border: 1px solid CanvasText !important;
+  }
+}

@@ -27,6 +27,8 @@ export interface OverlayContentProps extends React.ComponentProps<
   typeof DialogPrimitive.DialogContent
 > {
   showCloseButton?: boolean;
+  /** What the corner button says to a screen reader. */
+  closeLabel?: string;
   keepMounted?: boolean;
   placement?: "viewport" | "container";
   backdrop?: boolean;
@@ -374,6 +376,7 @@ function OverlayStaticContent({
   className,
   children,
   showCloseButton,
+  closeLabel = "Close",
   placement = "viewport",
   backdrop = true,
   "data-name": name,
@@ -410,7 +413,7 @@ function OverlayStaticContent({
         {closeKey && (
           <button type="button" data-slot="overlay-close" className={CORNER_CLOSE_CLASS}>
             <AppIcon name="x" />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{closeLabel}</span>
           </button>
         )}
       </div>
@@ -421,6 +424,7 @@ function OverlayLiveContent({
   className,
   children,
   showCloseButton,
+  closeLabel = "Close",
   keepMounted: keepMountedProp,
   placement = "viewport",
   backdrop = true,
@@ -520,7 +524,7 @@ function OverlayLiveContent({
             {closeKey && (
               <OverlayClose className={CORNER_CLOSE_CLASS}>
                 <AppIcon name="x" />
-                <span className="sr-only">Close</span>
+                <span className="sr-only">{closeLabel}</span>
               </OverlayClose>
             )}
           </>

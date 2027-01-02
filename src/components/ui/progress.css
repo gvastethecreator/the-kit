@@ -29,9 +29,23 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background-color: var(--accent);
+  background-color: var(--progress-color, var(--accent));
   box-shadow: none;
   transform-origin: left;
+  transition: background-color var(--motion-duration);
+}
+/* A line over the track, for what should be there by now. */
+[data-slot="progress-marked"] {
+  position: relative;
+}
+[data-slot="progress-mark"] {
+  position: absolute;
+  inset-block: -4px;
+  width: 2px;
+  margin-inline-start: -1px;
+  border-radius: 1px;
+  background: var(--ink);
+  transition: inset-inline-start 500ms var(--motion-ease);
 }
 [data-slot="progress-buffer"] {
   background: color-mix(in oklab, var(--ink) 16%, transparent);
@@ -83,5 +97,9 @@
   [data-slot="progress-indicator"] {
     forced-color-adjust: none;
     background-color: Highlight;
+  }
+  [data-slot="progress-mark"] {
+    forced-color-adjust: none;
+    background: CanvasText;
   }
 }

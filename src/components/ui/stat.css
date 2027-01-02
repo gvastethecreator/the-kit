@@ -1,0 +1,124 @@
+[data-slot="stat-group"] {
+  container: stats / inline-size;
+}
+[data-slot="stat-row"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+/* Two in a row. When they are odd the first one takes a whole row, so none is left alone. */
+@container stats (min-width: 300px) {
+  [data-slot="stat-row"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-slot="stat-row"] > :first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@container stats (min-width: 540px) {
+  [data-slot="stat-row"]:has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  [data-slot="stat-row"] > :first-child:nth-last-child(3) {
+    grid-column: auto;
+  }
+}
+@container stats (min-width: 740px) {
+  [data-slot="stat-row"] {
+    grid-template-columns: repeat(var(--stats), minmax(0, 1fr));
+  }
+  [data-slot="stat-row"] > :first-child:nth-last-child(odd) {
+    grid-column: auto;
+  }
+}
+[data-slot="stat"] {
+  container: stat / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 4px 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: start;
+}
+[data-slot="stat"][data-plain] {
+  padding: 0;
+  background: none;
+}
+:is(button, a)[data-slot="stat"] {
+  text-decoration: none;
+  transition: background-color var(--motion-fast);
+}
+:is(button, a)[data-slot="stat"]:hover {
+  background: var(--well);
+}
+[data-slot="stat-label"],
+[data-slot="stat-value"] {
+  grid-column: 1 / -1;
+}
+[data-slot="stat-label"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+[data-slot="stat-label"] i {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+}
+[data-slot="stat-value"] {
+  font-size: min(1.5rem, 11.4cqi);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 2rem;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+[data-slot="stat-note"] {
+  align-self: end;
+  min-height: 1rem;
+  padding-top: 6px;
+  color: var(--faint, var(--muted));
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+[data-slot="stat-media"] {
+  align-self: end;
+}
+@container stat (max-width: 176px) {
+  [data-slot="stat-media"]:has([data-slot="sparkline"]) {
+    display: none;
+  }
+}
+[data-slot="stat-change"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+}
+[data-slot="stat-change"]::before {
+  content: "";
+  border: 4px solid transparent;
+  border-top: 0;
+  border-bottom: 6px solid var(--change, var(--muted));
+  transition:
+    rotate var(--motion-duration) var(--motion-ease),
+    border-color var(--motion-duration);
+}
+[data-slot="stat-change"][data-direction="down"]::before {
+  rotate: 180deg;
+}
+[data-slot="stat-change"][data-direction="same"]::before {
+  content: none;
+}
+[data-slot="stat-change"][data-tone="good"] {
+  --change: var(--signal);
+}
+[data-slot="stat-change"][data-tone="bad"] {
+  --change: var(--destructive);
+}

@@ -1,0 +1,55 @@
+[data-slot="check-track"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+[data-slot="check-track-step"] {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-control-sm);
+  background: var(--well);
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast),
+    scale var(--motion-press-duration);
+}
+[data-slot="check-track-step"][aria-pressed="true"] {
+  background: var(--track-color, var(--accent));
+  color: var(--on-accent);
+}
+[data-slot="check-track-step"][data-next]:not([aria-pressed="true"]) {
+  background: var(--tint);
+  color: var(--ink);
+}
+[data-slot="check-track-step"]:not(:disabled):active {
+  scale: 0.92;
+}
+[data-slot="check-track-step"] svg {
+  width: 14px;
+  height: 14px;
+}
+@media (hover: hover) {
+  [data-slot="check-track-step"]:not([aria-pressed="true"], :disabled):hover {
+    background: var(--tint);
+    color: var(--ink);
+  }
+}
+@media (pointer: coarse) {
+  [data-slot="check-track-step"] {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="check-track-step"][aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

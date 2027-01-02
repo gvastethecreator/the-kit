@@ -35,6 +35,10 @@ export interface ProgressProps extends RootProps {
   label?: React.ReactNode;
   showValue?: boolean;
   bufferValue?: number;
+  /** Where a line goes, in the unit of `max`: what a limit should have used by today. */
+  mark?: number;
+  /** The color of what is filled, in a line. */
+  color?: string;
   segments?: number;
   orientation?: "horizontal" | "vertical";
   trackClassName?: string;
@@ -43,6 +47,8 @@ export interface ProgressProps extends RootProps {
   motion?: MotionPreference;
   skin?: ContentSkin;
 }
+/** The primitive always says it is a progress bar. How much of a limit is used is a meter. */
+const asMeter = (props: React.ComponentProps<"div">) => <div {...props} role="meter" />;
 const TRACK_HEIGHT: Record<ProgressSize, string> = { sm: "h-0.5", default: "h-1", lg: "h-2" };
 const RING_SIZE: Record<ProgressSize, { box: number; stroke: number }> = {
   sm: { box: 16, stroke: 2 },
@@ -91,6 +97,8 @@ function Progress({
   stripe = false,
   showValue = false,
   bufferValue,
+  mark,
+  color,
   segments,
   orientation = "horizontal",
   locale,
@@ -102,8 +110,10 @@ function Progress({
 
   motion,
   skin: skinProp,
+  role,
   ...props
 }: ProgressProps) {
+  const render = role === "meter" ? asMeter : undefined;
   const {
     effectiveAnimationEngine,
     reduceMotion,
@@ -154,6 +164,7 @@ function Progress({
     const arc = unknown ? 0.28 : ratio;
     return (
       <ProgressPrimitiveRoot
+        render={render}
         data-size={size}
         data-skin={skinAttr(skin)}
         data-variant={variant}
@@ -229,8 +240,57 @@ function Progress({
       : undefined;
   const bufferRatio =
     bufferValue === undefined || unknown ? 0 : Math.max(ratio, ratioOf(bufferValue, min, max));
+  const track = (
+    <ProgressPrimitiveTrack
+      ref={trackRef}
+      className={cn(
+        "relative w-full overflow-hidden rounded-full bg-(--track) shadow-(--well-shadow)",
+        rtl && orientation !== "vertical" && "-scale-x-100",
+        TRACK_HEIGHT[size],
+        trackClassName,
+      )}
+      style={
+        {
+          ...(mask && { maskImage: mask, WebkitMaskImage: mask }),
+          ...(color && { "--progress-color": color }),
+        } as React.CSSProperties
+      }
+    >
+      {bufferRatio > 0 ? (
+        <div
+          aria-hidden="true"
+          data-slot="progress-buffer"
+          className="absolute inset-0 origin-left bg-foreground/[calc(14%*var(--track-strength))]"
+          style={{ transform: `scaleX(${bufferRatio})` }}
+        />
+      ) : null}
+      {unknown ? (
+        <div
+          ref={sweepRef}
+          aria-hidden="true"
+          data-slot="progress-sweep"
+          data-striped={stripe || undefined}
+          className={cn(
+            "absolute inset-y-0 left-0 w-2/5 rounded-full",
+            fillTone,
+            stripe &&
+              "bg-[repeating-linear-gradient(135deg,transparent_0_4px,var(--highlight-color)_4px_6px,transparent_6px_10px)]",
+            still && "left-[30%] opacity-60",
+            indicatorClassName,
+          )}
+        />
+      ) : (
+        <div
+          ref={fillRef}
+          data-slot="progress-indicator"
+          className={cn("absolute inset-0 origin-left rounded-full", fillTone, indicatorClassName)}
+        />
+      )}
+    </ProgressPrimitiveTrack>
+  );
   return (
     <ProgressPrimitiveRoot
+      render={render}
       data-size={size}
       data-skin={skinAttr(skin)}
       data-variant={variant}
@@ -247,51 +307,18 @@ function Progress({
       style={withMotionStyle(motionStyle, props.style)}
     >
       {header}
-      <ProgressPrimitiveTrack
-        ref={trackRef}
-        className={cn(
-          "relative w-full overflow-hidden rounded-full bg-(--track) shadow-(--well-shadow)",
-          rtl && orientation !== "vertical" && "-scale-x-100",
-          TRACK_HEIGHT[size],
-          trackClassName,
-        )}
-        style={mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined}
-      >
-        {bufferRatio > 0 ? (
-          <div
+      {mark === undefined ? (
+        track
+      ) : (
+        <div data-slot="progress-marked">
+          {track}
+          <span
             aria-hidden="true"
-            data-slot="progress-buffer"
-            className="absolute inset-0 origin-left bg-foreground/[calc(14%*var(--track-strength))]"
-            style={{ transform: `scaleX(${bufferRatio})` }}
+            data-slot="progress-mark"
+            style={{ insetInlineStart: `${ratioOf(mark, min, max) * 100}%` }}
           />
-        ) : null}
-        {unknown ? (
-          <div
-            ref={sweepRef}
-            aria-hidden="true"
-            data-slot="progress-sweep"
-            data-striped={stripe || undefined}
-            className={cn(
-              "absolute inset-y-0 left-0 w-2/5 rounded-full",
-              fillTone,
-              stripe &&
-                "bg-[repeating-linear-gradient(135deg,transparent_0_4px,var(--highlight-color)_4px_6px,transparent_6px_10px)]",
-              still && "left-[30%] opacity-60",
-              indicatorClassName,
-            )}
-          />
-        ) : (
-          <div
-            ref={fillRef}
-            data-slot="progress-indicator"
-            className={cn(
-              "absolute inset-0 origin-left rounded-full",
-              fillTone,
-              indicatorClassName,
-            )}
-          />
-        )}
-      </ProgressPrimitiveTrack>
+        </div>
+      )}
     </ProgressPrimitiveRoot>
   );
 }
