@@ -39,8 +39,9 @@ export function rgbToHex({ r, g, b }: Rgb) {
   return `#${toHexByte(r)}${toHexByte(g)}${toHexByte(b)}`;
 }
 
-export function hexToRgb(hex: string) {
-  return [1, 3, 5].map((index) => Number.parseInt(hex.slice(index, index + 2), 16));
+export function hexToRgb(hex: string): [r: number, g: number, b: number] {
+  const byte = (index: number) => Number.parseInt(hex.slice(index, index + 2), 16);
+  return [byte(1), byte(3), byte(5)];
 }
 
 /** The nearest color an sRGB screen shows. */
@@ -59,7 +60,7 @@ export const isNear = (one: Rgb, other: Rgb) =>
   Math.max(Math.abs(one.r - other.r), Math.abs(one.g - other.g), Math.abs(one.b - other.b)) < 1.5;
 
 /** Hue, the largest and the smallest channel (0..1): what HSV and HSL share. */
-function hueOf({ r, g, b }: Rgb) {
+function hueOf({ r, g, b }: Rgb): [h: number, max: number, min: number] {
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
   const delta = max - min;
@@ -153,7 +154,7 @@ export function channelsOf(format: ColorPickerFormat, color: Color): readonly nu
 }
 
 export function fromChannels(format: ColorPickerFormat, own: readonly number[], a: number): Color {
-  const [x, y, z] = own;
+  const [x = 0, y = 0, z = 0] = own;
   const chroma = ((1 - Math.abs(z / 50 - 1)) * y) / 100;
   const rgb =
     format === "oklch"
@@ -172,7 +173,7 @@ export function formatColor(format: ColorPickerFormat, color: Color, showAlpha: 
   const alpha = showAlpha ? Math.round(color.a * 100) : 100;
   const tail = alpha < 100 ? ` / ${alpha}%` : "";
   if (format === "oklch" || isWide(color)) {
-    const [l, c, h] = channelsOf("oklch", color);
+    const [l = 0, c = 0, h = 0] = channelsOf("oklch", color);
     return `oklch(${l.toFixed(4)} ${c.toFixed(4)} ${h.toFixed(1)}${tail})`;
   }
   const safe = toSrgb(color);
@@ -205,20 +206,21 @@ function parseColor(text: string): Color | null {
   const hex = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(text);
   if (hex) {
     const digits = text.length < 6 ? text.slice(1).replace(/./g, "$&$&") : text.slice(1);
-    const [r, g, b, a = 255] = digits.match(/../g)!.map((pair) => Number.parseInt(pair, 16));
+    const [r, g, b] = hexToRgb(`#${digits}`);
+    const a = digits.length > 6 ? Number.parseInt(digits.slice(6), 16) : 255;
     return { r, g, b, a: Number((a / 255).toFixed(3)) };
   }
   const match =
     /^(rgb|hsl|oklch|color(?=\(srgb ))a?\((?:srgb )?([-+\d.\se%,/]+?)(?:deg([-+\d.\s%,/]+))?\)$/i.exec(
       text,
     );
-  if (!match) return null;
+  if (!match?.[1]) return null;
   const syntax = match[1].toLowerCase() as keyof typeof FULL;
   const read = (part: string, full: number) =>
     part.endsWith("%") ? (parseFloat(part) / 100) * full : parseFloat(part);
   const parts = `${match[2]} ${match[3] ?? ""}`.split(/[\s,/]+/).filter(Boolean);
   const alpha = Number(clamp01(read(parts[3] ?? "1", 1)).toFixed(3));
-  const [x, y, z] = FULL[syntax].map((full, index) => {
+  const [x = 0, y = 0, z = 0] = FULL[syntax].map((full, index) => {
     const value = read(parts[index] ?? "0", full);
     // CSS itself clips the sRGB notations, and turns a hue around.
     if (full === 360) return value < 0 || value > 360 ? ((value % 360) + 360) % 360 : value;
@@ -310,18 +312,19 @@ export function sampleGradient(value: GradientValue, t: number): GradientSample 
   const { stops } = normalizeGradient(value);
   const x = clamp01(t);
   let index = 1;
-  while (index < stops.length - 1 && stops[index].position < x) index++;
+  while (index < stops.length - 1 && (stops[index]?.position ?? 1) < x) index++;
   const a = stops[index - 1];
   const b = stops[index];
+  // normalizeGradient already refuses fewer than 2 stops.
+  if (!a || !b) throw new RangeError("A gradient requires at least 2 stops.");
   const span = b.position - a.position;
   const local = span > 0 ? clamp01((x - a.position) / span) : x >= b.position ? 1 : 0;
   const alpha = a.alpha + (b.alpha - a.alpha) * local;
   const from = hexToRgb(a.color);
   const to = hexToRgb(b.color);
-  const [r, g, bl] = from.map((value, j) =>
-    alpha > 0 ? (value * a.alpha * (1 - local) + to[j] * b.alpha * local) / alpha : 0,
-  );
-  return { r, g, b: bl, alpha };
+  const mix = (channel: 0 | 1 | 2) =>
+    alpha > 0 ? (from[channel] * a.alpha * (1 - local) + to[channel] * b.alpha * local) / alpha : 0;
+  return { r: mix(0), g: mix(1), b: mix(2), alpha };
 }
 
 /** CSS `linear-gradient()`; rgba() stops keep the browser on premultiplied sRGB interpolation. */

@@ -17,7 +17,7 @@ export interface TweenOptions {
   delay?: number;
 }
 function writeFrame(
-  engine: AnimationEngine,
+  _engine: AnimationEngine,
   runtimes: EngineRuntimes,
   element: Element,
   frame: TweenProps,
