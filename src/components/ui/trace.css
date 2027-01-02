@@ -46,6 +46,10 @@
 [data-slot="trace-line"][data-state="error"]::before {
   background: var(--destructive);
 }
+/* A link around a line takes the whole line, so its focus goes around it. */
+[data-slot="trace"] a:has(> [data-slot="trace-line"]) {
+  display: block;
+}
 [data-slot="trace-trigger"] {
   display: flex;
   align-items: center;

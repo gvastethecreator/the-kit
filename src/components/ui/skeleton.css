@@ -38,3 +38,26 @@
     transform: translateX(100%);
   }
 }
+/* What is not here yet is not seen: its shape is, in the same place. */
+.ui-skeleton-boundary {
+  position: relative;
+  min-width: 0;
+}
+.ui-skeleton-capture-overlay,
+.ui-skeleton-capture-overlay > .ui-skeleton-capture-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  pointer-events: none;
+}
+.ui-skeleton > .ui-skeleton-content[data-hidden],
+.ui-skeleton-boundary > .ui-skeleton-boundary-content[data-hidden] {
+  opacity: 0;
+}
+.ui-skeleton-boundary[data-has-fixture][data-state="loading"] > .ui-skeleton-boundary-content,
+.ui-skeleton-boundary[data-transition-phase] > .ui-skeleton-fixture {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}

@@ -24,6 +24,14 @@
   background: transparent;
   box-shadow: none;
 }
+[data-slot="button-group"] > :is(.tk-outline, .tk-secondary, .tk-ghost)[aria-pressed="true"],
+[data-slot="button-group"]
+  > :is(.tk-outline, .tk-secondary, .tk-ghost)[aria-pressed="true"]:is(:hover, :active) {
+  background: var(--accent);
+  box-shadow: none;
+  color: var(--on-accent);
+  transform: none;
+}
 [data-slot="button-group"][data-orientation="horizontal"] > :first-child {
   border-start-start-radius: var(--radius-control);
   border-end-start-radius: var(--radius-control);
@@ -50,14 +58,21 @@
 }
 /* The part goes in. The plate does not move. */
 [data-slot="button-group"]
-  > :is(.tk-outline, .tk-secondary, .tk-ghost):not([aria-disabled="true"]):active {
+  > :is(.tk-outline, .tk-secondary, .tk-ghost):not(
+    [aria-disabled="true"],
+    [aria-pressed="true"]
+  ):active {
   background: color-mix(in oklab, var(--ink) 11%, transparent);
   box-shadow: none;
   transform: none;
 }
 @media (hover: hover) {
   [data-slot="button-group"]
-    > :is(.tk-outline, .tk-secondary, .tk-ghost):not([aria-disabled="true"], :active):hover {
+    > :is(.tk-outline, .tk-secondary, .tk-ghost):not(
+      [aria-disabled="true"],
+      [aria-pressed="true"],
+      :active
+    ):hover {
     background: var(--hover-tint);
   }
 }

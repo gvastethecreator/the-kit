@@ -209,10 +209,40 @@ function SelectGroup({ ...props }: React.ComponentProps<typeof SelectPrimitive.S
 }
 function SelectValue({
   className,
+  ref,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.SelectValue>) {
+  const own = React.useRef<HTMLSpanElement>(null);
+  const { motion } = useMotion(React.useContext(SelectContext)?.motion);
+  // The chosen text comes in from a little below. A change on its way goes on from where it is.
+  React.useEffect(() => {
+    const element = own.current;
+    if (!element || motion.config.reducedMotion) return;
+    let text = element.textContent;
+    let entry: Animation | undefined;
+    const observer = new MutationObserver(() => {
+      if (element.textContent === text) return;
+      text = element.textContent;
+      const moving = entry?.playState === "running";
+      const { opacity, translate } = getComputedStyle(element);
+      entry?.cancel();
+      entry = element.animate(
+        [
+          moving ? { opacity, translate } : { opacity: 0, translate: "0 0.3em" },
+          { opacity: 1, translate: "0 0" },
+        ],
+        { duration: motion.scaleDuration(180), easing: motion.easeCss },
+      );
+    });
+    observer.observe(element, { subtree: true, childList: true, characterData: true });
+    return () => {
+      observer.disconnect();
+      entry?.cancel();
+    };
+  }, [motion]);
   return (
     <SelectPrimitive.SelectValue
+      ref={useComposedRefs(own, ref)}
       className={cn("min-w-0 flex-1 truncate text-start", className)}
       {...props}
     />

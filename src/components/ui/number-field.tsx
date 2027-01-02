@@ -496,6 +496,30 @@ function SingleField({
       window.addEventListener(end, () => stop.current?.(), { signal: listeners.signal });
   };
 
+  // A number that gets wider or narrower moves the unit after it: it slides there, from where it is.
+  const placed = React.useRef(new WeakMap<Element, { left: number; glide?: Animation }>());
+  const written = waiting ? "" : (text ?? shown);
+  React.useLayoutEffect(() => {
+    const box = readout.current?.parentElement?.getBoundingClientRect().left ?? 0;
+    for (const mark of readout.current?.querySelectorAll<HTMLElement>(
+      ':scope > [data-slot="number-field-unit"]',
+    ) ?? []) {
+      const before = placed.current.get(mark);
+      const moving = before?.glide?.playState === "running";
+      const at = moving ? parseFloat(getComputedStyle(mark).translate) || 0 : 0;
+      const left = mark.getBoundingClientRect().left - box - at;
+      placed.current.set(mark, { left, glide: before?.glide });
+      if (!before || Math.abs(before.left - left) < 0.5 || timing.config.reducedMotion) continue;
+      before.glide?.cancel();
+      const glide = mark.animate(
+        { translate: [`${before.left + at - left}px 0`, "0 0"] },
+        { duration: timing.scaleDuration(160), easing: timing.easeCss },
+      );
+      placed.current.set(mark, { left, glide });
+      drive(glide);
+    }
+  }, [written, timing, drive]);
+
   const between = isPart(min, max);
   const meter = between ? (ownMeter ?? (scrub || variant === "slider" ? "fill" : "none")) : "none";
   const surface =

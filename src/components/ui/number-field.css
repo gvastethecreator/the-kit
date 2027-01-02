@@ -3,6 +3,7 @@
   gap: var(--field-gap);
   color: var(--ink);
   font-size: 0.875rem;
+  transition: opacity var(--motion-fast);
 }
 [data-slot="number-field-label"] {
   display: inline-flex;
@@ -117,7 +118,8 @@
   touch-action: manipulation;
   transition:
     background-color var(--motion-fast),
-    color var(--motion-fast);
+    color var(--motion-fast),
+    opacity var(--motion-fast);
 }
 [data-slot="number-field-steps"] button[data-way="up"] {
   border-start-end-radius: 6px;
@@ -486,7 +488,8 @@
     transform calc(var(--motion-duration) * 1.4)
       linear(0, 0.087, 0.274, 0.483, 0.67, 0.817, 0.92, 0.985, 1.02, 1.034, 1.036, 1.02, 1.008, 1),
     background-color var(--motion-fast),
-    color var(--motion-fast);
+    color var(--motion-fast),
+    opacity var(--motion-fast);
 }
 /* A finger takes the gap around it too. */
 [data-slot="number-field"][data-sides] button::after {

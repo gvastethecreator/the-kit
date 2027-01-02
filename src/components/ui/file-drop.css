@@ -91,6 +91,9 @@
   color: var(--muted);
   font-size: 0.8125rem;
 }
+[data-slot="file-drop"][data-over] [data-slot="file-drop-hint"] {
+  color: color-mix(in oklab, var(--ink) 80%, var(--muted));
+}
 [data-slot="file-drop"][data-disabled] {
   opacity: var(--disabled-opacity);
   cursor: not-allowed;
