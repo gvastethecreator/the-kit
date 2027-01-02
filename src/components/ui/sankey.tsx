@@ -120,9 +120,10 @@ export function Sankey({
   const [chosen, light] = React.useState<string>();
   const { bind, hide, tip } = usePointTip();
   const box = React.useRef<HTMLDivElement>(null);
-  const real = (nodes: readonly SankeyNode[]) => nodes.filter((node) => node.value > 0);
-  const from = useDataState(real(sources), loading && !targets.length, SHAPE[0]!);
-  const to = useDataState(real(targets), loading && !sources.length, SHAPE[1]!);
+  const fromNodes = React.useMemo(() => sources.filter((node) => node.value > 0), [sources]);
+  const toNodes = React.useMemo(() => targets.filter((node) => node.value > 0), [targets]);
+  const from = useDataState(fromNodes, loading && !targets.length, SHAPE[0]!);
+  const to = useDataState(toNodes, loading && !sources.length, SHAPE[1]!);
   const waiting = from.waiting || to.waiting;
   const keyOf = (node: SankeyNode, side: "source" | "target") => `${side}-${node.id}`;
   const lines = useLines(

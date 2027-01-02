@@ -67,16 +67,22 @@ export function Heatmap({
         getComputedStyle(box).direction === "rtl" ? -box.scrollWidth : box.scrollWidth;
   }, [shown.length]);
   const reduce = useReducedMotionPreference();
-  const values = shown
-    .map((cell) => cell.value)
-    .filter((value) => value > 0)
-    .sort((a, b) => a - b);
-  const top = max && max > 0 ? max : (values[Math.floor(values.length * 0.93)] ?? 1);
+  const top = React.useMemo(() => {
+    if (max && max > 0) return max;
+    const values = shown
+      .map((cell) => cell.value)
+      .filter((value) => value > 0)
+      .sort((a, b) => a - b);
+    return values[Math.floor(values.length * 0.93)] ?? 1;
+  }, [shown, max]);
   const grid = React.useRef<HTMLDivElement>(null);
+  const paint = React.useRef<HTMLCanvasElement>(null);
   const history = React.useRef(new Map<string, Shade>());
   const clock = React.useRef<Animation | undefined>(undefined);
-  const shares = shown.map(({ value }) =>
-    value > 0 ? Math.round(14 + Math.min(1, value / top) * 86) : 0,
+  const draw = React.useRef<() => void>(() => {});
+  const shares = React.useMemo(
+    () => shown.map(({ value }) => (value > 0 ? Math.round(14 + Math.min(1, value / top) * 86) : 0)),
+    [shown, top],
   );
   // One clock for the grid. Only cells whose shade changes have a distance to travel.
   useIsomorphicLayoutEffect(() => {
@@ -95,23 +101,116 @@ export function Heatmap({
     history.current = next;
     if (!box || waiting) return;
     let changed = false;
+    const paintOnCanvas = !waiting && !matchMedia("(forced-colors: active)").matches;
+    const cells = box.querySelectorAll<HTMLElement>("[data-slot=heatmap-cell]");
     shown.forEach(({ id }, i) => {
       const share = shares[i]!;
       const last = old.get(id);
       const delta = last && !reduce ? last.share + last.delta * rest - share : 0;
       next.set(id, { share, delta });
-      const cell = box.children[i] as HTMLElement;
+      if (paintOnCanvas) return;
+      const cell = cells[i]!;
       if (delta) {
         cell.style.setProperty("--heat-shift", `calc(${delta}% * var(--heat-rest))`);
         changed = true;
       } else if (last?.delta) cell.style.removeProperty("--heat-shift");
     });
-    if (changed)
-      clock.current = box.animate?.([{ "--heat-rest": "1" }, { "--heat-rest": "0" }], {
+    if (paintOnCanvas) changed = [...next.values()].some((shade) => shade.delta);
+    if (changed) {
+      const clockNode = paintOnCanvas ? paint.current : box;
+      clock.current = clockNode?.animate?.([{ "--heat-rest": "1" }, { "--heat-rest": "0" }], {
         duration: 260,
         easing: "cubic-bezier(0.16, 1, 0.3, 1)",
       });
-  });
+    }
+    draw.current();
+  }, [shown, shares, reduce, waiting]);
+  useIsomorphicLayoutEffect(() => {
+    const box = grid.current;
+    const canvas = paint.current;
+    if (!box || !canvas || waiting) {
+      draw.current = () => {};
+      return;
+    }
+    const probe = document.createElement("span");
+    probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none";
+    box.append(probe);
+    const palette: string[] = [];
+    const spots: { x: number; y: number; w: number; h: number }[] = [];
+    const rebuild = () => {
+      palette.length = 0;
+      for (let share = 0; share <= 100; share++) {
+        probe.style.background = `color-mix(in oklab, var(--heat-tint) ${share}%, var(--heat-base))`;
+        palette[share] = getComputedStyle(probe).backgroundColor;
+      }
+    };
+    const measure = () => {
+      spots.length = 0;
+      for (const cell of box.querySelectorAll<HTMLElement>("[data-slot=heatmap-cell]"))
+        spots.push({ x: cell.offsetLeft, y: cell.offsetTop, w: cell.offsetWidth, h: cell.offsetHeight });
+    };
+    const paintNow = () => {
+      const ratio = Math.max(1, window.devicePixelRatio || 1);
+      const width = box.clientWidth;
+      const height = box.clientHeight;
+      if (!width || !height) return;
+      if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+        canvas.width = Math.round(width * ratio);
+        canvas.height = Math.round(height * ratio);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+      }
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      if (!palette.length) rebuild();
+      if (spots.length !== shown.length) measure();
+      const progress = clock.current?.effect?.getComputedTiming().progress;
+      const rest =
+        clock.current?.playState === "running" && progress != null
+          ? 1 - progress
+          : Number.parseFloat(getComputedStyle(canvas).getPropertyValue("--heat-rest")) || 0;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      spots.forEach((spot, i) => {
+        const last = history.current.get(shown[i]?.id ?? "");
+        const share = Math.max(
+          0,
+          Math.min(100, (shares[i] ?? 0) + (last?.delta ?? 0) * rest),
+        );
+        const r = Math.min(3, spot.w / 2, spot.h / 2);
+        ctx.fillStyle = palette[Math.round(share)] ?? palette[0]!;
+        ctx.beginPath();
+        ctx.roundRect(spot.x, spot.y, spot.w, spot.h, r);
+        ctx.fill();
+      });
+    };
+    rebuild();
+    measure();
+    draw.current = paintNow;
+    paintNow();
+    let frame = 0;
+    const tick = () => {
+      paintNow();
+      if (clock.current && clock.current.playState === "running") frame = requestAnimationFrame(tick);
+    };
+    const start = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(tick);
+    };
+    const observer = new ResizeObserver(() => {
+      rebuild();
+      measure();
+      paintNow();
+    });
+    observer.observe(box);
+    clock.current?.addEventListener?.("finish", paintNow);
+    start();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      probe.remove();
+    };
+  }, [shown, shares, waiting]);
   if (!shown.length && empty !== undefined) return <DataEmpty>{empty}</DataEmpty>;
   const width = Math.ceil(shown.length / rows) || 1;
   const Cell = onSelect && !waiting ? "button" : "span";
@@ -135,8 +234,10 @@ export function Heatmap({
           role="group"
           aria-label={label}
           data-slot="heatmap-cells"
+          data-drawn={!waiting || undefined}
           onKeyDown={waiting ? undefined : rove.onKeyDown}
         >
+          {!waiting && <canvas ref={paint} aria-hidden="true" data-slot="heatmap-paint" />}
           {shown.map((cell, index) => {
             if (waiting) return <span key={cell.id} data-slot="heatmap-cell" />;
             const value = formatValue(cell.value);

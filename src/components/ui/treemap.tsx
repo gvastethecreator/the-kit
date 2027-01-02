@@ -104,7 +104,10 @@ export function Treemap({
   ...props
 }: TreemapProps) {
   const { bind, tip } = usePointTip();
-  const real = items.filter((item) => item.value > 0).sort((a, b) => b.value - a.value);
+  const real = React.useMemo(
+    () => items.filter((item) => item.value > 0).sort((a, b) => b.value - a.value),
+    [items],
+  );
   const { waiting, shown, state } = useDataState(real, loading, SHAPE);
   const rove = useRove(shown.length, 0, 1, 1);
   const box = React.useRef<HTMLDivElement>(null);

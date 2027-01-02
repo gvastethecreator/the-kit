@@ -102,6 +102,7 @@ export function SwapText({
   }
 
   const marks = React.useRef(new Map<number, HTMLElement>());
+  const motions = React.useRef(new Map<number, Animation>());
   const room = React.useRef<number>(undefined);
   const before = React.useRef<Map<number, [number, number]>>(undefined);
   useIsomorphicLayoutEffect(() => {
@@ -110,8 +111,8 @@ export function SwapText({
     before.current = at;
     for (const [key, mark] of marks.current) {
       if (reduce) {
-        for (const motion of mark.getAnimations?.() ?? [])
-          if (motion.id === "swap") motion.cancel();
+        motions.current.get(key)?.cancel();
+        motions.current.delete(key);
         continue;
       }
       at.set(key, [mark.offsetLeft, mark.offsetTop]);
@@ -125,16 +126,19 @@ export function SwapText({
       if (!last || (last[0] === left && last[1] === top)) continue;
       const mark = marks.current.get(key)!;
       if (!mark.animate) continue;
-      const running = mark.getAnimations().find((animation) => animation.id === "swap");
-      const ahead = running ? new DOMMatrix(getComputedStyle(mark).transform) : undefined;
+      const running = motions.current.get(key);
+      const active =
+        running?.playState === "running" || running?.playState === "paused" ? running : undefined;
+      const ahead = active ? new DOMMatrix(getComputedStyle(mark).transform) : undefined;
       const x = last[0] - left + (ahead?.m41 ?? 0);
       const y = last[1] - top + (ahead?.m42 ?? 0);
-      running?.cancel();
-      mark.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: "none" }], {
+      active?.cancel();
+      const motion = mark.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: "none" }], {
         id: "swap",
         duration: 260,
         easing: EASING,
       });
+      motions.current.set(key, motion);
     }
   }, [now.turn, reduce]);
 
