@@ -1,0 +1,12 @@
+[data-slot][data-state="waiting"][aria-busy="true"] {
+  pointer-events: none;
+}
+[data-slot][data-state="loading"][aria-busy="true"] {
+  opacity: 0.5;
+}
+[data-slot="data-empty"] {
+  margin: 0;
+  padding: 20px 0;
+  color: var(--muted);
+  text-align: center;
+}

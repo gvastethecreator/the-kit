@@ -1,55 +1,82 @@
 [data-slot="check-track"] {
+  --track: var(--track-color, var(--accent));
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+}
+[data-slot="check-track"][data-disabled] {
+  opacity: var(--disabled-opacity);
 }
 [data-slot="check-track-step"] {
   position: relative;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: var(--radius-control-sm);
   background: var(--well);
   color: var(--muted);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   transition:
-    background-color var(--motion-fast),
+    background-color var(--motion-duration),
     color var(--motion-fast),
     scale var(--motion-press-duration);
 }
-[data-slot="check-track-step"][aria-pressed="true"] {
-  background: var(--track-color, var(--accent));
-  color: var(--on-accent);
-}
-[data-slot="check-track-step"][data-next]:not([aria-pressed="true"]) {
-  background: var(--tint);
+[data-slot="check-track-step"][data-next] {
+  background: var(--slot);
   color: var(--ink);
 }
-[data-slot="check-track-step"]:not(:disabled):active {
-  scale: 0.92;
+[data-slot="check-track-step"][data-done] {
+  background: var(--track);
+  color: var(--on-accent);
 }
-[data-slot="check-track-step"] svg {
-  width: 14px;
-  height: 14px;
+/* Black or white, the one that reads on a color of its own. */
+[data-slot="check-track"][data-tinted] [data-slot="check-track-step"][data-done] {
+  color: oklch(from var(--track) clamp(0.16, (0.66 - l) * 1000, 0.98) 0 0);
+}
+/* The number and its tick are in the same place. One goes and the other comes. */
+[data-slot="check-track-step"] > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--motion-fast),
+    scale var(--motion-duration) var(--motion-ease);
+}
+[data-slot="check-track-step"] > svg {
+  width: 15px;
+  height: 15px;
+}
+[data-slot="check-track-step"]:not([data-done]) > svg,
+[data-slot="check-track-step"][data-done] > span {
+  opacity: 0;
+  scale: 0.8;
+}
+button[data-slot="check-track-step"]:not(:disabled):active {
+  scale: 0.96;
+}
+[data-slot="check-track-step"]:focus-visible {
+  z-index: 1;
+  outline-offset: 1px;
 }
 @media (hover: hover) {
-  [data-slot="check-track-step"]:not([aria-pressed="true"], :disabled):hover {
-    background: var(--tint);
+  button[data-slot="check-track-step"]:not([data-done], :disabled):hover {
+    background: color-mix(in oklab, var(--ink) 28%, var(--well));
     color: var(--ink);
+  }
+  button[data-slot="check-track-step"][data-done]:not(:disabled):hover {
+    background: color-mix(in oklab, var(--track) 84%, var(--well));
   }
 }
 @media (pointer: coarse) {
-  [data-slot="check-track-step"] {
-    width: 40px;
-    height: 40px;
+  button[data-slot="check-track-step"] {
+    width: 44px;
+    height: 44px;
   }
 }
 @media (forced-colors: active) {
-  [data-slot="check-track-step"][aria-pressed="true"] {
+  [data-slot="check-track-step"][data-done] {
     forced-color-adjust: none;
     background: Highlight;
-    color: HighlightText;
+    color: HighlightText !important;
   }
 }

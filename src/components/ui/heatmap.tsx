@@ -1,8 +1,10 @@
 "use client";
 import "./heatmap.css";
 import * as React from "react";
-import { usePointTip } from "@/lib/point-tip";
 import { useRove } from "@/hooks/use-rove";
+import { useIsomorphicLayoutEffect, useReducedMotionPreference } from "@/lib/animation/runtime";
+import { DataEmpty, type DataStateProps, useDataState } from "@/lib/data-state";
+import { usePointTip } from "@/lib/point-tip";
 
 export interface HeatmapCell {
   id: string;
@@ -10,21 +12,36 @@ export interface HeatmapCell {
   label: string;
   value: number;
 }
-export type HeatmapProps = Omit<React.ComponentProps<"div">, "children" | "onSelect"> & {
-  label: string;
-  /** From top to bottom and then the next column. */
-  cells: readonly HeatmapCell[];
-  rows?: number;
-  /** The value of the strongest color. Without it, one that leaves the few largest out. */
-  max?: number;
-  /** Names under the columns, as the months. */
-  columns?: readonly { at: number; label: string }[];
-  formatValue?: (value: number) => string;
-  onSelect?: (cell: HeatmapCell) => void;
-  color?: string;
-};
+export type HeatmapProps = Omit<React.ComponentProps<"div">, "children" | "onSelect"> &
+  DataStateProps & {
+    label: string;
+    /** From top to bottom and then the next column. */
+    cells: readonly HeatmapCell[];
+    rows?: number;
+    /** The value of the strongest color. Without it, one that leaves the few largest out. */
+    max?: number;
+    /** Names under the columns, as the months. One without room for its text is left out. */
+    columns?: readonly { at: number; label: string }[];
+    formatValue?: (value: number) => string;
+    onSelect?: (cell: HeatmapCell) => void;
+    color?: string;
+  };
 
-/** One square for each day. The stronger its color, the larger its value. */
+interface Shade {
+  share: number;
+  delta: number;
+}
+
+const SHAPE: readonly HeatmapCell[] = Array.from({ length: 126 }, (_, index) => ({
+  id: `shape-${index}`,
+  label: "",
+  value: 0,
+}));
+
+/**
+ * One square for each day. The stronger its color, the larger its value. When they do not fit they
+ * scroll, and the last ones are seen first.
+ */
 export function Heatmap({
   label,
   cells,
@@ -34,67 +51,139 @@ export function Heatmap({
   formatValue = String,
   onSelect,
   color,
+  loading,
+  empty,
   style,
   ...props
 }: HeatmapProps) {
   const { bind, tip } = usePointTip();
-  const rove = useRove(cells.length, cells.length - 1, rows, 1);
-  const values = cells
+  const { waiting, shown, state } = useDataState(cells, loading, SHAPE);
+  const rove = useRove(shown.length, shown.length - 1, rows, 1);
+  const strip = React.useRef<HTMLDivElement>(null);
+  useIsomorphicLayoutEffect(() => {
+    const box = strip.current;
+    if (box)
+      box.scrollLeft =
+        getComputedStyle(box).direction === "rtl" ? -box.scrollWidth : box.scrollWidth;
+  }, [shown.length]);
+  const reduce = useReducedMotionPreference();
+  const values = shown
     .map((cell) => cell.value)
     .filter((value) => value > 0)
     .sort((a, b) => a - b);
-  const top = max ?? (values[Math.floor(values.length * 0.93)] || 1);
-  const width = Math.ceil(cells.length / rows) || 1;
-  const Cell = onSelect ? "button" : "span";
+  const top = max && max > 0 ? max : (values[Math.floor(values.length * 0.93)] ?? 1);
+  const grid = React.useRef<HTMLDivElement>(null);
+  const history = React.useRef(new Map<string, Shade>());
+  const clock = React.useRef<Animation | undefined>(undefined);
+  const shares = shown.map(({ value }) =>
+    value > 0 ? Math.round(14 + Math.min(1, value / top) * 86) : 0,
+  );
+  // One clock for the grid. Only cells whose shade changes have a distance to travel.
+  useIsomorphicLayoutEffect(() => {
+    const box = grid.current;
+    const old = history.current;
+    if (
+      !reduce &&
+      box &&
+      old.size === shown.length &&
+      shown.every(({ id }, i) => old.get(id)?.share === shares[i])
+    )
+      return;
+    const rest = 1 - (clock.current?.effect?.getComputedTiming().progress ?? 1);
+    clock.current?.cancel();
+    const next = new Map<string, Shade>();
+    history.current = next;
+    if (!box || waiting) return;
+    let changed = false;
+    shown.forEach(({ id }, i) => {
+      const share = shares[i]!;
+      const last = old.get(id);
+      const delta = last && !reduce ? last.share + last.delta * rest - share : 0;
+      next.set(id, { share, delta });
+      const cell = box.children[i] as HTMLElement;
+      if (delta) {
+        cell.style.setProperty("--heat-shift", `calc(${delta}% * var(--heat-rest))`);
+        changed = true;
+      } else if (last?.delta) cell.style.removeProperty("--heat-shift");
+    });
+    if (changed)
+      clock.current = box.animate?.([{ "--heat-rest": "1" }, { "--heat-rest": "0" }], {
+        duration: 260,
+        easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      });
+  });
+  if (!shown.length && empty !== undefined) return <DataEmpty>{empty}</DataEmpty>;
+  const width = Math.ceil(shown.length / rows) || 1;
+  const Cell = onSelect && !waiting ? "button" : "span";
   return (
     <div
       {...props}
+      {...state}
       data-slot="heatmap"
       style={
-        { "--heat-rows": rows, ...(color && { "--heat": color }), ...style } as React.CSSProperties
+        {
+          "--heat-rows": rows,
+          "--heat-columns": width,
+          ...(color && { "--heat": color }),
+          ...style,
+        } as React.CSSProperties
       }
     >
-      <div
-        role="group"
-        aria-label={label}
-        data-slot="heatmap-cells"
-        onKeyDown={onSelect && rove.onKeyDown}
-      >
-        {cells.map((cell, index) => {
-          const over = bind(`${cell.label}\n${formatValue(cell.value)}`);
-          const move = onSelect && rove.item(index);
-          return (
-            <Cell
-              key={cell.id}
-              {...(onSelect
-                ? { type: "button" as const, onClick: () => onSelect(cell) }
-                : { role: "img" })}
-              aria-label={`${cell.label}: ${formatValue(cell.value)}`}
-              data-slot="heatmap-cell"
-              {...move}
-              {...over}
-              onFocus={(event: React.FocusEvent<HTMLElement>) => {
-                move?.onFocus();
-                over.onFocus(event);
-              }}
-              style={
-                {
-                  "--share": `${cell.value > 0 ? Math.round(14 + Math.min(1, cell.value / top) * 86) : 0}%`,
-                } as React.CSSProperties
-              }
-            />
-          );
-        })}
-      </div>
-      {columns.length > 0 && (
-        <div aria-hidden="true" data-slot="heatmap-names">
-          {columns.map((column) => (
-            <span key={column.at} style={{ insetInlineStart: `${(column.at / width) * 100}%` }}>
-              {column.label}
-            </span>
-          ))}
+      <div ref={strip} data-slot="heatmap-strip">
+        <div
+          ref={grid}
+          role="group"
+          aria-label={label}
+          data-slot="heatmap-cells"
+          onKeyDown={waiting ? undefined : rove.onKeyDown}
+        >
+          {shown.map((cell, index) => {
+            if (waiting) return <span key={cell.id} data-slot="heatmap-cell" />;
+            const value = formatValue(cell.value);
+            const over = bind(`${cell.label}\n${value}`);
+            const share = shares[index]!;
+            const move = rove.item(index);
+            return (
+              <Cell
+                key={cell.id}
+                {...(onSelect
+                  ? { type: "button" as const, onClick: () => onSelect(cell) }
+                  : { role: "img" })}
+                aria-label={`${cell.label}: ${value}`}
+                data-slot="heatmap-cell"
+                {...move}
+                {...over}
+                onFocus={(event: React.FocusEvent<HTMLElement>) => {
+                  move.onFocus();
+                  over.onFocus(event);
+                }}
+                style={{ "--share": `${share}%` } as React.CSSProperties}
+              />
+            );
+          })}
         </div>
-      )}
+        {columns.length > 0 && !waiting && (
+          <div aria-hidden="true" data-slot="heatmap-names">
+            {columns
+              // The next one would be over it.
+              .filter((column, index) => (columns[index + 1]?.at ?? Infinity) - column.at > 2)
+              .map((column) => (
+                <span
+                  key={column.at}
+                  // At the end it goes to the left, so it is not cut.
+                  data-last={width - column.at < 3 || undefined}
+                  style={
+                    width - column.at < 3
+                      ? { insetInlineEnd: 0 }
+                      : { insetInlineStart: `${(column.at / width) * 100}%` }
+                  }
+                >
+                  {column.label}
+                </span>
+              ))}
+          </div>
+        )}
+      </div>
       {tip}
     </div>
   );

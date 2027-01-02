@@ -1,15 +1,45 @@
+:has(> [data-slot="swap-text-part"]) {
+  text-align: match-parent;
+}
 [data-slot="swap-text-part"] {
   display: inline-block;
+  position: relative;
   white-space: pre;
 }
-[data-slot="swap-text-part"][data-new] {
-  transition:
-    opacity var(--motion-duration),
-    translate var(--motion-duration) var(--motion-ease);
+[data-slot="swap-text-part"] > span {
+  display: inline-block;
+  position: relative;
 }
-@starting-style {
-  [data-slot="swap-text-part"][data-new] {
+@keyframes swap-in {
+  from {
     opacity: 0;
-    translate: 0 0.45em;
+    translate: 0 0.25em;
+  }
+}
+@keyframes swap-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: 0 -0.25em;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="swap-text-part"][data-new] > span,
+  [data-slot="swap-text-part"] > [data-new] > span {
+    display: inline-block;
+    animation: swap-in 200ms var(--motion-ease);
+  }
+  /* The old run occupies no space and never enters the accessible name. */
+  [data-slot="swap-text-part"][data-was]::after,
+  [data-slot="swap-text-part"] > [data-was]::after {
+    content: attr(data-was) / "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: var(--swap-sides, 0 auto);
+    opacity: 0;
+    pointer-events: none;
+    animation: swap-out 160ms var(--motion-ease);
   }
 }

@@ -7,19 +7,22 @@ type TipSide = "top" | "end";
 /** One label for many marks of a drawing. It goes to the one under the pointer or with the focus. */
 export function usePointTip() {
   const box = React.useRef<HTMLDivElement>(null);
+  const target = React.useRef<Element>(null);
+  const side = React.useRef<TipSide>("top");
   const hide = React.useCallback(() => {
+    target.current = null;
     if (box.current?.matches?.(":popover-open")) box.current.hidePopover();
   }, []);
-  const show = React.useCallback((target: Element, text: string, side: TipSide = "top") => {
+  const place = React.useCallback(() => {
     const tip = box.current;
-    if (!tip?.showPopover) return;
-    tip.textContent = text;
-    if (!tip.matches(":popover-open")) tip.showPopover();
-    const at = target.getBoundingClientRect();
-    if (side === "end") {
-      const back = getComputedStyle(target).direction === "rtl";
+    const mark = target.current;
+    if (!tip || !mark) return;
+    const at = mark.getBoundingClientRect();
+    if (side.current === "end") {
+      const back = getComputedStyle(mark).direction === "rtl";
       const x = back ? at.left - tip.offsetWidth - 10 : at.right + 10;
-      tip.style.translate = `${x}px ${at.top + at.height / 2 - tip.offsetHeight / 2}px`;
+      const y = at.top + at.height / 2 - tip.offsetHeight / 2;
+      tip.style.translate = `${x}px ${Math.max(8, Math.min(innerHeight - tip.offsetHeight - 8, y))}px`;
       return;
     }
     const left = at.left + at.width / 2 - tip.offsetWidth / 2;
@@ -27,17 +30,36 @@ export function usePointTip() {
     const x = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, left));
     tip.style.translate = `${x}px ${above < 8 ? at.bottom + 8 : above}px`;
   }, []);
+  const show = React.useCallback(
+    (mark: Element, text: string, at: TipSide = "top") => {
+      const tip = box.current;
+      if (!tip?.showPopover) return;
+      target.current = mark;
+      side.current = at;
+      tip.textContent = text;
+      tip.toggleAttribute("data-named", text.includes("\n"));
+      if (!tip.matches(":popover-open")) tip.showPopover();
+      place();
+    },
+    [place],
+  );
+  // Its mark can go while it is shown.
+  React.useEffect(() => {
+    if (target.current && !target.current.isConnected) hide();
+  });
   React.useEffect(() => {
     const leave = (event: KeyboardEvent) => {
       if (event.key === "Escape") hide();
     };
-    addEventListener("scroll", hide, true);
+    // The focus scrolls the page to show its mark, and the label goes with it.
+    const scroll = () => (target.current?.matches(":focus-visible") ? place() : hide());
+    addEventListener("scroll", scroll, true);
     addEventListener("keydown", leave);
     return () => {
-      removeEventListener("scroll", hide, true);
+      removeEventListener("scroll", scroll, true);
       removeEventListener("keydown", leave);
     };
-  }, [hide]);
+  }, [hide, place]);
   const bind = (text: string, side?: TipSide) => ({
     onPointerEnter: (event: React.PointerEvent) => show(event.currentTarget, text, side),
     onPointerLeave: hide,

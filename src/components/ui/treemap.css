@@ -4,46 +4,89 @@
   min-height: 250px;
 }
 [data-slot="treemap-tile"] {
+  container: tile / size;
   position: absolute;
+  overflow: hidden;
+  border-radius: min(var(--radius-control-sm), 20%);
+  background: color-mix(in oklab, var(--tile) 20%, var(--well));
+  color: var(--ink);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  text-align: start;
+  transition: background-color var(--motion-fast);
+}
+@media (hover: hover) {
+  [data-slot="treemap-tile"]:hover {
+    background: color-mix(in oklab, var(--tile) 32%, var(--well));
+  }
+}
+button[data-slot="treemap-tile"]:active {
+  background: color-mix(in oklab, var(--tile) 42%, var(--well));
+}
+[data-slot="treemap-tile"]:focus-visible {
+  outline-offset: -2px;
+}
+[data-slot="treemap-body"] {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  overflow: hidden;
-  padding: 9px 11px;
-  border-radius: var(--radius-control-sm);
-  background: color-mix(in oklab, var(--tile) 20%, var(--well));
-  color: var(--ink);
-  font-size: 0.75rem;
-  line-height: 1.0625rem;
-  text-align: start;
-  transition:
-    inset 500ms var(--motion-ease),
-    background-color var(--motion-fast);
-}
-button[data-slot="treemap-tile"]:hover {
-  background: color-mix(in oklab, var(--tile) 34%, var(--well));
-}
-[data-slot="treemap-tile"]:focus-visible {
-  outline-offset: -3px;
+  height: 100%;
+  padding: 10px 12px;
 }
 [data-slot="treemap-name"] {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-[data-slot="treemap-name"] span:last-child:not(:first-child),
-[data-slot="treemap-name"] span:only-child {
+[data-slot="treemap-label"] {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 [data-slot="treemap-name"] svg {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
 }
 [data-slot="treemap-share"] {
-  color: var(--muted);
+  color: color-mix(in oklab, var(--ink) 78%, transparent);
   font-variant-numeric: tabular-nums;
+}
+/* What fits in each tile, by its own size: the name, then only the icon, then only its color. */
+@container tile (max-height: 56px) {
+  [data-slot="treemap-body"] {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding-block: 0;
+  }
+}
+@container tile (max-width: 92px) or (max-height: 24px) {
+  [data-slot="treemap-body"] {
+    padding-inline: 8px;
+  }
+  [data-slot="treemap-name"]:has(svg) > [data-slot="treemap-label"] {
+    display: none;
+  }
+}
+@container tile (max-width: 48px) or ((max-height: 56px) and (max-width: 150px)) {
+  [data-slot="treemap-share"] {
+    display: none;
+  }
+}
+@container tile (max-width: 48px) or (max-height: 24px) {
+  [data-slot="treemap-body"] {
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  [data-slot="treemap-label"] {
+    display: none;
+  }
+}
+@container tile (max-width: 22px) or (max-height: 22px) {
+  [data-slot="treemap-body"] {
+    display: none;
+  }
 }
 @media (forced-colors: active) {
   [data-slot="treemap-tile"] {

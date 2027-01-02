@@ -3,12 +3,12 @@
 }
 [data-slot="sankey-body"] {
   display: grid;
-  grid-template-columns: minmax(0, 216px) minmax(60px, 1fr) minmax(0, 222px);
+  grid-template-columns: minmax(0, 244px) minmax(60px, 1fr) minmax(0, 248px);
   height: var(--sankey-height);
 }
 @container sankey (max-width: 620px) {
   [data-slot="sankey-body"] {
-    grid-template-columns: minmax(0, 1fr) minmax(40px, 0.5fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.58fr) minmax(36px, 0.22fr) minmax(0, 1fr);
   }
 }
 [data-slot="sankey-drawing"] {
@@ -25,10 +25,11 @@
   overflow: visible;
 }
 [data-slot="sankey-ribbon"] {
-  fill-opacity: 0.34;
-  transition:
-    d 550ms var(--motion-ease),
-    fill-opacity var(--motion-duration);
+  fill-opacity: 0.42;
+  transition: fill-opacity var(--motion-duration);
+}
+[data-slot="sankey-ribbon"][data-open] {
+  cursor: pointer;
 }
 [data-slot="sankey"][data-lit] [data-slot="sankey-ribbon"] {
   fill-opacity: 0.07;
@@ -40,9 +41,6 @@
   position: absolute;
   width: 5px;
   border-radius: 2px;
-  transition:
-    top 550ms var(--motion-ease),
-    height 550ms var(--motion-ease);
 }
 [data-slot="sankey-labels"] {
   position: relative;
@@ -50,43 +48,85 @@
   padding: 0;
   list-style: none;
 }
-[data-slot="sankey-label"] {
+[data-slot="sankey-labels"] > li {
   position: absolute;
   inset-inline: 0;
+  translate: 0 -50%;
+}
+[data-slot="sankey-label"] {
   display: flex;
   align-items: center;
   gap: 8px;
   width: 100%;
-  height: 22px;
-  margin-top: -11px;
-  padding: 0 8px;
+  min-height: 24px;
+  padding: 4px 8px;
   border-radius: var(--radius-control-sm);
   color: var(--ink);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 16px;
   text-align: start;
-  transition:
-    top 550ms var(--motion-ease),
-    background-color var(--motion-fast);
+  transition: background-color var(--motion-fast);
 }
-button[data-slot="sankey-label"]:hover,
 [data-slot="sankey-label"][data-lit] {
-  background: var(--well);
+  background: var(--hover-tint);
+}
+button[data-slot="sankey-label"]:active {
+  background: color-mix(in oklab, var(--ink) 12%, transparent);
+}
+button[data-slot="sankey-label"]:focus-visible {
+  outline-offset: -2px;
 }
 [data-slot="sankey-label"] svg {
   flex: none;
   width: 15px;
   height: 15px;
 }
-[data-slot="sankey-name"] {
+/* A long name is read whole, in as many lines as it needs, with its amount below. */
+[data-slot="sankey-text"] {
   flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: inherit;
+  min-width: 0;
+}
+[data-slot="sankey-name"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 [data-slot="sankey-value"] {
+  --swap-sides: auto 0;
+  margin-inline-start: auto;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+@container sankey (max-width: 440px) {
+  [data-slot="sankey-body"] {
+    grid-template-columns: minmax(0, 0.74fr) minmax(56px, 0.5fr) minmax(0, 1fr);
+  }
+  /* The bar beside it already has its color, and its name needs the room. */
+  [data-slot="sankey-labels"][data-side="target"] [data-slot="sankey-icon"] {
+    display: none;
+  }
+}
+/* With little room the names come first: at the start the amount is only in the tip. */
+@container sankey (max-width: 620px) {
+  [data-slot="sankey-label"] {
+    gap: 6px;
+    padding: 4px;
+  }
+  [data-slot="sankey-labels"][data-side="source"]
+    :is([data-slot="sankey-icon"], [data-slot="sankey-value"]) {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+[data-slot="sankey"][data-state="waiting"] [data-slot="sankey-name"] {
+  flex: none;
+  width: 72px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--rail);
 }
 @media (forced-colors: active) {
   [data-slot="sankey-ribbon"],

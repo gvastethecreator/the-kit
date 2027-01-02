@@ -1,6 +1,11 @@
 "use client";
+import { SwapText } from "./swap-text";
 import "./treemap.css";
 import * as React from "react";
+import { useMorph } from "@/hooks/use-morph";
+import { useRove } from "@/hooks/use-rove";
+import { useIsomorphicLayoutEffect } from "@/lib/animation/runtime";
+import { DataEmpty, type DataStateProps, useDataState } from "@/lib/data-state";
 import { usePointTip } from "@/lib/point-tip";
 
 export interface TreemapItem {
@@ -10,16 +15,17 @@ export interface TreemapItem {
   color: string;
   icon?: React.ReactNode;
 }
-export type TreemapProps = Omit<React.ComponentProps<"div">, "children" | "onSelect"> & {
-  label: string;
-  /** From the largest to the smallest. */
-  items: readonly TreemapItem[];
-  formatValue?: (value: number) => string;
-  formatShare?: (share: number) => string;
-  onSelect?: (item: TreemapItem) => void;
-  /** Its width over its height, to draw tiles close to a square. */
-  ratio?: number;
-};
+export type TreemapProps = Omit<React.ComponentProps<"div">, "children" | "onSelect"> &
+  DataStateProps & {
+    label: string;
+    /** What is zero or less has no tile. */
+    items: readonly TreemapItem[];
+    formatValue?: (value: number) => string;
+    formatShare?: (share: number) => string;
+    onSelect?: (item: TreemapItem) => void;
+    /** Its width over its height before it is measured, as on a server. */
+    ratio?: number;
+  };
 interface Tile extends TreemapItem {
   x: number;
   y: number;
@@ -27,32 +33,40 @@ interface Tile extends TreemapItem {
   height: number;
 }
 
+const MOVES = { '[data-slot="treemap-tile"]': ["inset"] };
+const SHAPE: readonly TreemapItem[] = [8, 6, 4, 3, 2, 1].map((value, index) => ({
+  id: `shape-${index}`,
+  label: "",
+  value,
+  color: "var(--slot)",
+}));
+
 /** Fills the box row by row, and starts another one when the tiles would get longer. */
 function pack(items: readonly TreemapItem[], ratio: number): Tile[] {
   const total = items.reduce((all, item) => all + item.value, 0) || 1;
-  const rest = items
-    .filter((item) => item.value > 0)
-    .map((item) => ({ ...item, size: (item.value / total) * 10000 }));
+  const rest = items.map((item) => ({ ...item, size: (item.value / total) * 10000 }));
   const tiles: Tile[] = [];
   let [x, y, width, height] = [0, 0, 100, 100];
-  while (rest.length) {
+  let from = 0;
+  while (from < rest.length) {
     const side = Math.min(width * ratio, height);
-    const row: typeof rest = [];
+    const worst = (area: number, size: number) =>
+      Math.max((side * side * size) / area ** 2, area ** 2 / (side * side * size));
+    const largest = rest[from]!.size * ratio;
+    let to = from;
     let area = 0;
     let best = Infinity;
-    while (rest.length) {
-      const next = area + rest[0]!.size * ratio;
-      const worst = Math.max(
-        ...[...row, rest[0]!].map((item) => {
-          const size = item.size * ratio;
-          return Math.max((side * side * size) / next ** 2, next ** 2 / (side * side * size));
-        }),
-      );
-      if (worst > best) break;
-      best = worst;
-      area = next;
-      row.push(rest.shift()!);
+    while (to < rest.length) {
+      const size = rest[to]!.size * ratio;
+      // They come from the largest to the smallest, so only the two ends can be the longest tile.
+      const now = Math.max(worst(area + size, largest), worst(area + size, size));
+      if (now > best) break;
+      best = now;
+      area += size;
+      to++;
     }
+    const row = rest.slice(from, to);
+    from = to;
     const size = row.reduce((all, item) => all + item.size, 0);
     const lying = width * ratio < height;
     const thick = size / (lying ? width : height);
@@ -85,23 +99,70 @@ export function Treemap({
   formatShare = (share) => `${Math.round(share * 100)}%`,
   onSelect,
   ratio = 1.7,
+  loading,
+  empty,
   ...props
 }: TreemapProps) {
   const { bind, tip } = usePointTip();
-  const total = items.reduce((all, item) => all + item.value, 0) || 1;
-  const Tile = onSelect ? "button" : "div";
+  const real = items.filter((item) => item.value > 0).sort((a, b) => b.value - a.value);
+  const { waiting, shown, state } = useDataState(real, loading, SHAPE);
+  const rove = useRove(shown.length, 0, 1, 1);
+  const box = React.useRef<HTMLDivElement>(null);
+  // The shape it has, so the tiles are close to a square at any width. Steps of a tenth are enough.
+  const [shape, measure] = React.useState<number>();
+  const none = !shown.length;
+  useIsomorphicLayoutEffect(() => {
+    const node = box.current;
+    if (!node) return;
+    const look = () => {
+      if (node.clientWidth && node.clientHeight)
+        measure(Math.max(0.1, Math.round((node.clientWidth / node.clientHeight) * 10) / 10));
+    };
+    look();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(look);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [none]);
+  useMorph(box, MOVES, shape);
+  if (none && empty !== undefined) return <DataEmpty>{empty}</DataEmpty>;
+  const total = shown.reduce((all, item) => all + item.value, 0) || 1;
+  const Tile = onSelect && !waiting ? "button" : "div";
   return (
-    <div {...props} role="group" aria-label={label} data-slot="treemap">
-      {pack(items, ratio).map((tile) => {
+    <div
+      {...props}
+      {...state}
+      ref={box}
+      role="group"
+      aria-label={label}
+      data-slot="treemap"
+      onKeyDown={(event) => {
+        props.onKeyDown?.(event);
+        if (!event.defaultPrevented && !waiting) rove.onKeyDown(event);
+      }}
+    >
+      {pack(shown, shape ?? ratio).map((tile, index) => {
         const share = formatShare(tile.value / total);
-        const named = tile.width > 17 && tile.height > 13;
+        const over = bind(`${tile.label}\n${formatValue(tile.value)} · ${share}`);
+        const move = rove.item(index);
         return (
           <Tile
             key={tile.id}
-            {...(onSelect && { type: "button" as const, onClick: () => onSelect(tile) })}
-            {...bind(`${tile.label}\n${formatValue(tile.value)} · ${share}`)}
-            {...(!onSelect && { role: "img" })}
-            aria-label={`${tile.label}: ${formatValue(tile.value)}, ${share}`}
+            data-morph={tile.id}
+            {...(waiting
+              ? { "aria-hidden": true }
+              : {
+                  ...(onSelect
+                    ? { type: "button" as const, onClick: () => onSelect(tile) }
+                    : { role: "img" }),
+                  ...move,
+                  ...over,
+                  onFocus: (event: React.FocusEvent) => {
+                    move.onFocus();
+                    over.onFocus(event);
+                  },
+                  "aria-label": `${tile.label} ${share}, ${formatValue(tile.value)}`,
+                })}
             data-slot="treemap-tile"
             style={
               {
@@ -110,13 +171,15 @@ export function Treemap({
               } as React.CSSProperties
             }
           >
-            {(named || (tile.width > 6 && tile.height > 9)) && (
-              <span data-slot="treemap-name">
-                {tile.icon && <span style={{ color: tile.color }}>{tile.icon}</span>}
-                {(named || !tile.icon) && <span>{tile.label}</span>}
+            {!waiting && (
+              <span data-slot="treemap-body">
+                <span data-slot="treemap-name">
+                  {tile.icon && <span style={{ color: tile.color }}>{tile.icon}</span>}
+                  <span data-slot="treemap-label">{tile.label}</span>
+                </span>{" "}
+                <SwapText data-slot="treemap-share">{share}</SwapText>
               </span>
             )}
-            {named && tile.height > 20 && <span data-slot="treemap-share">{share}</span>}
           </Tile>
         );
       })}

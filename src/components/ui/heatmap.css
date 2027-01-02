@@ -1,35 +1,82 @@
+@property --heat-rest {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --heat-tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --heat-base {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
 [data-slot="heatmap"] {
   --heat: var(--accent);
+  --heat-gap: 3px;
+}
+/* The room around is for the light of the cells at the edge. */
+[data-slot="heatmap-strip"] {
   display: grid;
-  gap: 7px;
+  gap: 8px;
+  margin: -4px;
+  padding: 4px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+[data-slot="heatmap-cells"],
+[data-slot="heatmap-names"] {
+  width: 100%;
+  min-width: calc(var(--heat-columns) * (9px + var(--heat-gap)) - var(--heat-gap));
+  max-width: calc(var(--heat-columns) * (34px + var(--heat-gap)) - var(--heat-gap));
 }
 [data-slot="heatmap-cells"] {
+  --heat-tint: var(--heat);
+  --heat-base: var(--well);
+  transition:
+    --heat-tint 260ms var(--motion-ease),
+    --heat-base 260ms var(--motion-ease);
   display: grid;
   grid-auto-flow: column;
   grid-template-rows: repeat(var(--heat-rows), auto);
   grid-auto-columns: minmax(0, 1fr);
-  gap: 3px;
+  gap: var(--heat-gap);
 }
 [data-slot="heatmap-cell"] {
   display: block;
   aspect-ratio: 1;
   border-radius: 3px;
-  background: color-mix(in oklab, var(--heat) var(--share), var(--well));
-  transition: background-color 300ms;
+  background: color-mix(
+    in oklab,
+    var(--heat-tint) calc(var(--share, 0%) + var(--heat-shift, 0%)),
+    var(--heat-base)
+  );
+  transition: box-shadow var(--motion-fast);
 }
-button[data-slot="heatmap-cell"]:hover {
-  background: var(--ink);
+/* The one under the pointer keeps its color, which is what it says. */
+@media (hover: hover) {
+  [data-slot="heatmap-cell"]:hover {
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 0 1.5px var(--ink);
+  }
+}
+button[data-slot="heatmap-cell"]:active {
+  box-shadow: 0 0 0 1px var(--ink);
 }
 [data-slot="heatmap-cell"]:focus-visible {
-  z-index: 1;
+  position: relative;
+  z-index: 2;
   outline-offset: 1px;
 }
 [data-slot="heatmap-names"] {
   position: relative;
-  height: 15px;
+  height: 16px;
   color: var(--faint, var(--muted));
-  font-size: 0.6875rem;
-  line-height: 15px;
+  font-size: 0.75rem;
+  line-height: 16px;
 }
 [data-slot="heatmap-names"] span {
   position: absolute;

@@ -1,5 +1,7 @@
 [data-slot="bar-list"] {
+  position: relative;
   display: grid;
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -8,26 +10,40 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 2px 12px;
-  width: calc(100% + 16px);
-  min-height: 36px;
-  margin-inline: -8px;
-  padding: 5px 8px;
+  gap: 4px 12px;
+  width: 100%;
+  min-height: 38px;
+  padding-block: 5px;
   border-radius: var(--radius-control);
   color: var(--ink);
+  line-height: 1.25rem;
   text-align: start;
   text-decoration: none;
   transition: background-color var(--motion-fast);
 }
+/* The light under the pointer comes out of the edges and the text stays in its line. */
+:is(button, a)[data-slot="bar-list-row"] {
+  width: calc(100% + 16px);
+  margin-inline: -8px;
+  padding-inline: 8px;
+}
 [data-slot="bar-list-row"]:has(> [data-slot="bar-list-icon"]) {
   grid-template-columns: 16px minmax(0, 1fr) auto;
 }
-:is(button, a)[data-slot="bar-list-row"]:hover {
-  background: var(--well);
+@media (hover: hover) {
+  :is(button, a)[data-slot="bar-list-row"]:hover {
+    background: var(--hover-tint);
+  }
+}
+:is(button, a)[data-slot="bar-list-row"]:active {
+  background: color-mix(in oklab, var(--ink) 12%, transparent);
+}
+:is(button, a)[data-slot="bar-list-row"]:focus-visible {
+  outline-offset: -2px;
 }
 [data-slot="bar-list-icon"] svg {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
 }
 [data-slot="bar-list-label"] {
   overflow: hidden;
@@ -35,25 +51,42 @@
   white-space: nowrap;
 }
 [data-slot="bar-list-value"] {
+  position: relative;
+  --swap-sides: auto 0;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 [data-slot="bar-list-bar"] {
   grid-column: -3 / -1;
   height: 4px;
-  margin-bottom: 3px;
   overflow: hidden;
   border-radius: 2px;
-  background: color-mix(in oklab, var(--ink) 7%, transparent);
+  background: var(--rail);
 }
 [data-slot="bar-list-bar"] i {
   display: block;
+  min-width: 4px;
   height: 100%;
   border-radius: 2px;
   background: var(--accent);
   transition:
-    width 500ms var(--motion-ease),
+    opacity var(--motion-duration),
     background-color var(--motion-duration);
+}
+[data-slot="bar-list-bar"] i[data-none] {
+  min-width: 0;
+  opacity: 0;
+}
+[data-slot="bar-list"][data-state="waiting"] {
+  & [data-slot="bar-list-label"] {
+    height: 10px;
+    width: 96px;
+    border-radius: 5px;
+    background: var(--rail);
+  }
+  & [data-slot="bar-list-bar"] i {
+    background: color-mix(in oklab, var(--ink) 12%, var(--well));
+  }
 }
 @media (pointer: coarse) {
   [data-slot="bar-list-row"] {
@@ -61,6 +94,10 @@
   }
 }
 @media (forced-colors: active) {
+  [data-slot="bar-list-bar"] {
+    forced-color-adjust: none;
+    background: Canvas;
+  }
   [data-slot="bar-list-bar"] i {
     forced-color-adjust: none;
     background: CanvasText !important;

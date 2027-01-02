@@ -17,19 +17,35 @@
   height: var(--card-height);
   border-radius: 16px;
   background: var(--card-color, var(--well));
-  box-shadow: 0 -6px 18px #00000047;
   color: var(--card-ink, var(--ink));
   text-align: start;
   transform: translateY(calc(var(--card-peeks) * var(--stack-peek) + var(--card-opens)));
   transition:
-    transform 500ms var(--motion-ease),
+    transform 450ms var(--motion-ease),
+    translate 180ms var(--motion-ease),
+    box-shadow 300ms,
     filter 300ms;
+}
+[data-slot="card-stack-card"][data-tinted] {
+  color: oklch(from var(--card-color) clamp(0.16, (0.66 - l) * 1000, 0.98) 0 0);
+}
+[data-slot="card-stack-card"][data-over] {
+  box-shadow: 0 -4px 14px #0000003d;
 }
 [data-slot="card-stack-card"][aria-pressed="false"] {
   filter: brightness(0.82);
 }
-[data-slot="card-stack-card"][aria-pressed="false"]:hover {
-  filter: brightness(0.95);
+@media (hover: hover) {
+  [data-slot="card-stack-card"][aria-pressed="false"]:hover {
+    filter: none;
+  }
+  /* A covered one comes up a little. The first one has no room above. */
+  [data-slot="card-stack-card"][aria-pressed="false"]:not(:first-child):hover:not(:active) {
+    translate: 0 -3px;
+  }
+}
+[data-slot="card-stack-card"][aria-pressed="false"]:active {
+  translate: 0 0;
 }
 [data-slot="card-stack-card"]:focus-visible {
   outline: 2px solid currentColor;

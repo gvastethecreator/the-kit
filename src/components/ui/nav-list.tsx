@@ -1,4 +1,5 @@
 "use client";
+import { SwapText } from "./swap-text";
 import "./nav-list.css";
 import * as React from "react";
 import { usePointTip } from "@/lib/point-tip";
@@ -61,14 +62,39 @@ export function NavItem({
   current,
   href,
   style,
+  onPointerEnter,
+  onPointerLeave,
+  onFocus,
+  onBlur,
   ...props
 }: NavItemProps) {
   const nav = React.useContext(Nav);
+  const over = nav?.bind(count ? `${label} · ${count}` : label, "end");
+  // Its name comes out when the row does not show all of it.
+  const cut = (row: HTMLElement) => {
+    const name = row.querySelector('[data-slot="nav-label"]');
+    return nav?.collapsed || (name ? name.scrollWidth > name.clientWidth : false);
+  };
   return (
     <li>
       <a
         {...props}
-        {...(nav?.collapsed && nav.bind(count ? `${label} · ${count}` : label, "end"))}
+        onPointerEnter={(event) => {
+          onPointerEnter?.(event);
+          if (cut(event.currentTarget)) over?.onPointerEnter(event);
+        }}
+        onPointerLeave={(event) => {
+          onPointerLeave?.(event);
+          over?.onPointerLeave();
+        }}
+        onFocus={(event) => {
+          onFocus?.(event);
+          if (cut(event.currentTarget)) over?.onFocus(event);
+        }}
+        onBlur={(event) => {
+          onBlur?.(event);
+          over?.onBlur();
+        }}
         href={href}
         aria-current={current ? "page" : undefined}
         data-slot="nav-item"
@@ -76,7 +102,7 @@ export function NavItem({
       >
         {icon}
         <span data-slot="nav-label">{label}</span>
-        {count ? <span data-slot="nav-count">{count}</span> : null}
+        {count ? <SwapText data-slot="nav-count">{String(count)}</SwapText> : null}
       </a>
     </li>
   );

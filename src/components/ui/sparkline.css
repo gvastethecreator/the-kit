@@ -1,23 +1,28 @@
 [data-slot="sparkline"] {
-  display: flex;
+  --spark-height: 22px;
+  display: inline-flex;
   flex: none;
   align-items: flex-end;
   gap: 2px;
-  height: 22px;
+  max-width: 100%;
+  height: var(--spark-height);
   color: var(--muted);
 }
 [data-slot="sparkline"][data-variant="line"] {
-  display: block;
+  display: inline-block;
   width: 120px;
   height: 26px;
   overflow: visible;
 }
 [data-slot="sparkline"] i {
+  flex-shrink: 1;
   width: 4px;
-  border-radius: 1.5px 1.5px 0 0;
-  background: color-mix(in oklab, currentColor 34%, var(--well));
+  min-width: 1px;
+  border-radius: 1.5px;
+  background: color-mix(in oklab, currentColor 62%, var(--well));
   transition:
     height 400ms var(--motion-ease),
+    margin 400ms var(--motion-ease),
     background-color var(--motion-duration);
 }
 [data-slot="sparkline"] i:last-child {
@@ -36,6 +41,9 @@
   scale: -1 1;
 }
 @media (forced-colors: active) {
+  [data-slot="sparkline"] {
+    color: CanvasText;
+  }
   [data-slot="sparkline"] i {
     forced-color-adjust: none;
     background: CanvasText;

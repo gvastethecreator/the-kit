@@ -309,18 +309,21 @@ export function CalendarDay({
     return (
       <Primitive.CalendarDay
         {...props}
-        {...(said && {
-          "aria-label": `${date.toLocaleDateString(board.locale, { dateStyle: "full", timeZone: "UTC" })}: ${said}`,
-        })}
+        {...(said && { "aria-label": "" })}
         data-future={(board.today && props.value > board.today) || undefined}
       >
         {(state) => (
-          <span data-slot="calendar-day-board">
-            <span data-slot="calendar-day-label">{state.label}</span>
-            <span aria-hidden="true" data-slot="calendar-day-detail">
+          <>
+            {said && (
+              <span className="sr-only">
+                {`${date.toLocaleDateString(board.locale, { dateStyle: "full", timeZone: "UTC" })}: ${said}`}
+              </span>
+            )}
+            <span aria-hidden="true" data-slot="calendar-day-board">
+              <span data-slot="calendar-day-label">{state.label}</span>
               {board.renderDay!(props.value)}
             </span>
-          </span>
+          </>
         )}
       </Primitive.CalendarDay>
     );

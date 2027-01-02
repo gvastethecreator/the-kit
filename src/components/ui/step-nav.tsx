@@ -1,6 +1,9 @@
+"use client";
 import "./step-nav.css";
 import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useIsomorphicLayoutEffect } from "@/lib/animation/runtime";
+import { SwapText } from "./swap-text";
 
 export type StepNavProps = Omit<React.ComponentProps<"div">, "children"> & {
   /** What it goes through: "Month". */
@@ -25,6 +28,22 @@ export function StepNav({
   children,
   ...props
 }: StepNavProps) {
+  const box = React.useRef<HTMLDivElement>(null);
+  // The widest place so far keeps its room, so the arrow stays under the pointer.
+  const widest = React.useRef(0);
+  useIsomorphicLayoutEffect(() => {
+    const nav = box.current;
+    if (!nav) return;
+    const place = nav.children[1];
+    if (!(place instanceof HTMLElement)) return;
+    place.style.minWidth = "";
+    widest.current = Math.max(widest.current, Math.ceil(place.getBoundingClientRect().width));
+    const room =
+      (nav.parentElement?.clientWidth ?? nav.clientWidth) -
+      nav.firstElementChild!.clientWidth -
+      nav.lastElementChild!.clientWidth;
+    place.style.minWidth = `${Math.min(widest.current, Math.max(0, room))}px`;
+  }, [children]);
   const arrow = (name: string, Icon: typeof ChevronLeft, go?: () => void) => (
     <button
       type="button"
@@ -39,13 +58,17 @@ export function StepNav({
     </button>
   );
   return (
-    <div {...props} role="group" aria-label={label} data-slot="step-nav">
+    <div {...props} ref={box} role="group" aria-label={label} data-slot="step-nav">
       {arrow(previousLabel, ChevronLeft, onPrevious)}
       {React.isValidElement(children) ? (
         children
       ) : (
-        <span aria-live="polite" data-slot="step-nav-place">
-          {children}
+        <span aria-live="polite" aria-atomic="true" data-slot="step-nav-place">
+          {typeof children === "string" || typeof children === "number" ? (
+            <SwapText>{String(children)}</SwapText>
+          ) : (
+            children
+          )}
         </span>
       )}
       {arrow(nextLabel, ChevronRight, onNext)}

@@ -3,6 +3,7 @@ import "./widget-board.css";
 import * as React from "react";
 import { GripVertical, MoveHorizontal, X } from "lucide-react";
 import { useTravel } from "@/hooks/use-travel";
+import { DataEmpty } from "@/lib/data-state";
 import { useIsomorphicLayoutEffect, useReducedMotionPreference } from "@/lib/animation/runtime";
 
 export interface WidgetBoardItem {
@@ -16,12 +17,15 @@ export type WidgetBoardLabels = {
   remove: (name: string) => string;
   /** Said after a move with the keyboard. */
   moved: (name: string, place: number, total: number) => string;
+  /** Said after a change of width, in columns of twelve. */
+  resized: (name: string, size: number) => string;
 };
 const LABELS: WidgetBoardLabels = {
   move: (name) => `Move ${name} with the arrows`,
   resize: (name) => `Change the width of ${name}`,
   remove: (name) => `Remove ${name}`,
   moved: (name, place, total) => `${name}: ${place} of ${total}`,
+  resized: (name, size) => `${name}: ${size} of 12`,
 };
 export type WidgetBoardProps = Omit<React.ComponentProps<"div">, "children"> & {
   items: readonly WidgetBoardItem[];
@@ -34,6 +38,8 @@ export type WidgetBoardProps = Omit<React.ComponentProps<"div">, "children"> & {
   nameOf: (item: WidgetBoardItem) => string;
   renderItem: (item: WidgetBoardItem) => React.ReactNode;
   labels?: Partial<WidgetBoardLabels>;
+  /** What to say when there are no cards. */
+  empty?: React.ReactNode;
 };
 interface Held {
   id: string;
@@ -45,14 +51,19 @@ interface Held {
   x: number;
   y: number;
   over: string | null;
+  frame: number;
 }
 
 const scrollerOf = (node: Element | null): Element | null =>
-  !node ||
-  (node.scrollHeight > node.clientHeight + 1 &&
-    /auto|scroll/.test(getComputedStyle(node).overflowY))
-    ? node
-    : scrollerOf(node.parentElement);
+  !node
+    ? document.scrollingElement
+    : node.scrollHeight > node.clientHeight + 1 &&
+        /auto|scroll/.test(getComputedStyle(node).overflowY)
+      ? node
+      : scrollerOf(node.parentElement);
+
+/** How near the edge the hand has to be to scroll, in pixels. */
+const EDGE = 60;
 
 /** Cards on twelve columns. The one in the hand follows the pointer and the others make room. */
 export function WidgetBoard({
@@ -63,6 +74,7 @@ export function WidgetBoard({
   nameOf,
   renderItem,
   labels,
+  empty,
   ...props
 }: WidgetBoardProps) {
   const words = { ...LABELS, ...labels };
@@ -90,6 +102,7 @@ export function WidgetBoard({
     const hand = held.current;
     if (!hand) return;
     held.current = null;
+    cancelAnimationFrame(hand.frame);
     const at = hand.node.style.transform;
     hand.node.style.transform = "";
     delete hand.node.dataset.held;
@@ -114,17 +127,35 @@ export function WidgetBoard({
     return () => removeEventListener("keydown", cancel, true);
   });
 
-  const move = (event: React.PointerEvent) => {
+  const move = (event: PointerEvent) => {
     const hand = held.current;
     if (!hand || event.pointerId !== hand.pointer) return;
     hand.x = event.clientX;
     hand.y = event.clientY;
+    cancelAnimationFrame(hand.frame);
+    glide();
+    reach();
+  };
+  /** Near an edge it scrolls for as long as the hand is there, faster the nearer it is. */
+  const glide = () => {
+    const hand = held.current;
     const scroller = scrollerOf(grid.current);
-    const box = scroller?.getBoundingClientRect();
-    if (scroller && box) {
-      if (hand.y > box.bottom - 60) scroller.scrollTop += 14;
-      if (hand.y < box.top + 60) scroller.scrollTop -= 14;
-    }
+    if (!hand || !scroller) return;
+    const page = scroller === document.scrollingElement;
+    const box = scroller.getBoundingClientRect();
+    const top = page ? 0 : Math.max(0, box.top);
+    const bottom = page ? innerHeight : Math.min(innerHeight, box.bottom);
+    const past = Math.max(0, hand.y - bottom + EDGE) - Math.max(0, top + EDGE - hand.y);
+    if (!past) return;
+    const before = scroller.scrollTop;
+    scroller.scrollTop += Math.sign(past) * Math.ceil((Math.min(EDGE, Math.abs(past)) / EDGE) * 14);
+    if (scroller.scrollTop === before) return;
+    follow();
+    hand.frame = requestAnimationFrame(() => latest.current.glide());
+  };
+  const reach = () => {
+    const hand = held.current;
+    if (!hand) return;
     follow();
     const over =
       document
@@ -142,10 +173,56 @@ export function WidgetBoard({
     setOrder(ids);
   };
   const change = (next: WidgetBoardItem[]) => onItemsChange?.(next);
+  // The frames of a scroll outlive the render that started them.
+  const latest = React.useRef({ glide, move, release });
+  useIsomorphicLayoutEffect(() => {
+    latest.current = {
+      move,
+      release,
+      glide: () => {
+        glide();
+        reach();
+      },
+    };
+  });
+  // The card in the hand can go to another place in the page, and with that it loses the pointer.
+  React.useEffect(() => {
+    if (!editing) return;
+    const go = (event: PointerEvent) => latest.current.move(event);
+    const drop = (event: PointerEvent) => {
+      if (event.pointerId === held.current?.pointer)
+        latest.current.release(event.type === "pointerup");
+    };
+    addEventListener("pointermove", go);
+    addEventListener("pointerup", drop);
+    addEventListener("pointercancel", drop);
+    return () => {
+      removeEventListener("pointermove", go);
+      removeEventListener("pointerup", drop);
+      removeEventListener("pointercancel", drop);
+    };
+  }, [editing]);
+  useIsomorphicLayoutEffect(() => {
+    if (!editing || reduce) return;
+    const controls = grid.current?.querySelectorAll('[data-slot="widget-tools"] > button') ?? [];
+    const motions = [...controls].map((button) =>
+      button.animate?.([{ opacity: 0, scale: 0.94 }, {}], {
+        duration: 180,
+        easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      }),
+    );
+    return () => motions.forEach((motion) => motion?.cancel());
+  }, [editing, reduce]);
+  React.useEffect(
+    () => () => {
+      if (held.current) cancelAnimationFrame(held.current.frame);
+    },
+    [],
+  );
 
   return (
     <div {...props} data-slot="widget-board" data-editing={editing || undefined}>
-      <div ref={grid} data-slot="widget-board-grid">
+      <div ref={grid} data-slot="widget-board-grid" tabIndex={-1}>
         {shown.map((item, index) => {
           const name = nameOf(item);
           const sizes = sizesOf(item);
@@ -160,11 +237,16 @@ export function WidgetBoard({
                 if (
                   !editing ||
                   event.button ||
-                  (event.target as Element).closest("button:not([data-move])")
+                  (event.target as Element).closest("button:not([data-move])") ||
+                  // A finger on the card scrolls the page. It takes the card by its handle.
+                  (event.pointerType === "touch" &&
+                    !(event.target as Element).closest("[data-move]"))
                 )
                   return;
                 const node = event.currentTarget;
                 const box = node.getBoundingClientRect();
+                for (const motion of node.getAnimations())
+                  if (motion.id === "travel") motion.cancel();
                 held.current = {
                   id: item.id,
                   node,
@@ -174,13 +256,11 @@ export function WidgetBoard({
                   x: event.clientX,
                   y: event.clientY,
                   over: null,
+                  frame: 0,
                 };
                 node.dataset.held = "";
-                node.setPointerCapture?.(event.pointerId);
+                follow();
               }}
-              onPointerMove={move}
-              onPointerUp={() => release(true)}
-              onPointerCancel={() => release(false)}
             >
               <div data-slot="widget-body" inert={editing}>
                 {renderItem(item)}
@@ -193,13 +273,19 @@ export function WidgetBoard({
                     aria-label={words.move(name)}
                     title={words.move(name)}
                     onKeyDown={(event) => {
-                      const step = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[
-                        event.key
-                      ];
-                      const to = index + (step ?? 0);
-                      if (!step) return;
+                      const side =
+                        getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1;
+                      const to = {
+                        ArrowUp: index - 1,
+                        ArrowDown: index + 1,
+                        ArrowLeft: index - side,
+                        ArrowRight: index + side,
+                        Home: 0,
+                        End: shown.length - 1,
+                      }[event.key];
+                      if (to === undefined) return;
                       event.preventDefault();
-                      if (to < 0 || to >= shown.length) return;
+                      if (to === index || to < 0 || to >= shown.length) return;
                       const next = [...shown];
                       next.splice(index, 1);
                       next.splice(to, 0, item);
@@ -219,6 +305,7 @@ export function WidgetBoard({
                       onClick={() => {
                         const size = sizes[(sizes.indexOf(item.size) + 1) % sizes.length]!;
                         change(shown.map((one) => (one.id === item.id ? { ...one, size } : one)));
+                        say(words.resized(name, size));
                       }}
                     >
                       <MoveHorizontal aria-hidden="true" />
@@ -233,8 +320,11 @@ export function WidgetBoard({
                       change(shown.filter((one) => one.id !== item.id));
                       // The focus goes on to the one that takes its place.
                       requestAnimationFrame(() => {
-                        const left = grid.current?.querySelectorAll<HTMLElement>("[data-remove]");
-                        left?.[Math.min(index, left.length - 1)]?.focus();
+                        // Without the one that is still fading.
+                        const left = grid.current?.querySelectorAll<HTMLElement>(
+                          '[data-slot="widget"]:not([inert]) [data-remove]',
+                        );
+                        (left?.[Math.min(index, left.length - 1)] ?? grid.current)?.focus();
                       });
                     }}
                   >
@@ -246,6 +336,7 @@ export function WidgetBoard({
           );
         })}
       </div>
+      {!shown.length && empty !== undefined && <DataEmpty>{empty}</DataEmpty>}
       <span role="status" className="sr-only">
         {said}
       </span>

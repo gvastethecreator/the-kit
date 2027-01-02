@@ -347,9 +347,6 @@
   padding: 9px 10px;
   line-height: 1.0625rem;
 }
-[data-slot="calendar-day-detail"] {
-  display: contents;
-}
 [data-slot="calendar-day-board"] > [data-slot="calendar-day-label"] {
   margin-bottom: auto;
   color: var(--muted);

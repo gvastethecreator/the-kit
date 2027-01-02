@@ -2,6 +2,7 @@
   container: board / inline-size;
 }
 [data-slot="widget-board-grid"] {
+  position: relative;
   display: grid;
   grid-auto-flow: dense;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -10,7 +11,12 @@
 [data-slot="widget"] {
   position: relative;
   display: grid;
+  min-width: 0;
   grid-column: span var(--widget-size);
+}
+[data-slot="widget-board-grid"]:focus-visible:not(:has(> [data-travel])) {
+  min-height: 4px;
+  outline-offset: 2px;
 }
 /* With half the room, what was narrow takes half of it and the rest the whole row. */
 @container board (max-width: 860px) {
@@ -32,7 +38,6 @@
 }
 [data-slot="widget-board"][data-editing] [data-slot="widget"] {
   cursor: grab;
-  touch-action: none;
   user-select: none;
 }
 [data-slot="widget-board"][data-editing] [data-slot="widget-body"] {
@@ -58,17 +63,6 @@
   background: var(--popup);
   box-shadow: var(--popup-shadow);
 }
-@starting-style {
-  [data-slot="widget-tools"] {
-    opacity: 0;
-    scale: 0.9;
-  }
-}
-[data-slot="widget-tools"] {
-  transition:
-    opacity var(--motion-duration),
-    scale var(--motion-duration) var(--motion-ease);
-}
 [data-slot="widget-tools"] button {
   display: grid;
   place-items: center;
@@ -80,12 +74,22 @@
     background-color var(--motion-fast),
     color var(--motion-fast);
 }
-[data-slot="widget-tools"] button:hover {
-  background: var(--tint);
+@media (hover: hover) {
+  [data-slot="widget-tools"] button:hover {
+    background: var(--hover-tint);
+    color: var(--ink);
+  }
+}
+[data-slot="widget-tools"] button:active {
+  background: color-mix(in oklab, var(--ink) 14%, transparent);
   color: var(--ink);
+}
+[data-slot="widget-tools"] button:focus-visible {
+  outline-offset: -2px;
 }
 [data-slot="widget-tools"] button[data-move] {
   cursor: inherit;
+  touch-action: none;
 }
 [data-slot="widget-tools"] svg {
   width: 15px;
@@ -93,8 +97,8 @@
 }
 @media (pointer: coarse) {
   [data-slot="widget-tools"] button {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
 }
 @media (forced-colors: active) {
