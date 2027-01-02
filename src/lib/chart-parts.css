@@ -99,6 +99,7 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+  table-layout: fixed;
 }
 
 [data-slot="chart-crosshair"],

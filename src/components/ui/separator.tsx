@@ -36,6 +36,7 @@ function Separator({
   ...props
 }: SeparatorProps) {
   const skin = useContentSkin(skinProp);
+  const labelId = React.useId();
   if (label != null && orientation === "horizontal") {
     return (
       <div
@@ -45,6 +46,7 @@ function Separator({
         data-orientation="horizontal"
         role={decorative ? "none" : "separator"}
         aria-orientation={decorative ? undefined : "horizontal"}
+        aria-labelledby={decorative || props["aria-label"] != null ? undefined : labelId}
         className={cn("flex w-full items-center gap-3", className)}
         {...(props as React.ComponentProps<"div">)}
       >
@@ -55,6 +57,7 @@ function Separator({
           className={cn(separatorVariants({ variant }), lineClass, "flex-1")}
         />
         <span
+          id={labelId}
           data-slot="separator-label"
           className="shrink-0 text-xs font-medium text-muted-foreground"
         >

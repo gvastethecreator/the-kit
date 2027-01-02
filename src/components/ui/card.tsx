@@ -297,7 +297,7 @@ function CardPanel({
           data-slot="card-panel-fold"
           aria-expanded={!collapsed}
           aria-controls={bodyId}
-          aria-label={labels?.body ?? "Show panel"}
+          aria-label={labels?.body ?? "Panel body"}
           aria-describedby={title == null ? undefined : titleId}
           onClick={() => {
             if (given === undefined) setOwn(!collapsed);

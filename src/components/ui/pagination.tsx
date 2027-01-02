@@ -77,6 +77,7 @@ function PageControl({
       <a
         {...(props as React.ComponentProps<"a">)}
         href={disabled ? undefined : href}
+        role={disabled ? "link" : undefined}
         aria-disabled={disabled || undefined}
         tabIndex={disabled ? -1 : undefined}
         className={cn(className, disabled && "pointer-events-none opacity-(--disabled-opacity)")}
