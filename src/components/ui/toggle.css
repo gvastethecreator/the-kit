@@ -19,11 +19,7 @@
     box-shadow var(--motion-press-duration),
     transform var(--motion-press-duration);
 }
-[data-slot="toggle"]:where(:not([data-machined])):is(
-    [aria-pressed="true"],
-    [aria-checked="true"],
-    [data-pressed]
-  ) {
+[data-slot="toggle"]:where(:not([data-machined])):is([aria-pressed="true"], [aria-checked="true"]) {
   background: var(--accent);
   box-shadow: var(--key-shadow);
   color: var(--on-accent);
@@ -34,8 +30,7 @@
 }
 [data-slot="toggle"]:where(:not([data-machined])):is(
     [aria-pressed="true"],
-    [aria-checked="true"],
-    [data-pressed]
+    [aria-checked="true"]
   ):active:not(:disabled) {
   box-shadow: var(--key-down);
 }
@@ -47,7 +42,6 @@
   [data-slot="toggle"]:where(:not([data-machined])):not(
       [aria-pressed="true"],
       [aria-checked="true"],
-      [data-pressed],
       :disabled
     ):hover {
     background: color-mix(in oklab, var(--ink) 7%, var(--raised));
@@ -56,8 +50,7 @@
 @media (forced-colors: active) {
   [data-slot="toggle"]:where(:not([data-machined])):is(
       [aria-pressed="true"],
-      [aria-checked="true"],
-      [data-pressed]
+      [aria-checked="true"]
     ) {
     forced-color-adjust: none;
     background: Highlight;
@@ -90,15 +83,15 @@
 [data-slot="toggle"]:where(:not([data-machined]))[data-shape="circle"] {
   border-radius: 99px;
 }
-[data-slot="toggle"]:where(:not([data-machined], [data-pressed]))[data-variant="outline"] {
+[data-slot="toggle"]:where(:not([data-machined], [aria-pressed="true"]))[data-variant="outline"] {
   background: var(--hover-tint);
   box-shadow: none;
 }
-[data-slot="toggle"]:where(:not([data-machined], [data-pressed]))[data-variant="ghost"] {
+[data-slot="toggle"]:where(:not([data-machined], [aria-pressed="true"]))[data-variant="ghost"] {
   background: transparent;
   box-shadow: none;
 }
-[data-slot="toggle"]:where(:not([data-machined]))[data-pressed]:is(
+[data-slot="toggle"]:where(:not([data-machined]))[aria-pressed="true"]:is(
     [data-indicator="led"],
     [data-indicator="bar"]
   ) {
@@ -133,7 +126,7 @@
   background: currentColor;
   box-shadow: none;
 }
-[data-pressed] > [data-slot="toggle-led"] {
+[aria-pressed="true"] > [data-slot="toggle-led"] {
   opacity: 1;
 }
 [data-slot="toggle"] > [data-slot="key-bar"] {
@@ -151,7 +144,7 @@
     transform var(--motion-duration) var(--motion-ease);
   pointer-events: none;
 }
-[data-slot="toggle"][data-pressed] > [data-slot="key-bar"] {
+[data-slot="toggle"][aria-pressed="true"] > [data-slot="key-bar"] {
   opacity: 1;
   transform: none;
 }
@@ -268,31 +261,33 @@
   --key-window-width: 10px;
 }
 /* At rest its words wait. The ink that a lit key brings comes first. */
-[data-slot="toggle"][data-key][data-variant]:not([data-pressed]) {
+[data-slot="toggle"][data-key][data-variant]:not([aria-pressed="true"]) {
   color: var(--key-ink-off, color-mix(in oklab, var(--ink) 74%, transparent));
 }
-[data-slot="toggle"][data-cap][data-variant][data-size][data-machined]:not([data-pressed]) {
+[data-slot="toggle"][data-cap][data-variant][data-size][data-machined]:not([aria-pressed="true"]) {
   color: color-mix(in oklab, var(--ink) 74%, transparent);
 }
 [data-slot="toggle"][data-lamp]:not([data-lens="matte"])[data-variant="default"] {
   --key-ink-off: color-mix(in oklab, var(--lit-ink) 72%, transparent);
 }
-[data-slot="toggle"][data-lamp]:not([data-lens="matte"])[data-variant="default"][data-pressed] {
+[data-slot="toggle"][data-lamp]:not(
+    [data-lens="matte"]
+  )[data-variant="default"][aria-pressed="true"] {
   --key-ink: var(--highlight-color);
 }
 @media (hover: hover) {
-  [data-slot="toggle"][data-key][data-variant]:not([data-pressed], :disabled):hover {
+  [data-slot="toggle"][data-key][data-variant]:not([aria-pressed="true"], :disabled):hover {
     color: var(--key-ink-hover, var(--ink));
   }
   [data-slot="toggle"][data-cap][data-variant][data-size][data-machined]:not(
-      [data-pressed],
+      [aria-pressed="true"],
       :disabled
     ):hover {
     color: var(--ink);
   }
 }
 /* The marks of the machine stay on the lit face. */
-[data-slot="toggle"][data-key][data-surface="machined"][data-variant][data-pressed]:not(
+[data-slot="toggle"][data-key][data-surface="machined"][data-variant][aria-pressed="true"]:not(
     [data-indicator="led"]
   ):not([data-indicator="bar"]) {
   --key-face-image: repeating-linear-gradient(

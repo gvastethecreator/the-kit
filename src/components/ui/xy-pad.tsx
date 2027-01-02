@@ -29,7 +29,7 @@ import {
   type ValueReturnTarget,
   type ValueTaper,
 } from "@/lib/control-value";
-import { clamp } from "@/lib/number";
+import { clamp, logStep } from "@/lib/number";
 
 export interface XYValue {
   x: number;
@@ -63,7 +63,7 @@ export interface XYPadAxis {
   step?: number;
   /** For Shift and an arrow, Page Up and Page Down. Ten steps by default. */
   largeStep?: number;
-  /** How the travel maps to the value: `log` for a frequency. */
+  /** How the travel maps to the value: `log` for a frequency. There a key moves a part of a decade, or its step when that is more. */
   taper?: ValueTaper;
   /** Goes right after the number: "%", "°". */
   unit?: string;
@@ -439,25 +439,25 @@ export function XYPad({
     }
   };
 
-  const wheelRun = useWheelRun(value, (next) => onValueCommit?.(next), same);
-  /** A change that is whole at once: a key or a reset. */
+  const wheelRun = useWheelRun(raw, (next) => onValueCommit?.(next), same);
+  /** A change that is whole at once: a key or a reset. An axis that it does not change keeps what it had. */
   const settle = (wanted: XYValue) => {
     wheelRun.finish();
     const next = {
-      x: live.x ? x.fit(wanted.x) : value.x,
-      y: live.y ? y.fit(wanted.y) : value.y,
+      x: live.x && wanted.x !== raw.x ? x.fit(wanted.x) : raw.x,
+      y: live.y && wanted.y !== raw.y ? y.fit(wanted.y) : raw.y,
     };
-    if (same(next, value)) {
+    if (same(next, raw)) {
       const past = (["x", "y"] as const).some(
         (axis) => wanted[axis] < axes[axis].min || wanted[axis] > axes[axis].max,
       );
-      if (past) hitLimit(value, next, true);
+      if (past) hitLimit(raw, next, true);
       return;
     }
-    hitLimit(value, next);
+    hitLimit(raw, next);
     change(next);
-    if (next.x !== value.x) hitDetent("x", next.x);
-    if (next.y !== value.y) hitDetent("y", next.y);
+    if (next.x !== raw.x) hitDetent("x", next.x);
+    if (next.y !== raw.y) hitDetent("y", next.y);
     onValueCommit?.(next);
   };
 
@@ -474,7 +474,7 @@ export function XYPad({
             ...axes[axis],
             travel,
           })
-        : { value: value[axis], detent: null };
+        : { value: raw[axis], detent: null };
     const [left, up] = [one("x", now.width), one("y", now.height)];
     const next = { x: left.value, y: up.value };
     const landed = (axis: "x" | "y", detent: NormalizedDetent | null) =>
@@ -499,8 +499,8 @@ export function XYPad({
     const up = clamp((box.bottom - event.clientY) / box.height, 0, 1);
     const now: Drag = {
       pointer: event.pointerId,
-      from: value,
-      last: value,
+      from: raw,
+      last: raw,
       changed: false,
       clientX: event.clientX,
       clientY: event.clientY,
@@ -511,9 +511,9 @@ export function XYPad({
     };
     if (!onHandle) {
       const { next, detents } = read(now, "jump");
-      if (!same(next, value)) {
+      if (!same(next, raw)) {
         now.changed = true;
-        hitLimit(value, next);
+        hitLimit(raw, next);
         change(next);
         if (detents[0] !== null) hitDetent("x", detents[0]);
         if (detents[1] !== null) hitDetent("y", detents[1]);
@@ -575,8 +575,11 @@ export function XYPad({
   /** Up and to the right give less on an axis that grows the other way. */
   const turned = (axis: "x" | "y", way: 1 | -1) => (axes[axis].flip ? (-way as 1 | -1) : way);
   const step = (axis: "x" | "y", from: number, way: 1 | -1, large: boolean) => {
-    const { quantize, largeStep, step: small, min, max } = axes[axis];
-    if (!quantize.length) return from + way * (large ? largeStep : small);
+    const { quantize, largeStep, step: small, min, max, taper } = axes[axis];
+    const by = large ? largeStep : small;
+    if (!quantize.length && taper === "log")
+      return logStep(from, way * (large ? 10 : 1), by, min, max);
+    if (!quantize.length) return from + way * by;
     const count = large ? Math.max(1, Math.round(largeStep / small)) : 1;
     return stepQuantized(from, way * count, quantize, { min, max });
   };
@@ -613,7 +616,7 @@ export function XYPad({
     const found = keys[event.key];
     if (!found || !live[found[0]]) return;
     event.preventDefault();
-    settle({ ...value, [found[0]]: found[1]() });
+    settle({ ...raw, [found[0]]: found[1]() });
   };
 
   const turn = useLatest((event: WheelEvent) => {
@@ -623,7 +626,7 @@ export function XYPad({
     const by = up ? -event.deltaY : event.deltaX;
     if (!by || !live[axis]) return;
     event.preventDefault();
-    const from = wheelRun.last() ?? value;
+    const from = wheelRun.last() ?? raw;
     const to = axes[axis].fit(
       step(axis, from[axis], turned(axis, by > 0 ? 1 : -1), event.shiftKey),
     );
@@ -1110,15 +1113,17 @@ export function XYPad({
               min={axes[axis].min}
               max={axes[axis].max}
               step={axes[axis].step}
+              largeStep={axes[axis].largeStep}
+              taper={axes[axis].taper === "log" ? "log" : undefined}
               unit={axes[axis].unit}
               disabled={!live[axis]}
               increaseLabel={increaseLabel}
               decreaseLabel={decreaseLabel}
               onValueChange={(next) => {
                 wheelRun.finish();
-                change({ ...value, [axis]: axes[axis].fit(next) });
+                change({ ...raw, [axis]: axes[axis].fit(next) });
               }}
-              onValueCommit={(next) => onValueCommit?.({ ...value, [axis]: axes[axis].fit(next) })}
+              onValueCommit={(next) => onValueCommit?.({ ...raw, [axis]: axes[axis].fit(next) })}
             />
           ))}
         </div>

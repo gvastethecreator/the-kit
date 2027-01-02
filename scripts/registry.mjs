@@ -107,6 +107,7 @@ const items = new Map([
       [
         file("src/lib/accent.ts"),
         file("src/the-kit.css"),
+        file("src/the-kit-core.css"),
         file("LICENSE.md", "licenses/the-kit/LICENSE.md"),
         file("THIRD_PARTY_NOTICES.md", "licenses/the-kit/THIRD_PARTY_NOTICES.md"),
       ],

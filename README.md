@@ -10,7 +10,7 @@ Start with a React 19 app with React DOM 19, TypeScript, Tailwind CSS 4 and shad
 npx shadcn@latest add https://ui.gvaste.dev/r/v1/button.json
 ```
 
-Use src/the-kit.css as your Tailwind entry, or import it once from the app entry and keep your own overrides after it. It includes the UI SDK layer before Tailwind and the three typefaces. Avoid importing Tailwind twice. Keep the relative stylesheet import in each component.
+Use src/the-kit.css as your Tailwind entry, or import it once from the app entry and keep your own overrides after it. It includes the UI SDK layer before Tailwind and the three typefaces. With a typeface of your own, use src/the-kit-core.css in its place: the same without them. Avoid importing Tailwind twice. Keep the relative stylesheet import in each component.
 
 ```tsx
 import "./the-kit.css";

@@ -21,6 +21,27 @@ export interface StepOptions {
   group?: string;
 }
 
+/** The same data: numbers and texts in the same places of plain objects and lists. Anything else only if it is the same one. */
+function alike(left: unknown, right: unknown): boolean {
+  if (Object.is(left, right)) return true;
+  if (typeof left !== "object" || typeof right !== "object" || !left || !right) return false;
+  const kind = Object.getPrototypeOf(left);
+  if (
+    kind !== Object.getPrototypeOf(right) ||
+    (kind !== Object.prototype && kind !== Array.prototype)
+  )
+    return false;
+  const keys = Object.keys(left);
+  return (
+    keys.length === Object.keys(right).length &&
+    keys.every(
+      (key) =>
+        Object.hasOwn(right, key) &&
+        alike((left as Record<string, unknown>)[key], (right as Record<string, unknown>)[key]),
+    )
+  );
+}
+
 /** A value with its past. Set it once for each thing done, or give the changes of one gesture the same group. */
 export function useUndoHistory<Value>(initial: Value | (() => Value), limit = 100) {
   const [{ steps, at }, setHistory] = React.useState<History<Value>>(() => ({
@@ -32,13 +53,16 @@ export function useUndoHistory<Value>(initial: Value | (() => Value), limit = 10
       setHistory((now) => {
         const last = now.steps[now.at]!;
         const value = next instanceof Function ? next(last.value) : next;
-        if (Object.is(value, last.value)) return now;
+        if (alike(value, last.value)) return now;
         const joins =
           group !== undefined && group === last.group && now.at === now.steps.length - 1;
         const past = now.steps.slice(
           joins ? 0 : Math.max(0, now.at + 2 - limit),
           now.at + (joins ? 0 : 1),
         );
+        // A gesture that ends where it started, as a drag that Escape cancels, leaves no step.
+        if (joins && past.length && alike(value, past.at(-1)!.value))
+          return { steps: past, at: past.length - 1 };
         return { steps: [...past, { value, label, group }], at: past.length };
       });
     },

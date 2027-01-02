@@ -230,6 +230,8 @@
     --xy-plugin-face: color-mix(in oklab, var(--control-bottom) 60%, var(--highlight-color));
     --xy-plugin-fill: 0.2;
     --xy-plugin-tags: 1;
+    /* The line around the plugin panel. 0 takes it away. */
+    --xy-plugin-outline: 0.16;
     --xy-gimbal-face: color-mix(in oklab, var(--control-bottom) 93%, var(--foreground));
     --xy-gate-inset: 16px;
     --xy-boot-size: 1;
@@ -1218,7 +1220,8 @@
       transparent 55%
     );
     box-shadow:
-      inset 0 0 0 1px color-mix(in oklab, var(--foreground) 16%, transparent),
+      inset 0 0 0 1px
+        color-mix(in oklab, var(--foreground) calc(var(--xy-plugin-outline) * 100%), transparent),
       inset 0 2px 8px color-mix(in oklab, var(--shadow-color) 14%, transparent),
       0 1px 0 color-mix(in oklab, var(--highlight-color) 10%, transparent);
   }

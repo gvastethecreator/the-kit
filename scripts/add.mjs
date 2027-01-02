@@ -49,7 +49,7 @@ for (const [target, content] of files) {
   if (existsSync(path)) {
     if (readFileSync(path, "utf8").replaceAll("\r\n", "\n") === content) continue;
     // The project edits its theme. Name it to replace it.
-    const own = target.endsWith("the-kit.css") && !names.includes("the-kit-theme");
+    const own = /the-kit(-core)?\.css$/.test(target) && !names.includes("the-kit-theme");
     if (!values.force || own) {
       kept.push(target);
       continue;

@@ -3,7 +3,17 @@ import "./exact-slider.css";
 import * as React from "react";
 import { useGesture, type GestureProps } from "@/hooks/use-gesture";
 import { useHand } from "@/hooks/use-hand";
-import { clamp, isBipolar, plain, pull, readNumber, snap } from "@/lib/number";
+import {
+  clamp,
+  isBipolar,
+  logRatio,
+  logStep,
+  logValue,
+  plain,
+  pull,
+  readNumber,
+  snap,
+} from "@/lib/number";
 
 export type ExactSliderProps = GestureProps<number> &
   Omit<React.ComponentProps<"div">, "children" | "defaultValue" | "onChange"> & {
@@ -13,6 +23,11 @@ export type ExactSliderProps = GestureProps<number> &
     step?: number;
     /** The step of a typed number, when it can be finer than the one of the slider. */
     typeStep?: number;
+    /**
+     * `log` gives each decade the same room, for a frequency or a time, and needs a `min` above 0. There an arrow moves
+     * a hundredth of a decade and Shift a tenth, or the step when that is more.
+     */
+    taper?: "linear" | "log";
     /** Goes right after the number: "%", "°", "×". */
     unit?: string;
     /** The value of a fresh one. With it, there is a way back once it changes. */
@@ -25,6 +40,31 @@ export type ExactSliderProps = GestureProps<number> &
     typeLabel?: string;
     resetLabel?: string;
   };
+
+/** Which way an arrow or Page key goes, as on a native range: right and up give more, except right in a right to left page. */
+function arrow(event: React.KeyboardEvent<HTMLInputElement>) {
+  if (event.altKey || event.ctrlKey || event.metaKey) return 0;
+  const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+  const ways: Record<string, number> = {
+    ArrowUp: 1,
+    ArrowDown: -1,
+    ArrowRight: rtl ? -1 : 1,
+    ArrowLeft: rtl ? 1 : -1,
+    PageUp: 1,
+    PageDown: -1,
+  };
+  return ways[event.key] ?? 0;
+}
+
+/** Where a pointer is on a range, from 0 to 1, read as the browser reads it. */
+function spot(event: React.PointerEvent<HTMLInputElement>) {
+  const range = event.currentTarget;
+  const box = range.getBoundingClientRect();
+  const style = getComputedStyle(range);
+  const thumb = parseFloat(style.getPropertyValue("--thumb-size")) || 0;
+  const part = clamp((event.clientX - box.left - thumb / 2) / (box.width - thumb || 1), 0, 1);
+  return style.direction === "rtl" ? 1 - part : part;
+}
 
 /**
  * A slider whose number can also be typed: click it, or press Enter. The fill starts at zero when there are two sides,
@@ -39,6 +79,7 @@ export function ExactSlider({
   max,
   step = 1,
   typeStep = step,
+  taper,
   unit = "",
   initial,
   inline,
@@ -64,7 +105,9 @@ export function ExactSlider({
 
   const now = gesture.value;
   const text = formatValue ? formatValue(now) : `${plain(now, step)}${unit}`;
-  const place = (at: number) => clamp((at - min) / (max - min || 1), 0, 1);
+  const log = taper === "log";
+  const place = (at: number, scaled = log) =>
+    clamp(scaled ? logRatio(at, min, max) : (at - min) / (max - min || 1), 0, 1);
   const bipolar = isBipolar(min, max, step);
   const at = place(now);
   const zero = bipolar ? place(0) : 0;
@@ -198,17 +241,29 @@ export function ExactSlider({
           onChange={(event) => {
             if (pointer.current === "canceled") return;
             const next = event.currentTarget.valueAsNumber;
-            gesture.move(pointer.current ? pull(next, min, max, step) : next);
+            // On a log scale the range keeps the value, for a form and a screen reader; a pointer says a place.
+            if (log && pointer.current)
+              gesture.move(snap(logValue(place(next, false), min, max), min, max, step));
+            else gesture.move(pointer.current ? pull(next, min, max, step) : next);
           }}
           onPointerDown={(event) => {
             if (event.button !== 0) return;
             pointer.current = "down";
             hand.press();
+            // The browser does not move a range pressed on its own thumb, which is not where the knob is on a log scale.
+            if (log && event.pointerType !== "touch")
+              gesture.move(snap(logValue(spot(event), min, max), min, max, step));
           }}
           onPointerUp={letGo}
           onPointerCancel={letGo}
           onKeyDown={(event) => {
-            if (event.key === "Enter") {
+            const way = log ? arrow(event) : 0;
+            if (way) {
+              event.preventDefault();
+              const large = event.shiftKey || event.key.startsWith("Page");
+              const next = logStep(now, way * (large ? 10 : 1), large ? step * 10 : step, min, max);
+              gesture.move(snap(next, min, max, step));
+            } else if (event.key === "Enter") {
               event.preventDefault();
               startTyping();
             } else if (event.key === "Escape" && gesture.cancel()) {

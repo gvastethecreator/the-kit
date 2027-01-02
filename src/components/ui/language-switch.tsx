@@ -28,6 +28,9 @@ const store = (key: string, code: string) => {
   }
 };
 
+/** What was chosen and the languages of the browser are read once, when the page needs them. */
+const still = () => () => {};
+
 /** The first of `wanted` that there is, by its whole code or by its language: "es-MX" finds "es". */
 export function matchLanguage(codes: readonly string[], wanted: readonly string[]) {
   const base = (code: string) => code.toLowerCase().split("-")[0];
@@ -42,26 +45,31 @@ export function matchLanguage(codes: readonly string[], wanted: readonly string[
 
 /** What was chosen before, or the language of the browser. For a site without a server, and without an address for each language. */
 export function useLanguage(codes: readonly string[], storageKey = "language") {
-  // The first render has to be the one of the prerendered page.
-  const [language, setLanguage] = React.useState(codes[0]!);
   const list = codes.join();
-  React.useEffect(() => {
-    const before = stored(storageKey);
-    setLanguage(
-      matchLanguage(
+  // A page drawn in the browser starts in its language. A prerendered one starts as the server drew it, in the first
+  // language, and changes after it takes over the page.
+  const found = React.useSyncExternalStore(
+    still,
+    () => {
+      const before = stored(storageKey);
+      return matchLanguage(
         list.split(","),
         before ? [before, ...navigator.languages] : navigator.languages,
-      ),
-    );
-  }, [list, storageKey]);
-  React.useEffect(() => {
+      );
+    },
+    () => list.split(",")[0]!,
+  );
+  const [chosen, setChosen] = React.useState<string | null>(null);
+  const language = chosen !== null && codes.includes(chosen) ? chosen : found;
+  // Before the page shows, so that it never says one language in another.
+  React.useLayoutEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
   return [
     language,
     (code: string) => {
       store(storageKey, code);
-      setLanguage(code);
+      setChosen(code);
     },
   ] as const;
 }

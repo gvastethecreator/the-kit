@@ -11,7 +11,7 @@ import type { MotionPreference } from "@/lib/animation/motion";
 import { useMotion } from "@/lib/animation/runtime";
 import { useControlSkin, type ControlSkin } from "@/lib/control-skin";
 import { evaluateExpression, ExpressionError } from "@/lib/expression";
-import { clamp, plain, readNumber, snap } from "@/lib/number";
+import { clamp, logKeys, logRatio, logStep, plain, readNumber, snap } from "@/lib/number";
 
 /** Pixels to drag for each step. */
 const PIXELS = 4;
@@ -73,6 +73,11 @@ export interface NumberFieldOptions extends Omit<
   step?: number;
   /** For Shift and an arrow, Page Up and Page Down. Ten steps by default. */
   largeStep?: number;
+  /**
+   * `log` gives each decade the same room, for a frequency or a time, and needs a `min` above 0. There a key and a
+   * drag move a part of a decade, or the step when that is more.
+   */
+  taper?: "linear" | "log";
   /** Goes right after the number: "px", "%". */
   unit?: string;
   /** The ones a person can change to. The value stays in `unit`. */
@@ -177,6 +182,9 @@ function useFormReset(ref: React.RefObject<HTMLElement | null>, reset: () => voi
 
 const ids = (...all: unknown[]) => all.filter(Boolean).join(" ") || undefined;
 const isPart = (min: number, max: number) => Number.isFinite(max - min) && max > min;
+/** Where a value is between the ends, from 0 to 1. */
+const partOf = (value: number, min: number, max: number, log: boolean) =>
+  clamp(log ? logRatio(value, min, max) : (value - min) / (max - min), 0, 1);
 
 function SingleField({
   range: _range,
@@ -189,6 +197,7 @@ function SingleField({
   max: givenMax,
   step = 1,
   largeStep = step * 10,
+  taper,
   unit: givenUnit,
   units,
   displayUnit,
@@ -243,6 +252,8 @@ function SingleField({
   const stepper = appearance === "stepper";
   const min = givenMin ?? (stepper ? 0 : -Infinity);
   const max = givenMax ?? (stepper ? 99 : Infinity);
+  const log = taper === "log";
+  if (log && !(min > 0)) throw new RangeError("A log taper needs min > 0.");
   const skin = useControlSkin(ownSkin) === "instrument" ? "instrument" : "flat";
   /** A key on each side, and not two arrows at the end. */
   const sides = stepper || skin === "instrument";
@@ -344,8 +355,13 @@ function SingleField({
       return now;
     }
   };
-  const by = (amount: number) => {
-    gesture.move(snap(typed() + amount, min, max, step));
+  /** A key or a button: `amount` on a linear scale, and on a log one a part of a decade or that, whichever is more. */
+  const by = (amount: number, large = false) => {
+    const from = typed();
+    const to = log
+      ? logStep(from, Math.sign(amount) * (large ? 10 : 1), Math.abs(amount), min, max)
+      : from + amount;
+    gesture.move(snap(to, min, max, step));
     setText(null);
     setProblem(null);
   };
@@ -411,9 +427,15 @@ function SingleField({
     }
     setText(null);
     setProblem(null);
-    gesture.move(snap(at.from + steps * step, min, max, step));
-    const raw = at.from + (at.moved / each) * step;
-    const past = raw - clamp(raw, min, max);
+    const to = log
+      ? logStep(at.from, steps, Math.abs(steps) * step, min, max)
+      : at.from + steps * step;
+    gesture.move(snap(to, min, max, step));
+    // In steps, how far the hand is past an end.
+    const keys = at.moved / each;
+    const past = log
+      ? keys - clamp(keys, logKeys(at.from, min), logKeys(at.from, max))
+      : keys - clamp(keys, (min - at.from) / step, (max - at.from) / step);
     const edge = past < 0 ? "min" : past > 0 ? "max" : null;
     if (edge && edge !== at.edge) {
       onLimitHit?.(edge);
@@ -432,7 +454,7 @@ function SingleField({
     }
     at.edge = edge;
     if (limitFeedback && !timing.config.reducedMotion) {
-      readout.current?.style.setProperty("--_past", `${give((past / step) * each)}px`);
+      readout.current?.style.setProperty("--_past", `${give(past * each)}px`);
     }
   };
 
@@ -583,7 +605,7 @@ function SingleField({
         {
           ...motionStyle,
           ...style,
-          ...(between && { "--part": clamp((now - min) / (max - min), 0, 1) }),
+          ...(between && { "--part": partOf(now, min, max, log) }),
         } as React.CSSProperties
       }
       {...root}
@@ -697,7 +719,7 @@ function SingleField({
               else if (up || event.key === "ArrowDown" || event.key === "PageDown") {
                 event.preventDefault();
                 const large = event.shiftKey || event.key.startsWith("Page");
-                by((up ? 1 : -1) * (large ? largeStep : step));
+                by((up ? 1 : -1) * (large ? largeStep : step), large);
               } else if (event.key === "Enter") settle();
               else if (sides && text === null && (event.key === "Home" || event.key === "End")) {
                 const end = event.key === "Home" ? min : max;
@@ -714,7 +736,7 @@ function SingleField({
           {stepper && !waiting && <Digits {...slotProps?.track} {...{ now, min, max, step }} />}
           {loading && !waiting && <span data-slot="number-field-lamp" aria-hidden="true" />}
           {meter !== "none" && (
-            <Meter kind={meter} to={(now - min) / (max - min)} {...{ bipolar }} />
+            <Meter kind={meter} to={partOf(now, min, max, log)} {...{ bipolar }} />
           )}
         </span>
         {stepper && after}
@@ -891,7 +913,7 @@ function RangeField({
     if (value === undefined) change(first);
   });
   const meter = isPart(min, max) ? (ownMeter ?? (scrub ? "fill" : "none")) : "none";
-  const part = (at: number) => (at - min) / (max - min);
+  const part = (at: number) => partOf(at, min, max, props.taper === "log");
   const labelId = `${own}label`;
   const errorId = `${own}error`;
   const end = (edge: "start" | "end") => (

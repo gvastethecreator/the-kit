@@ -33,8 +33,7 @@ export type ButtonGroupProps = React.ComponentProps<"div"> &
     /** What moves it and its buttons: `gsap` for one. The nearest `AnimationProvider` by default. */
     animationEngine?: AnimationEngine;
   };
-const ON =
-  ':scope > :is([aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"]))';
+const ON = ':scope > :is([aria-pressed="true"], [aria-current]:not([aria-current="false"]))';
 export function ButtonGroup({
   orientation = "horizontal",
   attached = true,
@@ -119,7 +118,7 @@ export function ButtonGroup({
     observer.observe(box, {
       subtree: true,
       childList: true,
-      attributeFilter: ["aria-pressed", "data-pressed", "aria-current"],
+      attributeFilter: ["aria-pressed", "aria-current"],
     });
     return () => observer.disconnect();
   }, [keys, still, orientation, drive]);

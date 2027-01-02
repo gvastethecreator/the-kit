@@ -1,4 +1,4 @@
-import { clamp } from "@/lib/number";
+import { clamp, logRatio, logValue } from "@/lib/number";
 
 /** A drag moves this much of its travel while Shift is held. */
 export const FINE_DRAG_FACTOR = 0.1;
@@ -48,18 +48,7 @@ export type ValueTaper =
 
 function taperFunctions(taper: ValueTaper | undefined): TaperFunctions | null {
   if (!taper || taper === "linear") return null;
-  if (taper === "log") {
-    return {
-      toRatio: (value, min, max) => {
-        if (!(min > 0)) throw new RangeError("A log taper needs min > 0.");
-        return Math.log(value / min) / Math.log(max / min);
-      },
-      fromRatio: (ratio, min, max) => {
-        if (!(min > 0)) throw new RangeError("A log taper needs min > 0.");
-        return min * (max / min) ** ratio;
-      },
-    };
-  }
+  if (taper === "log") return { toRatio: logRatio, fromRatio: logValue };
   if ("exponent" in taper) {
     const exponent = taper.exponent;
     if (!(exponent > 0)) throw new RangeError("A taper exponent must be greater than 0.");
